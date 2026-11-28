@@ -1,6 +1,6 @@
 # medisync
 
-The Python SDK for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, decisions, account reads and MediSync Connect.
+The Python SDK for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, billing codes (EBM, GOÄ, UV-GOÄ), decisions, account reads and MediSync Connect.
 
 Everything the API generates is a draft. A clinician reviews and releases it.
 

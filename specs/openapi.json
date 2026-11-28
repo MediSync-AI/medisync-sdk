@@ -38,6 +38,10 @@
 			"description": "ICD-10-GM suggestions and catalogue search."
 		},
 		{
+			"name": "Billing codes",
+			"description": "EBM, GOÄ and UV-GOÄ: catalogues, search, rule check and suggestions with evidence. Part of the Coding API."
+		},
+		{
 			"name": "Decisions",
 			"description": "Answers to defined questions about a clinical state."
 		},
@@ -861,6 +865,1364 @@
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/{system}/{code}": {
+			"get": {
+				"operationId": "getBillingCode",
+				"summary": "Get a billing code",
+				"description": "Returns one code with its official text, points, euro value and rules.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"name": "system",
+						"in": "path",
+						"required": true,
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"schema": {
+							"type": "string",
+							"enum": ["ebm", "goae", "uv-goae"]
+						}
+					},
+					{
+						"name": "code",
+						"in": "path",
+						"required": true,
+						"description": "A code of that catalogue.",
+						"example": "03230",
+						"schema": {
+							"type": "string",
+							"maxLength": 12
+						}
+					},
+					{
+						"name": "version",
+						"in": "query",
+						"required": false,
+						"description": "Catalogue version, such as `2027Q1` for EBM. Default: the newest one.",
+						"example": "2027Q1",
+						"schema": {
+							"type": "string",
+							"maxLength": 20
+						}
+					},
+					{
+						"name": "kv",
+						"in": "query",
+						"required": false,
+						"description": "KV region: the first two digits of the BSNR. EBM only.",
+						"example": "52",
+						"schema": {
+							"type": "string",
+							"pattern": "^\\d{2}$"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingCodeDetail"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found, or it belongs to another project.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/base-fees": {
+			"get": {
+				"operationId": "listBillingBaseFees",
+				"summary": "List the EBM base fees",
+				"description": "Returns the Versicherten-, Grund- and Konsiliarpauschalen for a specialist group and an age.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"name": "kv",
+						"in": "query",
+						"required": false,
+						"description": "KV region: the first two digits of the BSNR. EBM only.",
+						"example": "52",
+						"schema": {
+							"type": "string",
+							"pattern": "^\\d{2}$"
+						}
+					},
+					{
+						"name": "specialty",
+						"in": "query",
+						"required": false,
+						"description": "BAR2 WBO code of the doctor's specialist group.",
+						"example": "010",
+						"schema": {
+							"type": "string",
+							"pattern": "^\\d{3}$"
+						}
+					},
+					{
+						"name": "age_years",
+						"in": "query",
+						"required": false,
+						"example": 54,
+						"schema": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 130
+						}
+					},
+					{
+						"name": "version",
+						"in": "query",
+						"required": false,
+						"description": "Catalogue version, such as `2027Q1` for EBM. Default: the newest one.",
+						"example": "2027Q1",
+						"schema": {
+							"type": "string",
+							"maxLength": 20
+						}
+					},
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingBaseFees"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found, or it belongs to another project.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/catalogues": {
+			"get": {
+				"operationId": "getBillingCatalogues",
+				"summary": "List the billing catalogues",
+				"description": "Returns every EBM, GOÄ and UV-GOÄ catalogue version with its source file and checksum. Not billed.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingCatalogues"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/check": {
+			"post": {
+				"operationId": "checkBillingCodes",
+				"summary": "Check billing codes",
+				"description": "Checks a set of codes against the catalogue's rules. Each code comes back ok, check_in_pvs, needs_info or blocked, and each check names its source.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					},
+					{
+						"$ref": "#/components/parameters/IdempotencyKey"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingCheckResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found, or it belongs to another project.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A request with the same Idempotency-Key is still running.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "The body or file is too large.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BillingCheckRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/search": {
+			"post": {
+				"operationId": "searchBillingCodes",
+				"summary": "Search a billing catalogue",
+				"description": "Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					},
+					{
+						"$ref": "#/components/parameters/IdempotencyKey"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingSearchResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found, or it belongs to another project.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A request with the same Idempotency-Key is still running.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "The body or file is too large.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BillingSearchRequest"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/specialties": {
+			"get": {
+				"operationId": "listBillingSpecialties",
+				"summary": "List the specialist groups",
+				"description": "Returns the BAR2 WBO specialist groups. Send the doctor's group as `specialty`. Not billed.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"name": "include_obsolete",
+						"in": "query",
+						"required": false,
+						"description": "Also list retired groups.",
+						"schema": {
+							"default": false,
+							"type": "boolean"
+						}
+					},
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingSpecialties"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/coding/billing/suggest": {
+			"post": {
+				"operationId": "suggestBillingCodes",
+				"summary": "Suggest billing codes",
+				"description": "Suggests EBM, GOÄ or UV-GOÄ codes for one consultation. Each code names its evidence and the result of the rule check. The doctor confirms every code before it goes on an invoice.",
+				"tags": ["Billing codes"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					},
+					{
+						"$ref": "#/components/parameters/IdempotencyKey"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingSuggestResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A request with the same Idempotency-Key is still running.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "The body or file is too large.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BillingSuggestRequest"
 							}
 						}
 					}
@@ -3808,6 +5170,1946 @@
 				"required": ["id", "object", "status", "created_at", "result"],
 				"additionalProperties": false
 			},
+			"BillingEntry": {
+				"description": "One catalogue entry, as the official source states it.",
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"version": {
+						"example": "2027Q1",
+						"type": "string"
+					},
+					"kv": {
+						"description": "Set for a KV regional code, else null.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"code": {
+						"example": "03230",
+						"type": "string"
+					},
+					"title": {
+						"description": "The official title.",
+						"type": "string"
+					},
+					"short_title": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"long_text": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"chapter": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"chapter_title": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"points": {
+						"description": "EBM and GOÄ points. UV-GOÄ has none.",
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"euro": {
+						"description": "EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.",
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"required_items": {
+						"description": "Obligatory parts of the service.",
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"optional_items": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"notes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"minutes": {
+						"description": "EBM calculation time.",
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"check_minutes": {
+						"description": "EBM check time.",
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"time_profile": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"billing_note": {
+						"example": "einmal im Behandlungsfall",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"attributes": {
+						"type": "object",
+						"properties": {
+							"factor_band": {
+								"description": "GOÄ: `fixed` when only the simple rate applies.",
+								"type": "string"
+							},
+							"max": {
+								"description": "GOÄ: highest factor.",
+								"type": "number"
+							},
+							"threshold": {
+								"description": "GOÄ: factor above which § 12 needs a reason.",
+								"type": "number"
+							},
+							"euro_special": {
+								"description": "UV-GOÄ: fee for besondere Heilbehandlung.",
+								"type": "number"
+							}
+						},
+						"additionalProperties": {}
+					}
+				},
+				"required": [
+					"system",
+					"version",
+					"kv",
+					"code",
+					"title",
+					"short_title",
+					"long_text",
+					"chapter",
+					"chapter_title",
+					"points",
+					"euro",
+					"required_items",
+					"optional_items",
+					"notes",
+					"minutes",
+					"check_minutes",
+					"time_profile",
+					"billing_note"
+				],
+				"additionalProperties": {}
+			},
+			"BillingRule": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"kind": {
+						"example": "exclusion",
+						"type": "string"
+					},
+					"scope": {
+						"example": "session",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"scope_label": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"targets": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"params": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string"
+						},
+						"additionalProperties": {}
+					},
+					"source": {
+						"description": "Where in the official file the rule came from.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"source_text": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"from_text": {
+						"description": "True when the rule was read from prose (GOÄ, UV-GOÄ). A person should confirm it.",
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"code",
+					"kind",
+					"scope",
+					"scope_label",
+					"targets",
+					"params",
+					"source",
+					"source_text",
+					"from_text"
+				],
+				"additionalProperties": {}
+			},
+			"BillingCodeDetail": {
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"version": {
+						"type": "string"
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"entry": {
+						"$ref": "#/components/schemas/BillingEntry"
+					},
+					"rules": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingRule"
+						}
+					}
+				},
+				"required": ["system", "version", "kv", "entry", "rules"],
+				"additionalProperties": false
+			},
+			"BillingBaseFees": {
+				"description": "Versicherten-, Grund- and Konsiliarpauschalen.",
+				"type": "object",
+				"properties": {
+					"system": {
+						"type": "string",
+						"const": "ebm"
+					},
+					"version": {
+						"type": "string"
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"results": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingEntry"
+						}
+					}
+				},
+				"required": ["system", "version", "kv", "results"],
+				"additionalProperties": false
+			},
+			"BillingCatalogues": {
+				"type": "object",
+				"properties": {
+					"catalogues": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"system": {
+									"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+									"example": "ebm",
+									"type": "string",
+									"enum": ["ebm", "goae", "uv-goae"]
+								},
+								"version": {
+									"example": "2027Q1",
+									"type": "string"
+								},
+								"kv": {
+									"description": "Set for an EBM regional file.",
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"valid_from": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"source_url": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"source_file": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"sha256": {
+									"description": "Checksum of the source file.",
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"entries": {
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"rules": {
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"meta": {
+									"type": "object",
+									"propertyNames": {
+										"type": "string"
+									},
+									"additionalProperties": {}
+								}
+							},
+							"required": [
+								"system",
+								"version",
+								"kv",
+								"valid_from",
+								"source_url",
+								"source_file",
+								"sha256",
+								"entries",
+								"rules",
+								"meta"
+							],
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": ["catalogues"],
+				"additionalProperties": false
+			},
+			"BillingCheck": {
+				"description": "One rule and its result, with the place in the source.",
+				"type": "object",
+				"properties": {
+					"kind": {
+						"example": "max_count",
+						"type": "string"
+					},
+					"scope": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"scope_label": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"result": {
+						"type": "string",
+						"enum": ["ok", "info", "needs_pvs", "needs_info", "fail"]
+					},
+					"detail": {
+						"type": "string"
+					},
+					"source": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"source_text": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"from_text": {
+						"type": "boolean"
+					}
+				},
+				"required": ["kind", "result"],
+				"additionalProperties": {}
+			},
+			"BillingCheckResult": {
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"version": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"manifest": {
+						"description": "Checksum of the catalogue build. Keep it with the result.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"type": "string"
+								},
+								"status": {
+									"description": "`ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails.",
+									"type": "string",
+									"enum": ["ok", "check_in_pvs", "needs_info", "blocked"]
+								},
+								"quantity": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"factor": {
+									"anyOf": [
+										{
+											"type": "number"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"amount_eur": {
+									"description": "EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice.",
+									"anyOf": [
+										{
+											"type": "number"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"entry": {
+									"type": "object",
+									"propertyNames": {
+										"type": "string"
+									},
+									"additionalProperties": {}
+								},
+								"checks": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/BillingCheck"
+									}
+								}
+							},
+							"required": ["code", "status", "quantity", "factor", "amount_eur", "entry", "checks"],
+							"additionalProperties": false
+						}
+					},
+					"warnings": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					}
+				},
+				"required": ["system", "version", "kv", "manifest", "items", "warnings"],
+				"additionalProperties": false
+			},
+			"BillingCheckRequest": {
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"version": {
+						"anyOf": [
+							{
+								"description": "Catalogue version, such as `2027Q1` for EBM. Default: the newest one.",
+								"example": "2027Q1",
+								"type": "string",
+								"maxLength": 20
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"description": "KV region: the first two digits of the BSNR. EBM only.",
+								"example": "52",
+								"type": "string",
+								"pattern": "^\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"date": {
+						"description": "Date of the services.",
+						"anyOf": [
+							{
+								"example": "2027-01-14",
+								"type": "string",
+								"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"patient": {
+						"type": "object",
+						"properties": {
+							"age_years": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 130
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"age_days": {
+								"description": "Needed for age bands in months or days.",
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 50000
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"sex": {
+								"anyOf": [
+									{
+										"type": "string",
+										"enum": ["m", "w", "d", "x"]
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						}
+					},
+					"doctor": {
+						"type": "object",
+						"properties": {
+							"specialty": {
+								"anyOf": [
+									{
+										"description": "BAR2 WBO code of the doctor's specialist group.",
+										"example": "010",
+										"type": "string",
+										"pattern": "^\\d{3}$"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"approvals": {
+								"description": "Genehmigungen.",
+								"maxItems": 500,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"diagnoses": {
+						"description": "ICD-10-GM codes, confirmed.",
+						"maxItems": 60,
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"items": {
+						"description": "1 to 60 codes to check.",
+						"minItems": 1,
+						"maxItems": 60,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"example": "03230",
+									"type": "string",
+									"maxLength": 12
+								},
+								"quantity": {
+									"default": 1,
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 99
+								},
+								"session": {
+									"description": "Items of one session share a value.",
+									"anyOf": [
+										{
+											"type": "string",
+											"maxLength": 40
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"date": {
+									"anyOf": [
+										{
+											"example": "2027-01-14",
+											"type": "string",
+											"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"minutes": {
+									"description": "Duration of this service.",
+									"anyOf": [
+										{
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1440
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"factor": {
+									"description": "GOÄ factor.",
+									"anyOf": [
+										{
+											"type": "number",
+											"minimum": 0,
+											"maximum": 10
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"reason": {
+									"description": "GOÄ: the written reason for a factor above the threshold.",
+									"anyOf": [
+										{
+											"type": "string",
+											"maxLength": 1000
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"extra_fields": {
+									"description": "KVDT fields, such as 5009.",
+									"type": "object",
+									"propertyNames": {
+										"type": "string"
+									},
+									"additionalProperties": {
+										"type": "string"
+									}
+								},
+								"icd": {
+									"maxItems": 40,
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"ops": {
+									"maxItems": 40,
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							},
+							"required": ["code"]
+						}
+					},
+					"history": {
+						"description": "Codes the PVS has billed for this patient, up to 5,000.",
+						"maxItems": 5000,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"type": "string",
+									"maxLength": 12
+								},
+								"date": {
+									"example": "2027-01-14",
+									"type": "string",
+									"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+								},
+								"quantity": {
+									"default": 1,
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 99
+								},
+								"case_id": {
+									"anyOf": [
+										{
+											"type": "string",
+											"maxLength": 80
+										},
+										{
+											"type": "null"
+										}
+									]
+								}
+							},
+							"required": ["code", "date"]
+						}
+					},
+					"history_from": {
+						"description": "First date `history` covers.",
+						"anyOf": [
+							{
+								"example": "2027-01-14",
+								"type": "string",
+								"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"history_to": {
+						"description": "Last date `history` covers.",
+						"anyOf": [
+							{
+								"example": "2027-01-14",
+								"type": "string",
+								"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"uv_treatment": {
+						"description": "UV-GOÄ: allgemeine or besondere Heilbehandlung.",
+						"default": "general",
+						"type": "string",
+						"enum": ["general", "special"]
+					}
+				},
+				"required": ["system", "items"]
+			},
+			"BillingSearchResult": {
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"version": {
+						"type": "string"
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"results": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"system": {
+									"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+									"example": "ebm",
+									"type": "string",
+									"enum": ["ebm", "goae", "uv-goae"]
+								},
+								"version": {
+									"example": "2027Q1",
+									"type": "string"
+								},
+								"kv": {
+									"description": "Set for a KV regional code, else null.",
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"code": {
+									"example": "03230",
+									"type": "string"
+								},
+								"title": {
+									"description": "The official title.",
+									"type": "string"
+								},
+								"short_title": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"long_text": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"chapter": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"chapter_title": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"points": {
+									"description": "EBM and GOÄ points. UV-GOÄ has none.",
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"euro": {
+									"description": "EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.",
+									"anyOf": [
+										{
+											"type": "number"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"required_items": {
+									"description": "Obligatory parts of the service.",
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"optional_items": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"notes": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"minutes": {
+									"description": "EBM calculation time.",
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"check_minutes": {
+									"description": "EBM check time.",
+									"anyOf": [
+										{
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"time_profile": {
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"billing_note": {
+									"example": "einmal im Behandlungsfall",
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"attributes": {
+									"type": "object",
+									"properties": {
+										"factor_band": {
+											"description": "GOÄ: `fixed` when only the simple rate applies.",
+											"type": "string"
+										},
+										"max": {
+											"description": "GOÄ: highest factor.",
+											"type": "number"
+										},
+										"threshold": {
+											"description": "GOÄ: factor above which § 12 needs a reason.",
+											"type": "number"
+										},
+										"euro_special": {
+											"description": "UV-GOÄ: fee for besondere Heilbehandlung.",
+											"type": "number"
+										}
+									},
+									"additionalProperties": {}
+								},
+								"score": {
+									"type": "number"
+								}
+							},
+							"required": [
+								"system",
+								"version",
+								"kv",
+								"code",
+								"title",
+								"short_title",
+								"long_text",
+								"chapter",
+								"chapter_title",
+								"points",
+								"euro",
+								"required_items",
+								"optional_items",
+								"notes",
+								"minutes",
+								"check_minutes",
+								"time_profile",
+								"billing_note",
+								"score"
+							],
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": ["system", "version", "kv", "results"],
+				"additionalProperties": false
+			},
+			"BillingSearchRequest": {
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"q": {
+						"description": "A code, a term or a phrase.",
+						"example": "Gespräch",
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200
+					},
+					"version": {
+						"description": "Catalogue version, such as `2027Q1` for EBM. Default: the newest one.",
+						"example": "2027Q1",
+						"type": "string",
+						"maxLength": 20
+					},
+					"kv": {
+						"description": "KV region: the first two digits of the BSNR. EBM only.",
+						"example": "52",
+						"type": "string",
+						"pattern": "^\\d{2}$"
+					},
+					"specialty": {
+						"description": "BAR2 WBO code. EBM codes this specialist group may not bill drop out.",
+						"example": "010",
+						"type": "string",
+						"pattern": "^\\d{3}$"
+					},
+					"limit": {
+						"default": 20,
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 100
+					}
+				},
+				"required": ["system", "q"]
+			},
+			"BillingSpecialties": {
+				"description": "BAR2 WBO specialist groups, the value EBM rules check.",
+				"type": "object",
+				"properties": {
+					"results": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"example": "010",
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"obsolete": {
+									"type": "boolean"
+								}
+							},
+							"required": ["code", "name", "obsolete"],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": ["results"],
+				"additionalProperties": false
+			},
+			"BillingSuggestion": {
+				"type": "object",
+				"properties": {
+					"suggestion_id": {
+						"example": "bs_4f1c2a9e0b7d3c18",
+						"type": "string"
+					},
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"code": {
+						"example": "03230",
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					},
+					"quantity": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"factor": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"factor_reason": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"points": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"amount_eur": {
+						"anyOf": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"amount_basis": {
+						"description": "`ebm_orientation_value`: points times the Orientierungspunktwert, an estimate. `goae_fee`, `uv_goae_fee`: the fee on the invoice.",
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": ["ebm_orientation_value", "goae_fee", "uv_goae_fee"]
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"performed_on": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"status": {
+						"type": "string",
+						"enum": ["ready", "check_in_pvs", "needs_info", "missing_evidence", "blocked"]
+					},
+					"service_id": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"evidence": {
+						"description": "IDs in `evidence`.",
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"requirements": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"item": {
+									"type": "string"
+								},
+								"met": {
+									"type": "boolean"
+								},
+								"evidence": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							},
+							"required": ["item", "met", "evidence"],
+							"additionalProperties": false
+						}
+					},
+					"checks": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingCheck"
+						}
+					},
+					"alternatives": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"propertyNames": {
+								"type": "string"
+							},
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": [
+					"suggestion_id",
+					"system",
+					"code",
+					"title",
+					"quantity",
+					"status",
+					"evidence",
+					"requirements",
+					"checks",
+					"alternatives"
+				],
+				"additionalProperties": false
+			},
+			"BillingEvidence": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"session_id": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"transcript_span",
+							"note_span",
+							"measured_duration",
+							"document",
+							"pvs_diagnosis",
+							"pvs_billing",
+							"patient_master",
+							"doctor_profile"
+						]
+					},
+					"source": {
+						"type": "string",
+						"enum": ["conversation", "system", "pvs", "doctor"]
+					},
+					"quote": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"start": {
+						"description": "Character offset in your text.",
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"end": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"ref": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"value": {}
+				},
+				"required": ["id", "kind", "source"],
+				"additionalProperties": false
+			},
+			"BillingSuggestResult": {
+				"description": "Codes for the doctor to confirm. No code goes on an invoice until the doctor confirms it.",
+				"type": "object",
+				"properties": {
+					"system": {
+						"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+						"example": "ebm",
+						"type": "string",
+						"enum": ["ebm", "goae", "uv-goae"]
+					},
+					"catalogue": {
+						"type": "object",
+						"properties": {
+							"system": {
+								"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+								"example": "ebm",
+								"type": "string",
+								"enum": ["ebm", "goae", "uv-goae"]
+							},
+							"version": {
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"kv": {
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"manifest": {
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						},
+						"required": ["system", "version", "kv", "manifest"],
+						"additionalProperties": false
+					},
+					"suggestions": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingSuggestion"
+						}
+					},
+					"hints": {
+						"description": "Services planned for later or named without proof. Never billable as they stand.",
+						"type": "array",
+						"items": {
+							"type": "object",
+							"propertyNames": {
+								"type": "string"
+							},
+							"additionalProperties": {}
+						}
+					},
+					"services": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"kind": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								},
+								"performed": {
+									"type": "boolean"
+								},
+								"quantity": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"evidence": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"minutes": {
+									"anyOf": [
+										{
+											"type": "number"
+										},
+										{
+											"type": "null"
+										}
+									]
+								}
+							},
+							"required": ["id", "kind", "text", "performed", "quantity", "evidence"],
+							"additionalProperties": {}
+						}
+					},
+					"evidence": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingEvidence"
+						}
+					},
+					"warnings": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					}
+				},
+				"required": ["system", "catalogue", "suggestions", "hints", "services", "evidence", "warnings"],
+				"additionalProperties": false
+			},
+			"BillingSuggestRequest": {
+				"type": "object",
+				"properties": {
+					"language": {
+						"default": "de",
+						"type": "string",
+						"enum": ["de", "en"]
+					},
+					"session_id": {
+						"description": "Your ID of the recorded session. Every evidence item repeats it.",
+						"anyOf": [
+							{
+								"type": "string",
+								"maxLength": 80
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"payer": {
+						"description": "Sets the catalogue when `system` is empty: gkv EBM, pkv and selbstzahler GOÄ, bg UV-GOÄ.",
+						"default": "gkv",
+						"type": "string",
+						"enum": ["gkv", "pkv", "bg", "selbstzahler"]
+					},
+					"system": {
+						"anyOf": [
+							{
+								"description": "`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.",
+								"example": "ebm",
+								"type": "string",
+								"enum": ["ebm", "goae", "uv-goae"]
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"kv": {
+						"anyOf": [
+							{
+								"description": "KV region: the first two digits of the BSNR. EBM only.",
+								"example": "52",
+								"type": "string",
+								"pattern": "^\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"specialty": {
+						"anyOf": [
+							{
+								"description": "BAR2 WBO code of the doctor's specialist group.",
+								"example": "010",
+								"type": "string",
+								"pattern": "^\\d{3}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"date": {
+						"description": "Date of the session. Default: today.",
+						"anyOf": [
+							{
+								"example": "2027-01-14",
+								"type": "string",
+								"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"transcript": {
+						"description": "The conversation, at most 200,000 characters.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"notes": {
+						"description": "The note of the session, at most 100,000 characters.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"duration_minutes": {
+						"description": "Measured length of the doctor-patient contact.",
+						"anyOf": [
+							{
+								"type": "number",
+								"minimum": 0,
+								"maximum": 1440
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"documents": {
+						"description": "Documents the session produced. Only id, kind and title.",
+						"maxItems": 40,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"maxLength": 80
+								},
+								"kind": {
+									"default": "other",
+									"type": "string",
+									"enum": ["au", "referral", "prescription", "letter", "certificate", "report", "other"]
+								},
+								"title": {
+									"anyOf": [
+										{
+											"type": "string",
+											"maxLength": 200
+										},
+										{
+											"type": "null"
+										}
+									]
+								}
+							},
+							"required": ["id"]
+						}
+					},
+					"pvs": {
+						"description": "What the PVS knows about the patient and the practice.",
+						"type": "object",
+						"properties": {
+							"age_years": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 130
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"age_days": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 50000
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"sex": {
+								"anyOf": [
+									{
+										"type": "string",
+										"enum": ["m", "w", "d", "x"]
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"diagnoses": {
+								"maxItems": 80,
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string",
+											"maxLength": 12
+										},
+										"certainty": {
+											"anyOf": [
+												{
+													"type": "string",
+													"enum": ["G", "V", "A", "Z"]
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
+										"permanent": {
+											"description": "Dauerdiagnose.",
+											"default": false,
+											"type": "boolean"
+										},
+										"id": {
+											"anyOf": [
+												{
+													"type": "string",
+													"maxLength": 80
+												},
+												{
+													"type": "null"
+												}
+											]
+										}
+									},
+									"required": ["code"]
+								}
+							},
+							"billed": {
+								"description": "Codes the PVS has billed for this patient.",
+								"maxItems": 2000,
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"code": {
+											"type": "string",
+											"maxLength": 12
+										},
+										"date": {
+											"example": "2027-01-14",
+											"type": "string",
+											"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+										},
+										"quantity": {
+											"default": 1,
+											"type": "integer",
+											"minimum": 1,
+											"maximum": 99
+										},
+										"id": {
+											"anyOf": [
+												{
+													"type": "string",
+													"maxLength": 80
+												},
+												{
+													"type": "null"
+												}
+											]
+										}
+									},
+									"required": ["code", "date"]
+								}
+							},
+							"billed_from": {
+								"description": "First date `billed` covers.",
+								"anyOf": [
+									{
+										"example": "2027-01-14",
+										"type": "string",
+										"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"billed_to": {
+								"description": "Last date `billed` covers.",
+								"anyOf": [
+									{
+										"example": "2027-01-14",
+										"type": "string",
+										"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"approvals": {
+								"maxItems": 500,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"uv_treatment": {
+						"default": "general",
+						"type": "string",
+						"enum": ["general", "special"]
+					}
+				}
+			},
 			"Catalogue": {
 				"type": "object",
 				"properties": {
@@ -4426,6 +7728,9 @@
 										"notes.letter",
 										"coding.code",
 										"coding.search",
+										"coding.billing_search",
+										"coding.billing_check",
+										"coding.billing_suggest",
 										"decisions.request"
 									]
 								},
@@ -5293,6 +8598,9 @@
 										"notes.letter",
 										"coding.code",
 										"coding.search",
+										"coding.billing_search",
+										"coding.billing_check",
+										"coding.billing_suggest",
 										"decisions.request",
 										"connect.setup",
 										"connect.read",

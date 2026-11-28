@@ -49,6 +49,57 @@ public final class Operations {
           .response("empty")
           .build();
 
+  /** <code>GET /v1/coding/billing/{system}/{code}</code> */
+  public static final OperationMeta CODING_BILLING_GET =
+      OperationMeta.builder("coding.billing.get", "platform", "getBillingCode", "GET", "/v1/coding/billing/{system}/{code}")
+          .query(true)
+          .response("json")
+          .build();
+
+  /** <code>GET /v1/coding/billing/base-fees</code> */
+  public static final OperationMeta CODING_BILLING_BASE_FEES =
+      OperationMeta.builder("coding.billing.baseFees", "platform", "listBillingBaseFees", "GET", "/v1/coding/billing/base-fees")
+          .query(true)
+          .response("json")
+          .build();
+
+  /** <code>GET /v1/coding/billing/catalogues</code> */
+  public static final OperationMeta CODING_BILLING_CATALOGUES =
+      OperationMeta.builder("coding.billing.catalogues", "platform", "getBillingCatalogues", "GET", "/v1/coding/billing/catalogues")
+          .response("json")
+          .build();
+
+  /** <code>POST /v1/coding/billing/check</code> */
+  public static final OperationMeta CODING_BILLING_CHECK =
+      OperationMeta.builder("coding.billing.check", "platform", "checkBillingCodes", "POST", "/v1/coding/billing/check")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .build();
+
+  /** <code>POST /v1/coding/billing/search</code> */
+  public static final OperationMeta CODING_BILLING_SEARCH =
+      OperationMeta.builder("coding.billing.search", "platform", "searchBillingCodes", "POST", "/v1/coding/billing/search")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .build();
+
+  /** <code>GET /v1/coding/billing/specialties</code> */
+  public static final OperationMeta CODING_BILLING_SPECIALTIES =
+      OperationMeta.builder("coding.billing.specialties", "platform", "listBillingSpecialties", "GET", "/v1/coding/billing/specialties")
+          .query(true)
+          .response("json")
+          .build();
+
+  /** <code>POST /v1/coding/billing/suggest</code> */
+  public static final OperationMeta CODING_BILLING_SUGGEST =
+      OperationMeta.builder("coding.billing.suggest", "platform", "suggestBillingCodes", "POST", "/v1/coding/billing/suggest")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .build();
+
   /** <code>GET /v1/coding/catalogue</code> */
   public static final OperationMeta CODING_CATALOGUE =
       OperationMeta.builder("coding.catalogue", "platform", "getCatalogue", "GET", "/v1/coding/catalogue")
@@ -1197,6 +1248,13 @@ public final class Operations {
     all.put("audio.transcriptions.create", AUDIO_TRANSCRIPTIONS_CREATE);
     all.put("audio.transcriptions.get", AUDIO_TRANSCRIPTIONS_GET);
     all.put("audio.transcriptions.delete", AUDIO_TRANSCRIPTIONS_DELETE);
+    all.put("coding.billing.get", CODING_BILLING_GET);
+    all.put("coding.billing.baseFees", CODING_BILLING_BASE_FEES);
+    all.put("coding.billing.catalogues", CODING_BILLING_CATALOGUES);
+    all.put("coding.billing.check", CODING_BILLING_CHECK);
+    all.put("coding.billing.search", CODING_BILLING_SEARCH);
+    all.put("coding.billing.specialties", CODING_BILLING_SPECIALTIES);
+    all.put("coding.billing.suggest", CODING_BILLING_SUGGEST);
     all.put("coding.catalogue", CODING_CATALOGUE);
     all.put("coding.codes.get", CODING_CODES_GET);
     all.put("coding.codes.refine", CODING_CODES_REFINE);

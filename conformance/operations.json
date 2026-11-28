@@ -43,6 +43,62 @@
     },
     {
       "api": "platform",
+      "operationId": "getBillingCode",
+      "typescript": "coding.billing.get",
+      "python": "coding.billing.get",
+      "java": "coding.billing.get",
+      "dotnet": "Coding.Billing.GetAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "listBillingBaseFees",
+      "typescript": "coding.billing.baseFees",
+      "python": "coding.billing.base_fees",
+      "java": "coding.billing.baseFees",
+      "dotnet": "Coding.Billing.BaseFeesAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "getBillingCatalogues",
+      "typescript": "coding.billing.catalogues",
+      "python": "coding.billing.catalogues",
+      "java": "coding.billing.catalogues",
+      "dotnet": "Coding.Billing.CataloguesAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "checkBillingCodes",
+      "typescript": "coding.billing.check",
+      "python": "coding.billing.check",
+      "java": "coding.billing.check",
+      "dotnet": "Coding.Billing.CheckAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "searchBillingCodes",
+      "typescript": "coding.billing.search",
+      "python": "coding.billing.search",
+      "java": "coding.billing.search",
+      "dotnet": "Coding.Billing.SearchAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "listBillingSpecialties",
+      "typescript": "coding.billing.specialties",
+      "python": "coding.billing.specialties",
+      "java": "coding.billing.specialties",
+      "dotnet": "Coding.Billing.SpecialtiesAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "suggestBillingCodes",
+      "typescript": "coding.billing.suggest",
+      "python": "coding.billing.suggest",
+      "java": "coding.billing.suggest",
+      "dotnet": "Coding.Billing.SuggestAsync"
+    },
+    {
+      "api": "platform",
       "operationId": "getCatalogue",
       "typescript": "coding.catalogue",
       "python": "coding.catalogue",

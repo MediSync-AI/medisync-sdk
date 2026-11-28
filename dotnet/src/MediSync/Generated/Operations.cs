@@ -47,6 +47,57 @@ public static class Operations
         Response = "empty",
     };
 
+    /// <summary><c>GET /v1/coding/billing/{system}/{code}</c></summary>
+    public static readonly OperationMeta CodingBillingGet = new("coding.billing.get", "platform", "getBillingCode", "GET", "/v1/coding/billing/{system}/{code}")
+    {
+        Query = true,
+        Response = "json",
+    };
+
+    /// <summary><c>GET /v1/coding/billing/base-fees</c></summary>
+    public static readonly OperationMeta CodingBillingBaseFees = new("coding.billing.baseFees", "platform", "listBillingBaseFees", "GET", "/v1/coding/billing/base-fees")
+    {
+        Query = true,
+        Response = "json",
+    };
+
+    /// <summary><c>GET /v1/coding/billing/catalogues</c></summary>
+    public static readonly OperationMeta CodingBillingCatalogues = new("coding.billing.catalogues", "platform", "getBillingCatalogues", "GET", "/v1/coding/billing/catalogues")
+    {
+        Response = "json",
+    };
+
+    /// <summary><c>POST /v1/coding/billing/check</c></summary>
+    public static readonly OperationMeta CodingBillingCheck = new("coding.billing.check", "platform", "checkBillingCodes", "POST", "/v1/coding/billing/check")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+    };
+
+    /// <summary><c>POST /v1/coding/billing/search</c></summary>
+    public static readonly OperationMeta CodingBillingSearch = new("coding.billing.search", "platform", "searchBillingCodes", "POST", "/v1/coding/billing/search")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+    };
+
+    /// <summary><c>GET /v1/coding/billing/specialties</c></summary>
+    public static readonly OperationMeta CodingBillingSpecialties = new("coding.billing.specialties", "platform", "listBillingSpecialties", "GET", "/v1/coding/billing/specialties")
+    {
+        Query = true,
+        Response = "json",
+    };
+
+    /// <summary><c>POST /v1/coding/billing/suggest</c></summary>
+    public static readonly OperationMeta CodingBillingSuggest = new("coding.billing.suggest", "platform", "suggestBillingCodes", "POST", "/v1/coding/billing/suggest")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+    };
+
     /// <summary><c>GET /v1/coding/catalogue</c></summary>
     public static readonly OperationMeta CodingCatalogue = new("coding.catalogue", "platform", "getCatalogue", "GET", "/v1/coding/catalogue")
     {
@@ -993,6 +1044,13 @@ public static class Operations
         ["audio.transcriptions.create"] = AudioTranscriptionsCreate,
         ["audio.transcriptions.get"] = AudioTranscriptionsGet,
         ["audio.transcriptions.delete"] = AudioTranscriptionsDelete,
+        ["coding.billing.get"] = CodingBillingGet,
+        ["coding.billing.baseFees"] = CodingBillingBaseFees,
+        ["coding.billing.catalogues"] = CodingBillingCatalogues,
+        ["coding.billing.check"] = CodingBillingCheck,
+        ["coding.billing.search"] = CodingBillingSearch,
+        ["coding.billing.specialties"] = CodingBillingSpecialties,
+        ["coding.billing.suggest"] = CodingBillingSuggest,
         ["coding.catalogue"] = CodingCatalogue,
         ["coding.codes.get"] = CodingCodesGet,
         ["coding.codes.refine"] = CodingCodesRefine,

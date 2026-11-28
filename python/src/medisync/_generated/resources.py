@@ -228,6 +228,216 @@ class Audio(SyncAPIResource):
         self.transcriptions = AudioTranscriptions(client)
 
 
+class CodingBilling(SyncAPIResource):
+
+    def get(
+        self,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        code: str,
+        *,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCodeDetail:
+        """Get a billing code
+
+        Returns one code with its official text, points, euro value and rules.
+
+        `GET /v1/coding/billing/{system}/{code}`.
+        """
+        return cast(
+            P.BillingCodeDetail,
+            self._client._request(
+                OPERATIONS["coding.billing.get"],
+                path={"system": system, "code": code},
+                query={"version": version, "kv": kv},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingCodeDetail,
+            ),
+        )
+
+    def base_fees(
+        self,
+        *,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        specialty: Union[str, NotGiven] = NOT_GIVEN,
+        age_years: Union[int, NotGiven] = NOT_GIVEN,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingBaseFees:
+        """List the EBM base fees
+
+        Returns the Versicherten-, Grund- and Konsiliarpauschalen for a specialist group and an age.
+
+        `GET /v1/coding/billing/base-fees`.
+        """
+        return cast(
+            P.BillingBaseFees,
+            self._client._request(
+                OPERATIONS["coding.billing.baseFees"],
+                query={"kv": kv, "specialty": specialty, "age_years": age_years, "version": version},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingBaseFees,
+            ),
+        )
+
+    def catalogues(
+        self,
+        *,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCatalogues:
+        """List the billing catalogues
+
+        Returns every EBM, GOÄ and UV-GOÄ catalogue version with its source file and checksum. Not billed.
+
+        `GET /v1/coding/billing/catalogues`.
+        """
+        return cast(
+            P.BillingCatalogues,
+            self._client._request(
+                OPERATIONS["coding.billing.catalogues"],
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingCatalogues,
+            ),
+        )
+
+    def check(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        items: Sequence[Union[P.BillingCheckRequestItem, Mapping[str, Any]]],
+        version: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        patient: Union[Union[P.BillingCheckRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        doctor: Union[Union[P.BillingCheckRequestDoctor, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.BillingCheckRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        uv_treatment: Union[Union[Literal["general", "special"], str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCheckResult:
+        """Check billing codes
+
+        Checks a set of codes against the catalogue's rules. Each code comes back ok, check_in_pvs, needs_info or blocked, and each check names its source.
+
+        `POST /v1/coding/billing/check`.
+        """
+        return cast(
+            P.BillingCheckResult,
+            self._client._request(
+                OPERATIONS["coding.billing.check"],
+                body={"system": system, "items": items, "version": version, "kv": kv, "date": date, "patient": patient, "doctor": doctor, "diagnoses": diagnoses, "history": history, "history_from": history_from, "history_to": history_to, "uv_treatment": uv_treatment},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingCheckResult,
+            ),
+        )
+
+    def search(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        q: str,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        specialty: Union[str, NotGiven] = NOT_GIVEN,
+        limit: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSearchResult:
+        """Search a billing catalogue
+
+        Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
+
+        `POST /v1/coding/billing/search`.
+        """
+        return cast(
+            P.BillingSearchResult,
+            self._client._request(
+                OPERATIONS["coding.billing.search"],
+                body={"system": system, "q": q, "version": version, "kv": kv, "specialty": specialty, "limit": limit},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingSearchResult,
+            ),
+        )
+
+    def specialties(
+        self,
+        *,
+        include_obsolete: Union[bool, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSpecialties:
+        """List the specialist groups
+
+        Returns the BAR2 WBO specialist groups. Send the doctor's group as `specialty`. Not billed.
+
+        `GET /v1/coding/billing/specialties`.
+        """
+        return cast(
+            P.BillingSpecialties,
+            self._client._request(
+                OPERATIONS["coding.billing.specialties"],
+                query={"include_obsolete": include_obsolete},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingSpecialties,
+            ),
+        )
+
+    def suggest(
+        self,
+        *,
+        language: Union[Union[Literal["de", "en"], str], NotGiven] = NOT_GIVEN,
+        session_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        payer: Union[Union[Literal["gkv", "pkv", "bg", "selbstzahler"], str], NotGiven] = NOT_GIVEN,
+        system: Union[Optional[Union[Literal["ebm", "goae", "uv-goae"], str]], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        transcript: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        notes: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        duration_minutes: Union[Optional[float], NotGiven] = NOT_GIVEN,
+        documents: Union[Sequence[Union[P.BillingSuggestRequestDocument, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        pvs: Union[Union[P.BillingSuggestRequestPvs, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        uv_treatment: Union[Union[Literal["general", "special"], str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSuggestResult:
+        """Suggest billing codes
+
+        Suggests EBM, GOÄ or UV-GOÄ codes for one consultation. Each code names its evidence and the result of the rule check. The doctor confirms every code before it goes on an invoice.
+
+        `POST /v1/coding/billing/suggest`.
+        """
+        return cast(
+            P.BillingSuggestResult,
+            self._client._request(
+                OPERATIONS["coding.billing.suggest"],
+                body={"language": language, "session_id": session_id, "payer": payer, "system": system, "kv": kv, "specialty": specialty, "date": date, "transcript": transcript, "notes": notes, "duration_minutes": duration_minutes, "documents": documents, "pvs": pvs, "uv_treatment": uv_treatment},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingSuggestResult,
+            ),
+        )
+
+
 class CodingCodes(SyncAPIResource):
 
     def get(
@@ -282,10 +492,12 @@ class CodingCodes(SyncAPIResource):
 
 
 class Coding(SyncAPIResource):
+    billing: CodingBilling
     codes: CodingCodes
 
     def __init__(self, client: SyncCore) -> None:
         super().__init__(client)
+        self.billing = CodingBilling(client)
         self.codes = CodingCodes(client)
 
     def catalogue(
@@ -3636,6 +3848,216 @@ class AsyncAudio(AsyncAPIResource):
         self.transcriptions = AsyncAudioTranscriptions(client)
 
 
+class AsyncCodingBilling(AsyncAPIResource):
+
+    async def get(
+        self,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        code: str,
+        *,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCodeDetail:
+        """Get a billing code
+
+        Returns one code with its official text, points, euro value and rules.
+
+        `GET /v1/coding/billing/{system}/{code}`.
+        """
+        return cast(
+            P.BillingCodeDetail,
+            await self._client._request(
+                OPERATIONS["coding.billing.get"],
+                path={"system": system, "code": code},
+                query={"version": version, "kv": kv},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingCodeDetail,
+            ),
+        )
+
+    async def base_fees(
+        self,
+        *,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        specialty: Union[str, NotGiven] = NOT_GIVEN,
+        age_years: Union[int, NotGiven] = NOT_GIVEN,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingBaseFees:
+        """List the EBM base fees
+
+        Returns the Versicherten-, Grund- and Konsiliarpauschalen for a specialist group and an age.
+
+        `GET /v1/coding/billing/base-fees`.
+        """
+        return cast(
+            P.BillingBaseFees,
+            await self._client._request(
+                OPERATIONS["coding.billing.baseFees"],
+                query={"kv": kv, "specialty": specialty, "age_years": age_years, "version": version},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingBaseFees,
+            ),
+        )
+
+    async def catalogues(
+        self,
+        *,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCatalogues:
+        """List the billing catalogues
+
+        Returns every EBM, GOÄ and UV-GOÄ catalogue version with its source file and checksum. Not billed.
+
+        `GET /v1/coding/billing/catalogues`.
+        """
+        return cast(
+            P.BillingCatalogues,
+            await self._client._request(
+                OPERATIONS["coding.billing.catalogues"],
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingCatalogues,
+            ),
+        )
+
+    async def check(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        items: Sequence[Union[P.BillingCheckRequestItem, Mapping[str, Any]]],
+        version: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        patient: Union[Union[P.BillingCheckRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        doctor: Union[Union[P.BillingCheckRequestDoctor, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.BillingCheckRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        uv_treatment: Union[Union[Literal["general", "special"], str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCheckResult:
+        """Check billing codes
+
+        Checks a set of codes against the catalogue's rules. Each code comes back ok, check_in_pvs, needs_info or blocked, and each check names its source.
+
+        `POST /v1/coding/billing/check`.
+        """
+        return cast(
+            P.BillingCheckResult,
+            await self._client._request(
+                OPERATIONS["coding.billing.check"],
+                body={"system": system, "items": items, "version": version, "kv": kv, "date": date, "patient": patient, "doctor": doctor, "diagnoses": diagnoses, "history": history, "history_from": history_from, "history_to": history_to, "uv_treatment": uv_treatment},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingCheckResult,
+            ),
+        )
+
+    async def search(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        q: str,
+        version: Union[str, NotGiven] = NOT_GIVEN,
+        kv: Union[str, NotGiven] = NOT_GIVEN,
+        specialty: Union[str, NotGiven] = NOT_GIVEN,
+        limit: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSearchResult:
+        """Search a billing catalogue
+
+        Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
+
+        `POST /v1/coding/billing/search`.
+        """
+        return cast(
+            P.BillingSearchResult,
+            await self._client._request(
+                OPERATIONS["coding.billing.search"],
+                body={"system": system, "q": q, "version": version, "kv": kv, "specialty": specialty, "limit": limit},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingSearchResult,
+            ),
+        )
+
+    async def specialties(
+        self,
+        *,
+        include_obsolete: Union[bool, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSpecialties:
+        """List the specialist groups
+
+        Returns the BAR2 WBO specialist groups. Send the doctor's group as `specialty`. Not billed.
+
+        `GET /v1/coding/billing/specialties`.
+        """
+        return cast(
+            P.BillingSpecialties,
+            await self._client._request(
+                OPERATIONS["coding.billing.specialties"],
+                query={"include_obsolete": include_obsolete},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.BillingSpecialties,
+            ),
+        )
+
+    async def suggest(
+        self,
+        *,
+        language: Union[Union[Literal["de", "en"], str], NotGiven] = NOT_GIVEN,
+        session_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        payer: Union[Union[Literal["gkv", "pkv", "bg", "selbstzahler"], str], NotGiven] = NOT_GIVEN,
+        system: Union[Optional[Union[Literal["ebm", "goae", "uv-goae"], str]], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        transcript: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        notes: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        duration_minutes: Union[Optional[float], NotGiven] = NOT_GIVEN,
+        documents: Union[Sequence[Union[P.BillingSuggestRequestDocument, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        pvs: Union[Union[P.BillingSuggestRequestPvs, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        uv_treatment: Union[Union[Literal["general", "special"], str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingSuggestResult:
+        """Suggest billing codes
+
+        Suggests EBM, GOÄ or UV-GOÄ codes for one consultation. Each code names its evidence and the result of the rule check. The doctor confirms every code before it goes on an invoice.
+
+        `POST /v1/coding/billing/suggest`.
+        """
+        return cast(
+            P.BillingSuggestResult,
+            await self._client._request(
+                OPERATIONS["coding.billing.suggest"],
+                body={"language": language, "session_id": session_id, "payer": payer, "system": system, "kv": kv, "specialty": specialty, "date": date, "transcript": transcript, "notes": notes, "duration_minutes": duration_minutes, "documents": documents, "pvs": pvs, "uv_treatment": uv_treatment},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingSuggestResult,
+            ),
+        )
+
+
 class AsyncCodingCodes(AsyncAPIResource):
 
     async def get(
@@ -3690,10 +4112,12 @@ class AsyncCodingCodes(AsyncAPIResource):
 
 
 class AsyncCoding(AsyncAPIResource):
+    billing: AsyncCodingBilling
     codes: AsyncCodingCodes
 
     def __init__(self, client: AsyncCore) -> None:
         super().__init__(client)
+        self.billing = AsyncCodingBilling(client)
         self.codes = AsyncCodingCodes(client)
 
     async def catalogue(

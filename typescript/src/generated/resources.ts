@@ -122,6 +122,86 @@ export class Audio extends APIResource {
   }
 }
 
+export class CodingBilling extends APIResource {
+
+  /**
+   * Get a billing code
+   *
+   * Returns one code with its official text, points, euro value and rules.
+   *
+   * `GET /v1/coding/billing/{system}/{code}`.
+   */
+  get(system: "ebm" | "goae" | "uv-goae" | (string & {}), code: string, query?: P.GetBillingCodeQuery, options?: RequestOptions): Promise<P.BillingCodeDetail> {
+    return this._client.request<P.BillingCodeDetail>(OPERATIONS["coding.billing.get"], { path: { system, code }, query }, options);
+  }
+
+  /**
+   * List the EBM base fees
+   *
+   * Returns the Versicherten-, Grund- and Konsiliarpauschalen for a specialist group and an age.
+   *
+   * `GET /v1/coding/billing/base-fees`.
+   */
+  baseFees(query?: P.ListBillingBaseFeesQuery, options?: RequestOptions): Promise<P.BillingBaseFees> {
+    return this._client.request<P.BillingBaseFees>(OPERATIONS["coding.billing.baseFees"], { query }, options);
+  }
+
+  /**
+   * List the billing catalogues
+   *
+   * Returns every EBM, GOÄ and UV-GOÄ catalogue version with its source file and checksum. Not billed.
+   *
+   * `GET /v1/coding/billing/catalogues`.
+   */
+  catalogues(options?: RequestOptions): Promise<P.BillingCatalogues> {
+    return this._client.request<P.BillingCatalogues>(OPERATIONS["coding.billing.catalogues"], {}, options);
+  }
+
+  /**
+   * Check billing codes
+   *
+   * Checks a set of codes against the catalogue's rules. Each code comes back ok, check_in_pvs, needs_info or blocked, and each check names its source.
+   *
+   * `POST /v1/coding/billing/check`.
+   */
+  check(body: P.BillingCheckRequest, options?: RequestOptions): Promise<P.BillingCheckResult> {
+    return this._client.request<P.BillingCheckResult>(OPERATIONS["coding.billing.check"], { body }, options);
+  }
+
+  /**
+   * Search a billing catalogue
+   *
+   * Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
+   *
+   * `POST /v1/coding/billing/search`.
+   */
+  search(body: P.BillingSearchRequest, options?: RequestOptions): Promise<P.BillingSearchResult> {
+    return this._client.request<P.BillingSearchResult>(OPERATIONS["coding.billing.search"], { body }, options);
+  }
+
+  /**
+   * List the specialist groups
+   *
+   * Returns the BAR2 WBO specialist groups. Send the doctor's group as `specialty`. Not billed.
+   *
+   * `GET /v1/coding/billing/specialties`.
+   */
+  specialties(query?: P.ListBillingSpecialtiesQuery, options?: RequestOptions): Promise<P.BillingSpecialties> {
+    return this._client.request<P.BillingSpecialties>(OPERATIONS["coding.billing.specialties"], { query }, options);
+  }
+
+  /**
+   * Suggest billing codes
+   *
+   * Suggests EBM, GOÄ or UV-GOÄ codes for one consultation. Each code names its evidence and the result of the rule check. The doctor confirms every code before it goes on an invoice.
+   *
+   * `POST /v1/coding/billing/suggest`.
+   */
+  suggest(body: P.BillingSuggestRequest, options?: RequestOptions): Promise<P.BillingSuggestResult> {
+    return this._client.request<P.BillingSuggestResult>(OPERATIONS["coding.billing.suggest"], { body }, options);
+  }
+}
+
 export class CodingCodes extends APIResource {
 
   /**
@@ -148,10 +228,12 @@ export class CodingCodes extends APIResource {
 }
 
 export class Coding extends APIResource {
+  readonly billing: CodingBilling;
   readonly codes: CodingCodes;
 
   constructor(client: MediSyncCore) {
     super(client);
+    this.billing = new CodingBilling(client);
     this.codes = new CodingCodes(client);
   }
 

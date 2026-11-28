@@ -120,6 +120,172 @@
       }
     },
     {
+      "name": "operation coding.billing.get",
+      "call": {
+        "method": "coding.billing.get",
+        "args": {
+          "path": [
+            "ebm",
+            "code_1"
+          ],
+          "query": {}
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/coding/billing/ebm/code_1",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.baseFees",
+      "call": {
+        "method": "coding.billing.baseFees",
+        "args": {
+          "path": [],
+          "query": {}
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/coding/billing/base-fees",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.catalogues",
+      "call": {
+        "method": "coding.billing.catalogues",
+        "args": {
+          "path": []
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/coding/billing/catalogues",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.check",
+      "call": {
+        "method": "coding.billing.check",
+        "args": {
+          "path": [],
+          "body": {
+            "system": "ebm",
+            "items": [
+              {
+                "code": "03230"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/coding/billing/check",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.search",
+      "call": {
+        "method": "coding.billing.search",
+        "args": {
+          "path": [],
+          "body": {
+            "system": "ebm",
+            "q": "Gespräch"
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/coding/billing/search",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.specialties",
+      "call": {
+        "method": "coding.billing.specialties",
+        "args": {
+          "path": [],
+          "query": {}
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/coding/billing/specialties",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.billing.suggest",
+      "call": {
+        "method": "coding.billing.suggest",
+        "args": {
+          "path": [],
+          "body": {}
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/coding/billing/suggest",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
       "name": "operation coding.catalogue",
       "call": {
         "method": "coding.catalogue",
