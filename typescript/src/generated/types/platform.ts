@@ -89,6 +89,439 @@ export interface SpeakerRole {
 /** Role per speaker label. Present when `speaker_roles` was requested. */
 export type SpeakerRoles = Record<string, SpeakerRole>;
 
+export interface BillingCodeDetail {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string;
+  kv: string | null;
+  entry: BillingEntry;
+  rules: BillingRule[];
+}
+
+/** One catalogue entry, as the official source states it. */
+export interface BillingEntry {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string;
+  /** Set for a KV regional code, else null. */
+  kv: string | null;
+  code: string;
+  /** The official title. */
+  title: string;
+  short_title: string | null;
+  long_text: string | null;
+  chapter: string | null;
+  chapter_title: string | null;
+  /** EBM and GOÄ points. UV-GOÄ has none. */
+  points: number | null;
+  /** EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung. */
+  euro: number | null;
+  /** Obligatory parts of the service. */
+  required_items: string[];
+  optional_items: string[];
+  notes: string[];
+  /** EBM calculation time. */
+  minutes: number | null;
+  /** EBM check time. */
+  check_minutes: number | null;
+  time_profile: string | null;
+  billing_note: string | null;
+  attributes?: BillingEntryAttributes;
+  [key: string]: unknown;
+}
+
+export interface BillingEntryAttributes {
+  /** GOÄ: `fixed` when only the simple rate applies. */
+  factor_band?: string;
+  /** GOÄ: highest factor. */
+  max?: number;
+  /** GOÄ: factor above which § 12 needs a reason. */
+  threshold?: number;
+  /** UV-GOÄ: fee for besondere Heilbehandlung. */
+  euro_special?: number;
+  [key: string]: unknown;
+}
+
+export interface BillingRule {
+  code: string;
+  kind: string;
+  scope: string | null;
+  scope_label: string | null;
+  targets: string[];
+  params: Record<string, unknown>;
+  /** Where in the official file the rule came from. */
+  source: string | null;
+  source_text: string | null;
+  /** True when the rule was read from prose (GOÄ, UV-GOÄ). A person should confirm it. */
+  from_text: boolean;
+  [key: string]: unknown;
+}
+
+export interface GetBillingCodeQuery {
+  /** Catalogue version, such as `2027Q1` for EBM. Default: the newest one. */
+  version?: string;
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string;
+}
+
+/** Versicherten-, Grund- and Konsiliarpauschalen. */
+export interface BillingBaseFees {
+  system: "ebm";
+  version: string;
+  kv: string | null;
+  results: BillingEntry[];
+}
+
+export interface ListBillingBaseFeesQuery {
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string;
+  /** BAR2 WBO code of the doctor's specialist group. */
+  specialty?: string;
+  age_years?: number;
+  /** Catalogue version, such as `2027Q1` for EBM. Default: the newest one. */
+  version?: string;
+}
+
+export interface BillingCatalogues {
+  catalogues: BillingCataloguesCatalogue[];
+}
+
+export interface BillingCataloguesCatalogue {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string;
+  /** Set for an EBM regional file. */
+  kv: string | null;
+  valid_from: string | null;
+  source_url: string | null;
+  source_file: string | null;
+  /** Checksum of the source file. */
+  sha256: string | null;
+  entries: number | null;
+  rules: number | null;
+  meta: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface BillingCheckRequest {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  /** Catalogue version, such as `2027Q1` for EBM. Default: the newest one. */
+  version?: string | null;
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string | null;
+  /** Date of the services. */
+  date?: string | null;
+  patient?: BillingCheckRequestPatient;
+  doctor?: BillingCheckRequestDoctor;
+  /** ICD-10-GM codes, confirmed. */
+  diagnoses?: string[];
+  /** 1 to 60 codes to check. */
+  items: BillingCheckRequestItem[];
+  /** Codes the PVS has billed for this patient, up to 5,000. */
+  history?: BillingCheckRequestHistory[];
+  /** First date `history` covers. */
+  history_from?: string | null;
+  /** Last date `history` covers. */
+  history_to?: string | null;
+  /** UV-GOÄ: allgemeine or besondere Heilbehandlung. */
+  uv_treatment?: "general" | "special" | (string & {});
+}
+
+export interface BillingCheckRequestPatient {
+  age_years?: number | null;
+  /** Needed for age bands in months or days. */
+  age_days?: number | null;
+  sex?: "m" | "w" | "d" | "x" | (string & {}) | null;
+}
+
+export interface BillingCheckRequestDoctor {
+  /** BAR2 WBO code of the doctor's specialist group. */
+  specialty?: string | null;
+  /** Genehmigungen. */
+  approvals?: string[];
+}
+
+export interface BillingCheckRequestItem {
+  code: string;
+  quantity?: number;
+  /** Items of one session share a value. */
+  session?: string | null;
+  date?: string | null;
+  /** Duration of this service. */
+  minutes?: number | null;
+  /** GOÄ factor. */
+  factor?: number | null;
+  /** GOÄ: the written reason for a factor above the threshold. */
+  reason?: string | null;
+  /** KVDT fields, such as 5009. */
+  extra_fields?: Record<string, string>;
+  icd?: string[];
+  ops?: string[];
+}
+
+export interface BillingCheckRequestHistory {
+  code: string;
+  date: string;
+  quantity?: number;
+  case_id?: string | null;
+}
+
+export interface BillingCheckResult {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string | null;
+  kv: string | null;
+  /** Checksum of the catalogue build. Keep it with the result. */
+  manifest: string | null;
+  items: BillingCheckResultItem[];
+  warnings: string[];
+}
+
+export interface BillingCheckResultItem {
+  code: string;
+  /** `ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails. */
+  status: "ok" | "check_in_pvs" | "needs_info" | "blocked" | (string & {});
+  quantity: number;
+  factor: number | null;
+  /** EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice. */
+  amount_eur: number | null;
+  entry: Record<string, unknown>;
+  checks: BillingCheck[];
+}
+
+/** One rule and its result, with the place in the source. */
+export interface BillingCheck {
+  kind: string;
+  scope?: string | null;
+  scope_label?: string | null;
+  result: "ok" | "info" | "needs_pvs" | "needs_info" | "fail" | (string & {});
+  detail?: string;
+  source?: string | null;
+  source_text?: string | null;
+  from_text?: boolean;
+  [key: string]: unknown;
+}
+
+export interface BillingSearchRequest {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  /** A code, a term or a phrase. */
+  q: string;
+  /** Catalogue version, such as `2027Q1` for EBM. Default: the newest one. */
+  version?: string;
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string;
+  /** BAR2 WBO code. EBM codes this specialist group may not bill drop out. */
+  specialty?: string;
+  limit?: number;
+}
+
+export interface BillingSearchResult {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string;
+  kv: string | null;
+  results: BillingSearchResultResult[];
+}
+
+export interface BillingSearchResultResult {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string;
+  /** Set for a KV regional code, else null. */
+  kv: string | null;
+  code: string;
+  /** The official title. */
+  title: string;
+  short_title: string | null;
+  long_text: string | null;
+  chapter: string | null;
+  chapter_title: string | null;
+  /** EBM and GOÄ points. UV-GOÄ has none. */
+  points: number | null;
+  /** EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung. */
+  euro: number | null;
+  /** Obligatory parts of the service. */
+  required_items: string[];
+  optional_items: string[];
+  notes: string[];
+  /** EBM calculation time. */
+  minutes: number | null;
+  /** EBM check time. */
+  check_minutes: number | null;
+  time_profile: string | null;
+  billing_note: string | null;
+  attributes?: BillingSearchResultResultAttributes;
+  score: number;
+  [key: string]: unknown;
+}
+
+export interface BillingSearchResultResultAttributes {
+  /** GOÄ: `fixed` when only the simple rate applies. */
+  factor_band?: string;
+  /** GOÄ: highest factor. */
+  max?: number;
+  /** GOÄ: factor above which § 12 needs a reason. */
+  threshold?: number;
+  /** UV-GOÄ: fee for besondere Heilbehandlung. */
+  euro_special?: number;
+  [key: string]: unknown;
+}
+
+/** BAR2 WBO specialist groups, the value EBM rules check. */
+export interface BillingSpecialties {
+  results: BillingSpecialtiesResult[];
+}
+
+export interface BillingSpecialtiesResult {
+  code: string;
+  name: string;
+  obsolete: boolean;
+}
+
+export interface ListBillingSpecialtiesQuery {
+  /** Also list retired groups. */
+  include_obsolete?: boolean;
+}
+
+export interface BillingSuggestRequest {
+  language?: "de" | "en" | (string & {});
+  /** Your ID of the recorded session. Every evidence item repeats it. */
+  session_id?: string | null;
+  /** Sets the catalogue when `system` is empty: gkv EBM, pkv and selbstzahler GOÄ, bg UV-GOÄ. */
+  payer?: "gkv" | "pkv" | "bg" | "selbstzahler" | (string & {});
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system?: "ebm" | "goae" | "uv-goae" | (string & {}) | null;
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string | null;
+  /** BAR2 WBO code of the doctor's specialist group. */
+  specialty?: string | null;
+  /** Date of the session. Default: today. */
+  date?: string | null;
+  /** The conversation, at most 200,000 characters. */
+  transcript?: string | null;
+  /** The note of the session, at most 100,000 characters. */
+  notes?: string | null;
+  /** Measured length of the doctor-patient contact. */
+  duration_minutes?: number | null;
+  /** Documents the session produced. Only id, kind and title. */
+  documents?: BillingSuggestRequestDocument[];
+  /** What the PVS knows about the patient and the practice. */
+  pvs?: BillingSuggestRequestPvs;
+  uv_treatment?: "general" | "special" | (string & {});
+}
+
+export interface BillingSuggestRequestDocument {
+  id: string;
+  kind?: "au" | "referral" | "prescription" | "letter" | "certificate" | "report" | "other" | (string & {});
+  title?: string | null;
+}
+
+/** What the PVS knows about the patient and the practice. */
+export interface BillingSuggestRequestPvs {
+  age_years?: number | null;
+  age_days?: number | null;
+  sex?: "m" | "w" | "d" | "x" | (string & {}) | null;
+  diagnoses?: BillingSuggestRequestPvsDiagnose[];
+  /** Codes the PVS has billed for this patient. */
+  billed?: BillingSuggestRequestPvsBilled[];
+  /** First date `billed` covers. */
+  billed_from?: string | null;
+  /** Last date `billed` covers. */
+  billed_to?: string | null;
+  approvals?: string[];
+}
+
+export interface BillingSuggestRequestPvsDiagnose {
+  code: string;
+  certainty?: "G" | "V" | "A" | "Z" | (string & {}) | null;
+  /** Dauerdiagnose. */
+  permanent?: boolean;
+  id?: string | null;
+}
+
+export interface BillingSuggestRequestPvsBilled {
+  code: string;
+  date: string;
+  quantity?: number;
+  id?: string | null;
+}
+
+/** Codes for the doctor to confirm. No code goes on an invoice until the doctor confirms it. */
+export interface BillingSuggestResult {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  catalogue: BillingSuggestResultCatalogue;
+  suggestions: BillingSuggestion[];
+  /** Services planned for later or named without proof. Never billable as they stand. */
+  hints: Array<Record<string, unknown>>;
+  services: BillingSuggestResultService[];
+  evidence: BillingEvidence[];
+  warnings: string[];
+}
+
+export interface BillingSuggestResultCatalogue {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  version: string | null;
+  kv: string | null;
+  manifest: string | null;
+}
+
+export interface BillingSuggestion {
+  suggestion_id: string;
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "ebm" | "goae" | "uv-goae" | (string & {});
+  code: string;
+  title: string;
+  quantity: number;
+  factor?: number | null;
+  factor_reason?: string | null;
+  points?: number | null;
+  amount_eur?: number | null;
+  /** `ebm_orientation_value`: points times the Orientierungspunktwert, an estimate. `goae_fee`, `uv_goae_fee`: the fee on the invoice. */
+  amount_basis?: "ebm_orientation_value" | "goae_fee" | "uv_goae_fee" | (string & {}) | null;
+  performed_on?: string | null;
+  status: "ready" | "check_in_pvs" | "needs_info" | "missing_evidence" | "blocked" | (string & {});
+  service_id?: string | null;
+  /** IDs in `evidence`. */
+  evidence: string[];
+  requirements: BillingSuggestionRequirement[];
+  checks: BillingCheck[];
+  alternatives: Array<Record<string, unknown>>;
+}
+
+export interface BillingSuggestionRequirement {
+  item: string;
+  met: boolean;
+  evidence: string[];
+}
+
+export interface BillingSuggestResultService {
+  id: string;
+  kind: string;
+  text: string;
+  performed: boolean;
+  quantity: number;
+  evidence: string[];
+  minutes?: number | null;
+  [key: string]: unknown;
+}
+
+export interface BillingEvidence {
+  id: string;
+  session_id?: string | null;
+  kind: "transcript_span" | "note_span" | "measured_duration" | "document" | "pvs_diagnosis" | "pvs_billing" | "patient_master" | "doctor_profile" | (string & {});
+  source: "conversation" | "system" | "pvs" | "doctor" | (string & {});
+  quote?: string | null;
+  /** Character offset in your text. */
+  start?: number | null;
+  end?: number | null;
+  ref?: string | null;
+  value?: unknown;
+}
+
 export interface Catalogue {
   system: "icd-10-gm";
   /** Catalogue year. */
@@ -278,7 +711,7 @@ export interface CostsData {
   date: string;
   project_id: string;
   /** Only products with a price. Connect calls are in `/v1/usage`, never here. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "decisions.request" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | (string & {});
   /** EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line. */
   amount: string;
 }
@@ -572,7 +1005,7 @@ export interface UsageData {
   date: string;
   project_id: string;
   /** `connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "decisions.request" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | (string & {});
   unit: "audio_second" | "encounter" | "request" | (string & {});
   environment: "live" | "test" | (string & {});
   quantity: number;

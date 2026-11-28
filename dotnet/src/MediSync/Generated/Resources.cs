@@ -169,6 +169,101 @@ public sealed class AudioService
     public AudioTranscriptionsService Transcriptions { get; }
 }
 
+/// <summary>The <c>coding.billing</c> methods.</summary>
+public sealed class CodingBillingService
+{
+    private readonly ClientCore _core;
+
+    internal CodingBillingService(ClientCore core)
+    {
+        _core = core;
+    }
+
+    /// <summary>
+    /// Get a billing code
+    /// <para>
+    /// Returns one code with its official text, points, euro value and rules.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/coding/billing/{system}/{code}</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingCodeDetail> GetAsync(string system, string code, P.GetBillingCodeQuery? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingCodeDetail>(Operations.CodingBillingGet, new RequestArgs().Path("system", system).Path("code", code).WithQuery(query), options, cancellationToken);
+
+    /// <summary>
+    /// List the EBM base fees
+    /// <para>
+    /// Returns the Versicherten-, Grund- and Konsiliarpauschalen for a specialist group and an age.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/coding/billing/base-fees</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingBaseFees> BaseFeesAsync(P.ListBillingBaseFeesQuery? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingBaseFees>(Operations.CodingBillingBaseFees, new RequestArgs().WithQuery(query), options, cancellationToken);
+
+    /// <summary>
+    /// List the billing catalogues
+    /// <para>
+    /// Returns every EBM, GOÄ and UV-GOÄ catalogue version with its source file and checksum. Not billed.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/coding/billing/catalogues</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingCatalogues> CataloguesAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingCatalogues>(Operations.CodingBillingCatalogues, new RequestArgs(), options, cancellationToken);
+
+    /// <summary>
+    /// Check billing codes
+    /// <para>
+    /// Checks a set of codes against the catalogue's rules. Each code comes back ok, check_in_pvs, needs_info or blocked, and each check names its source.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/coding/billing/check</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingCheckResult> CheckAsync(P.BillingCheckRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingCheckResult>(Operations.CodingBillingCheck, new RequestArgs().WithBody(body), options, cancellationToken);
+
+    /// <summary>
+    /// Search a billing catalogue
+    /// <para>
+    /// Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/coding/billing/search</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingSearchResult> SearchAsync(P.BillingSearchRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingSearchResult>(Operations.CodingBillingSearch, new RequestArgs().WithBody(body), options, cancellationToken);
+
+    /// <summary>
+    /// List the specialist groups
+    /// <para>
+    /// Returns the BAR2 WBO specialist groups. Send the doctor's group as <c>specialty</c>. Not billed.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/coding/billing/specialties</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingSpecialties> SpecialtiesAsync(P.ListBillingSpecialtiesQuery? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingSpecialties>(Operations.CodingBillingSpecialties, new RequestArgs().WithQuery(query), options, cancellationToken);
+
+    /// <summary>
+    /// Suggest billing codes
+    /// <para>
+    /// Suggests EBM, GOÄ or UV-GOÄ codes for one consultation. Each code names its evidence and the result of the rule check. The doctor confirms every code before it goes on an invoice.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/coding/billing/suggest</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingSuggestResult> SuggestAsync(P.BillingSuggestRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingSuggestResult>(Operations.CodingBillingSuggest, new RequestArgs().WithBody(body), options, cancellationToken);
+}
+
 /// <summary>The <c>coding.codes</c> methods.</summary>
 public sealed class CodingCodesService
 {
@@ -212,8 +307,12 @@ public sealed class CodingService
     internal CodingService(ClientCore core)
     {
         _core = core;
+        Billing = new CodingBillingService(core);
         Codes = new CodingCodesService(core);
     }
+
+    /// <summary>The <c>coding.billing</c> methods.</summary>
+    public CodingBillingService Billing { get; }
 
     /// <summary>The <c>coding.codes</c> methods.</summary>
     public CodingCodesService Codes { get; }

@@ -15,11 +15,18 @@ import me.medisync.models.SearchResult;
 /** The <code>coding</code> methods, async. */
 public final class CodingServiceAsync {
   private final ClientCore core;
+  private final CodingBillingServiceAsync billing;
   private final CodingCodesServiceAsync codes;
 
   CodingServiceAsync(ClientCore core) {
     this.core = core;
+    this.billing = new CodingBillingServiceAsync(core);
     this.codes = new CodingCodesServiceAsync(core);
+  }
+
+  /** The <code>coding.billing</code> methods. */
+  public CodingBillingServiceAsync billing() {
+    return billing;
   }
 
   /** The <code>coding.codes</code> methods. */

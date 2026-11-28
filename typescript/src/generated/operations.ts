@@ -11,6 +11,13 @@ export type OperationName =
   | "audio.transcriptions.create"
   | "audio.transcriptions.get"
   | "audio.transcriptions.delete"
+  | "coding.billing.get"
+  | "coding.billing.baseFees"
+  | "coding.billing.catalogues"
+  | "coding.billing.check"
+  | "coding.billing.search"
+  | "coding.billing.specialties"
+  | "coding.billing.suggest"
   | "coding.catalogue"
   | "coding.codes.get"
   | "coding.codes.refine"
@@ -132,6 +139,13 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "audio.transcriptions.create": {"api":"platform","operationId":"createTranscription","method":"POST","path":"/v1/audio/transcriptions","body":"multipart","query":false,"response":"json","idempotency":"optional","paginated":false},
   "audio.transcriptions.get": {"api":"platform","operationId":"getTranscription","method":"GET","path":"/v1/audio/transcriptions/{id}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "audio.transcriptions.delete": {"api":"platform","operationId":"deleteTranscription","method":"DELETE","path":"/v1/audio/transcriptions/{id}","body":null,"query":false,"response":"empty","idempotency":"none","paginated":false},
+  "coding.billing.get": {"api":"platform","operationId":"getBillingCode","method":"GET","path":"/v1/coding/billing/{system}/{code}","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
+  "coding.billing.baseFees": {"api":"platform","operationId":"listBillingBaseFees","method":"GET","path":"/v1/coding/billing/base-fees","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
+  "coding.billing.catalogues": {"api":"platform","operationId":"getBillingCatalogues","method":"GET","path":"/v1/coding/billing/catalogues","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
+  "coding.billing.check": {"api":"platform","operationId":"checkBillingCodes","method":"POST","path":"/v1/coding/billing/check","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
+  "coding.billing.search": {"api":"platform","operationId":"searchBillingCodes","method":"POST","path":"/v1/coding/billing/search","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
+  "coding.billing.specialties": {"api":"platform","operationId":"listBillingSpecialties","method":"GET","path":"/v1/coding/billing/specialties","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
+  "coding.billing.suggest": {"api":"platform","operationId":"suggestBillingCodes","method":"POST","path":"/v1/coding/billing/suggest","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.catalogue": {"api":"platform","operationId":"getCatalogue","method":"GET","path":"/v1/coding/catalogue","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "coding.codes.get": {"api":"platform","operationId":"getCode","method":"GET","path":"/v1/coding/codes/{code}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "coding.codes.refine": {"api":"platform","operationId":"refineCode","method":"GET","path":"/v1/coding/codes/{code}/refine","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},

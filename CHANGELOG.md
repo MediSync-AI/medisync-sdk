@@ -2,6 +2,17 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
+## Unreleased
+
+Billing codes (EBM, GOÄ, UV-GOÄ) in the Coding API, seven new methods under `coding.billing`:
+
+- `suggest`: codes for one consultation, each with its evidence and the result of the rule check. The doctor confirms every code.
+- `check`: checks a set of codes against the catalogue's rules. Send `history_from` and `history_to` with the history.
+- `search`: finds codes by code, term or phrase. It is a POST, so the words stay out of URLs.
+- `get`, `baseFees`, `specialties` and `catalogues`: one code with its rules, the EBM base fees, the specialist groups and the catalogue versions.
+
+Python uses `base_fees`, Java `baseFees()`, .NET `BaseFeesAsync`.
+
 ## 0.3.0
 
 The SDKs follow the public API of 23.11.2026.

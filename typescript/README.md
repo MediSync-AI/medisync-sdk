@@ -1,6 +1,6 @@
 # medisync
 
-The TypeScript and JavaScript SDK for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, decisions, account reads and MediSync Connect.
+The TypeScript and JavaScript SDK for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, billing codes (EBM, GOÄ, UV-GOÄ), decisions, account reads and MediSync Connect.
 
 Everything the API generates is a draft. A clinician reviews and releases it.
 
@@ -37,7 +37,7 @@ Every method is named after its API operation. The full list is in `conformance/
 | Speech, batch | `audio.transcriptions.create`, `get`, `delete`, `wait` |
 | Speech, live | `audio.stream.tokens.create`, `audio.stream.open` |
 | Notes and letters | `notes.create`, `letters.create` |
-| Coding | `coding.icd10gm`, `coding.search`, `coding.catalogue`, `coding.codes.get`, `coding.codes.refine` |
+| Coding | `coding.icd10gm`, `coding.search`, `coding.catalogue`, `coding.codes.get`, `coding.codes.refine`, `coding.billing.search`, `coding.billing.get`, `coding.billing.check`, `coding.billing.suggest`, `coding.billing.baseFees`, `coding.billing.specialties`, `coding.billing.catalogues` |
 | Decisions | `decisions.create`, `decisions.createBatch` |
 | Account | `models.list`, `usage.get`, `costs.get`, `specs.openapi`, `specs.asyncapi` |
 | MediSync Connect | `connect.*`, 100 operations, for example `connect.transfers.create` |
