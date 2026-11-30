@@ -1959,6 +1959,22 @@ public sealed class BillingCodeResultResult : JsonModel
 
     private string? _reason;
 
+    /// <summary>
+    /// With <c>same_code_as</c>: the earlier mention that has the code. Each code comes back once per request.
+    /// </summary>
+    [JsonPropertyName("other_mention_id")]
+    public string? OtherMentionId
+    {
+        get => _otherMentionId;
+        set
+        {
+            _otherMentionId = value;
+            ExplicitNull("other_mention_id", value is null);
+        }
+    }
+
+    private string? _otherMentionId;
+
     /// <summary>The <c>alternatives</c> field.</summary>
     [JsonPropertyName("alternatives")]
     public IList<BillingCodeResultResultAlternative> Alternatives { get; set; } = default!;

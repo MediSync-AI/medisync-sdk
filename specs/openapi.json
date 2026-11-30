@@ -6723,10 +6723,22 @@
 												"no_match",
 												"included_in_base_fee",
 												"included_in_other_code",
+												"same_code_as",
 												"excluded_by_rule",
 												"missing_context",
 												"not_work_accident"
 											]
+										},
+										{
+											"type": "null"
+										}
+									]
+								},
+								"other_mention_id": {
+									"description": "With `same_code_as`: the earlier mention that has the code. Each code comes back once per request.",
+									"anyOf": [
+										{
+											"type": "string"
 										},
 										{
 											"type": "null"
@@ -6767,6 +6779,7 @@
 								"rule_status",
 								"checks",
 								"reason",
+								"other_mention_id",
 								"alternatives"
 							],
 							"additionalProperties": false

@@ -571,7 +571,10 @@ class BillingCodeResultResult(BaseModel):
     """`ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails.
     """
     checks: List[BillingCodeCheck]
-    reason: Optional[Union[Literal["no_match", "included_in_base_fee", "included_in_other_code", "excluded_by_rule", "missing_context", "not_work_accident"], str]]
+    reason: Optional[Union[Literal["no_match", "included_in_base_fee", "included_in_other_code", "same_code_as", "excluded_by_rule", "missing_context", "not_work_accident"], str]]
+    other_mention_id: Optional[str]
+    """With `same_code_as`: the earlier mention that has the code. Each code comes back once per request.
+    """
     alternatives: List[BillingCodeResultResultAlternative]
 
 
