@@ -841,7 +841,7 @@ public sealed class Agent : JsonModel
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// A hub that agents.retire takes now: approved, not revoked, and not seen for 15 minutes. Addition of 23.11.2026.
+    /// True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes.
     /// </summary>
     [JsonPropertyName("retirable")]
     public bool? Retirable { get; set; }
