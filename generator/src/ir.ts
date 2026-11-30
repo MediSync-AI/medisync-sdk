@@ -137,6 +137,49 @@ class SchemaReader {
     return full;
   }
 
+  /**
+   * A body or result that is one of several objects (one shape per code system in
+   * `POST /v1/coding/code`) becomes one object: every field of every shape, required only when
+   * every shape requires it. The SDK method then takes plain fields in every language.
+   */
+  mergedComponent(schema: Json, fallbackName: string): string | undefined {
+    const name = schema.$ref ? this.refName(schema.$ref as string) : fallbackName;
+    const raw = schema.$ref ? this.components[(schema.$ref as string).split('/').pop() as string] : schema;
+    const alts = raw?.oneOf ?? raw?.anyOf;
+    if (!alts) return undefined;
+    const objects = (alts as Json[]).map((a) => this.resolve(a));
+    if (objects.length < 2 || !objects.every((o) => this.isObject(o))) return undefined;
+    if (!this.models.has(name)) this.named(name, { ...this.mergeObjects(objects), description: raw.description });
+    return name;
+  }
+
+  private resolve(s: Json): Json {
+    return s?.$ref ? this.resolve(this.components[(s.$ref as string).split('/').pop() as string]) : s;
+  }
+
+  private mergeObjects(objects: Json[]): Json {
+    const keys = [...new Set(objects.flatMap((o) => Object.keys(o.properties ?? {})))];
+    const properties: Record<string, Json> = {};
+    for (const key of keys) properties[key] = this.mergeSchemas(objects.map((o) => o.properties?.[key]).filter((x) => x !== undefined));
+    const required = keys.filter((k) => objects.every((o) => (o.required ?? []).includes(k)));
+    return { type: 'object', properties, ...(required.length ? { required } : {}) };
+  }
+
+  private mergeSchemas(subs: Json[]): Json {
+    const all = subs.map((x) => this.resolve(x));
+    if (all.every((x) => JSON.stringify(x) === JSON.stringify(all[0]))) return subs[0];
+    const strip = (x: Json) => (x && typeof x === 'object' && !x.$ref ? (({ description: _d, ...rest }) => rest)(x) : x);
+    // Keep a description only when every shape that has one says the same.
+    const said = [...new Set(all.map((x) => x?.description).filter((d) => typeof d === 'string'))];
+    const description = said.length === 1 ? said[0] : undefined;
+    const withDescription = (x: Json) => (description ? { ...x, description } : x);
+    if (all.every((x) => this.isObject(x))) return withDescription(this.mergeObjects(all));
+    if (all.every((x) => x?.type === 'array')) return withDescription({ type: 'array', items: this.mergeSchemas(all.map((x) => x.items ?? {})) });
+    const values = all.flatMap((x) => (x?.type === 'string' && Array.isArray(x.enum) ? x.enum : x && 'const' in x ? [x.const] : [undefined]));
+    if (values.every((v) => typeof v === 'string')) return withDescription({ type: 'string', enum: [...new Set(values)] });
+    return withDescription({ anyOf: subs.map(strip) });
+  }
+
   /** Registers `schema` under `name`: an object model or an alias. */
   named(name: string, schema: Json): string {
     if (this.isObject(schema)) {
@@ -271,7 +314,9 @@ function readOperations(api: 'platform' | 'connect', doc: Json, reader: SchemaRe
         const ct = Object.keys(content)[0] as string;
         if (Object.keys(content).length !== 1 || !['application/json', 'multipart/form-data'].includes(ct)) throw new Error(`${id}: body ${Object.keys(content)}`);
         const schema = content[ct].schema;
-        const model = schema.$ref ? reader.component((schema.$ref as string).split('/').pop() as string) : reader.named(`${pascal(id)}Body`, schema);
+        const model =
+          reader.mergedComponent(schema, `${pascal(id)}Body`) ??
+          (schema.$ref ? reader.component((schema.$ref as string).split('/').pop() as string) : reader.named(`${pascal(id)}Body`, schema));
         if (reader.models.get(model)?.kind !== 'object') throw new Error(`${id}: the body is not an object with properties`);
         body = { encoding: ct === 'application/json' ? 'json' : 'multipart', model, required: op.requestBody.required === true };
       }
@@ -284,7 +329,9 @@ function readOperations(api: 'platform' | 'connect', doc: Json, reader: SchemaRe
         const [code, res] = ok[0] as [string, Json];
         const content = res.content ?? {};
         const json = content['application/json'];
-        if (json) response = { kind: 'json', type: reader.type(json.schema ?? {}, `${pascal(id)}Response`), status: Number(code) };
+        const merged = json ? reader.mergedComponent(json.schema ?? {}, `${pascal(id)}Response`) : undefined;
+        if (merged) response = { kind: 'json', type: { kind: 'ref', api: reader.api, name: merged }, status: Number(code) };
+        else if (json) response = { kind: 'json', type: reader.type(json.schema ?? {}, `${pascal(id)}Response`), status: Number(code) };
         else if (Object.keys(content).length) response = { kind: 'binary', status: Number(code) };
         else response = { kind: 'empty', status: Number(code) };
       }

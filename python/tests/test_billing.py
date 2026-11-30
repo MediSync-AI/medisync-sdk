@@ -218,7 +218,7 @@ def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
         {"id": "m1", "text": "Spirometrie", "kind": "spirometry"},
         {"id": "m2", "text": "Ruhe-EKG", "kind": "ecg"},
     ]
-    res = client.coding.billing.code(
+    res = client.coding.code(
         system="ebm", kv="52", specialty="010", contact={"mode": "in_person", "time": "10:30"}, mentions=mentions
     )
     assert res.results[0].status == "accepted"
@@ -227,7 +227,7 @@ def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
     assert res.added[0].basis == "base_fee"
     assert res.check.status == "check_in_pvs"
     assert calls[0].method == "POST"
-    assert str(calls[0].url) == "https://api.example.test/v1/coding/billing/code"
+    assert str(calls[0].url) == "https://api.example.test/v1/coding/code"
     assert json.loads(calls[0].content) == {
         "system": "ebm",
         "kv": "52",
@@ -240,6 +240,6 @@ def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
 
 async def test_async_code() -> None:
     client, calls, _ = mock_async_api([json_answer(200, CODED)])
-    res = await client.coding.billing.code(system="goae", mentions=[{"id": "m1", "text": "Hausbesuch", "kind": "home_visit"}])
+    res = await client.coding.code(system="goae", mentions=[{"id": "m1", "text": "Hausbesuch", "kind": "home_visit"}])
     assert res.results[0].code == "03330"
     assert calls[0].method == "POST"

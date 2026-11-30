@@ -112,12 +112,12 @@ public class BillingTests
             + "\"score\":0.8,\"quantity\":1,\"factor\":null,\"points\":148,\"amount_eur\":19.27,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"check_in_pvs\",\"checks\":[]}],"
             + "\"check\":{\"status\":\"check_in_pvs\",\"conflicts\":[],\"missing_context\":[],\"check_in_pvs\":[]},"
             + "\"catalogue\":{\"system\":\"ebm\",\"version\":\"2027Q1\",\"kv\":\"52\",\"manifest\":\"sha256:abc\"},\"took_ms\":412.6}");
-        var res = await Client(handler).Coding.Billing.CodeAsync(new BillingCodeRequest
+        var res = await Client(handler).Coding.CodeAsync(new CodingCodeRequest
         {
             System = "ebm",
             Kv = "52",
-            Contact = new BillingCodeRequestContact { Mode = "in_person", Time = "10:30" },
-            Mentions = new List<BillingCodeRequestMention>
+            Contact = new CodingCodeRequestContact { Mode = "in_person", Time = "10:30" },
+            Mentions = new List<CodingCodeRequestMention>
             {
                 new() { Id = "m1", Text = "Spirometrie", Kind = "spirometry" },
                 new() { Id = "m2", Text = "Ruhe-EKG", Kind = "ecg" },
@@ -128,7 +128,7 @@ public class BillingTests
         Assert.Equal("base_fee", res.Added[0].Basis);
         Assert.Equal("check_in_pvs", res.Check.Status);
         Assert.Equal(HttpMethod.Post, handler.Seen[0].Request.Method);
-        Assert.Equal("https://api.example.test/v1/coding/billing/code", handler.Seen[0].Request.RequestUri!.AbsoluteUri);
+        Assert.Equal("https://api.example.test/v1/coding/code", handler.Seen[0].Request.RequestUri!.AbsoluteUri);
         SameJson("{\"system\":\"ebm\",\"kv\":\"52\",\"contact\":{\"mode\":\"in_person\",\"time\":\"10:30\"},"
             + "\"mentions\":[{\"id\":\"m1\",\"text\":\"Spirometrie\",\"kind\":\"spirometry\"},{\"id\":\"m2\",\"text\":\"Ruhe-EKG\",\"kind\":\"ecg\"}]}",
             handler.Seen[0].Body);

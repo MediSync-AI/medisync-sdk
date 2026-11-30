@@ -344,46 +344,6 @@ class CodingBilling(SyncAPIResource):
             ),
         )
 
-    def code(
-        self,
-        *,
-        system: Union[Literal["ebm", "goae", "uv-goae"], str],
-        mentions: Sequence[Union[P.BillingCodeRequestMention, Mapping[str, Any]]],
-        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        patient: Union[Union[P.BillingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        contact: Union[Union[P.BillingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        accident: Union[Union[P.BillingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        diagnoses: Union[Sequence[Union[P.BillingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
-        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
-        history: Union[Sequence[Union[P.BillingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
-        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        top_k: Union[int, NotGiven] = NOT_GIVEN,
-        min_score: Union[float, NotGiven] = NOT_GIVEN,
-        idempotency_key: Optional[str] = None,
-        extra_headers: Optional[Mapping[str, str]] = None,
-        extra_query: Optional[Mapping[str, object]] = None,
-        extra_body: Optional[Mapping[str, object]] = None,
-        timeout: Optional[float] = None,
-    ) -> P.BillingCodeResult:
-        """Code billing services
-
-        Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together. The doctor confirms every code.
-
-        `POST /v1/coding/billing/code`.
-        """
-        return cast(
-            P.BillingCodeResult,
-            self._client._request(
-                OPERATIONS["coding.billing.code"],
-                body={"system": system, "mentions": mentions, "kv": kv, "specialty": specialty, "service_date": service_date, "patient": patient, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to, "top_k": top_k, "min_score": min_score},
-                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
-                cast_to=P.BillingCodeResult,
-            ),
-        )
-
     def search(
         self,
         *,
@@ -562,6 +522,47 @@ class Coding(SyncAPIResource):
             ),
         )
 
+    def code(
+        self,
+        *,
+        mentions: Sequence[Union[P.CodingCodeRequestMention, Mapping[str, Any]]],
+        system: Union[Literal["icd-10-gm", "ebm", "goae", "uv-goae"], str],
+        patient: Union[Union[P.CodingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        top_k: Union[int, NotGiven] = NOT_GIVEN,
+        min_score: Union[float, NotGiven] = NOT_GIVEN,
+        symptom_mode: Union[Union[Literal["off", "symptom_codes", "any"], str], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        contact: Union[Union[P.CodingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        accident: Union[Union[P.CodingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[Union[P.CodingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.CodingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.CodingCodeResult:
+        """Code mentions
+
+        Codes the mentions you send in one code system: `icd-10-gm`, `ebm`, `goae` or `uv-goae`. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+
+        `POST /v1/coding/code`.
+        """
+        return cast(
+            P.CodingCodeResult,
+            self._client._request(
+                OPERATIONS["coding.code"],
+                body={"mentions": mentions, "system": system, "patient": patient, "top_k": top_k, "min_score": min_score, "symptom_mode": symptom_mode, "kv": kv, "specialty": specialty, "service_date": service_date, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.CodingCodeResult,
+            ),
+        )
+
     def icd10gm(
         self,
         *,
@@ -578,7 +579,7 @@ class Coding(SyncAPIResource):
     ) -> P.CodeResult:
         """Suggest ICD-10-GM codes
 
-        Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+        Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as `POST /v1/coding/code` with `system: icd-10-gm`. Codes are drafts until a clinician releases them.
 
         `POST /v1/coding/icd10gm`.
         """
@@ -4120,46 +4121,6 @@ class AsyncCodingBilling(AsyncAPIResource):
             ),
         )
 
-    async def code(
-        self,
-        *,
-        system: Union[Literal["ebm", "goae", "uv-goae"], str],
-        mentions: Sequence[Union[P.BillingCodeRequestMention, Mapping[str, Any]]],
-        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        patient: Union[Union[P.BillingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        contact: Union[Union[P.BillingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        accident: Union[Union[P.BillingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
-        diagnoses: Union[Sequence[Union[P.BillingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
-        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
-        history: Union[Sequence[Union[P.BillingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
-        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        top_k: Union[int, NotGiven] = NOT_GIVEN,
-        min_score: Union[float, NotGiven] = NOT_GIVEN,
-        idempotency_key: Optional[str] = None,
-        extra_headers: Optional[Mapping[str, str]] = None,
-        extra_query: Optional[Mapping[str, object]] = None,
-        extra_body: Optional[Mapping[str, object]] = None,
-        timeout: Optional[float] = None,
-    ) -> P.BillingCodeResult:
-        """Code billing services
-
-        Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together. The doctor confirms every code.
-
-        `POST /v1/coding/billing/code`.
-        """
-        return cast(
-            P.BillingCodeResult,
-            await self._client._request(
-                OPERATIONS["coding.billing.code"],
-                body={"system": system, "mentions": mentions, "kv": kv, "specialty": specialty, "service_date": service_date, "patient": patient, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to, "top_k": top_k, "min_score": min_score},
-                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
-                cast_to=P.BillingCodeResult,
-            ),
-        )
-
     async def search(
         self,
         *,
@@ -4338,6 +4299,47 @@ class AsyncCoding(AsyncAPIResource):
             ),
         )
 
+    async def code(
+        self,
+        *,
+        mentions: Sequence[Union[P.CodingCodeRequestMention, Mapping[str, Any]]],
+        system: Union[Literal["icd-10-gm", "ebm", "goae", "uv-goae"], str],
+        patient: Union[Union[P.CodingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        top_k: Union[int, NotGiven] = NOT_GIVEN,
+        min_score: Union[float, NotGiven] = NOT_GIVEN,
+        symptom_mode: Union[Union[Literal["off", "symptom_codes", "any"], str], NotGiven] = NOT_GIVEN,
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        contact: Union[Union[P.CodingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        accident: Union[Union[P.CodingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[Union[P.CodingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.CodingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.CodingCodeResult:
+        """Code mentions
+
+        Codes the mentions you send in one code system: `icd-10-gm`, `ebm`, `goae` or `uv-goae`. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+
+        `POST /v1/coding/code`.
+        """
+        return cast(
+            P.CodingCodeResult,
+            await self._client._request(
+                OPERATIONS["coding.code"],
+                body={"mentions": mentions, "system": system, "patient": patient, "top_k": top_k, "min_score": min_score, "symptom_mode": symptom_mode, "kv": kv, "specialty": specialty, "service_date": service_date, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.CodingCodeResult,
+            ),
+        )
+
     async def icd10gm(
         self,
         *,
@@ -4354,7 +4356,7 @@ class AsyncCoding(AsyncAPIResource):
     ) -> P.CodeResult:
         """Suggest ICD-10-GM codes
 
-        Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+        Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as `POST /v1/coding/code` with `system: icd-10-gm`. Codes are drafts until a clinician releases them.
 
         `POST /v1/coding/icd10gm`.
         """

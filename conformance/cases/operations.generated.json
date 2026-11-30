@@ -217,36 +217,6 @@
       }
     },
     {
-      "name": "operation coding.billing.code",
-      "call": {
-        "method": "coding.billing.code",
-        "args": {
-          "path": [],
-          "body": {
-            "system": "ebm",
-            "mentions": [
-              {
-                "id": "m1",
-                "text": "Ruhe-EKG"
-              }
-            ]
-          }
-        }
-      },
-      "expect": {
-        "requests": [
-          {
-            "method": "POST",
-            "path": "/v1/coding/billing/code",
-            "problems": []
-          }
-        ],
-        "result": {
-          "notNull": true
-        }
-      }
-    },
-    {
       "name": "operation coding.billing.search",
       "call": {
         "method": "coding.billing.search",
@@ -328,6 +298,36 @@
           {
             "method": "GET",
             "path": "/v1/coding/catalogue",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation coding.code",
+      "call": {
+        "method": "coding.code",
+        "args": {
+          "path": [],
+          "body": {
+            "mentions": [
+              {
+                "id": "m1",
+                "text": "art. Hypertonie"
+              }
+            ],
+            "system": "icd-10-gm"
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/coding/code",
             "problems": []
           }
         ],

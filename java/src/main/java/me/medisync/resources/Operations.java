@@ -77,14 +77,6 @@ public final class Operations {
           .idempotency("optional")
           .build();
 
-  /** <code>POST /v1/coding/billing/code</code> */
-  public static final OperationMeta CODING_BILLING_CODE =
-      OperationMeta.builder("coding.billing.code", "platform", "codeBillingMentions", "POST", "/v1/coding/billing/code")
-          .body("json")
-          .response("json")
-          .idempotency("optional")
-          .build();
-
   /** <code>POST /v1/coding/billing/search</code> */
   public static final OperationMeta CODING_BILLING_SEARCH =
       OperationMeta.builder("coding.billing.search", "platform", "searchBillingCodes", "POST", "/v1/coding/billing/search")
@@ -112,6 +104,14 @@ public final class Operations {
   public static final OperationMeta CODING_CATALOGUE =
       OperationMeta.builder("coding.catalogue", "platform", "getCatalogue", "GET", "/v1/coding/catalogue")
           .response("json")
+          .build();
+
+  /** <code>POST /v1/coding/code</code> */
+  public static final OperationMeta CODING_CODE =
+      OperationMeta.builder("coding.code", "platform", "code", "POST", "/v1/coding/code")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
           .build();
 
   /** <code>GET /v1/coding/codes/{code}</code> */
@@ -1296,11 +1296,11 @@ public final class Operations {
     all.put("coding.billing.baseFees", CODING_BILLING_BASE_FEES);
     all.put("coding.billing.catalogues", CODING_BILLING_CATALOGUES);
     all.put("coding.billing.check", CODING_BILLING_CHECK);
-    all.put("coding.billing.code", CODING_BILLING_CODE);
     all.put("coding.billing.search", CODING_BILLING_SEARCH);
     all.put("coding.billing.specialties", CODING_BILLING_SPECIALTIES);
     all.put("coding.billing.suggest", CODING_BILLING_SUGGEST);
     all.put("coding.catalogue", CODING_CATALOGUE);
+    all.put("coding.code", CODING_CODE);
     all.put("coding.codes.get", CODING_CODES_GET);
     all.put("coding.codes.refine", CODING_CODES_REFINE);
     all.put("coding.icd10gm", CODING_ICD10GM);

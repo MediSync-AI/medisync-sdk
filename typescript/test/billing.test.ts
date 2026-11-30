@@ -143,7 +143,7 @@ describe('coding.billing', () => {
         { id: 'm2', text: 'Ruhe-EKG', kind: 'ecg' as const },
       ],
     };
-    const res = await client.coding.billing.code(body);
+    const res = await client.coding.code(body);
     assert.equal(res.results[0]?.status, 'accepted');
     assert.equal(res.results[1]?.reason, 'included_in_base_fee');
     assert.equal(res.results[2]?.reason, 'same_code_as');
@@ -152,7 +152,7 @@ describe('coding.billing', () => {
     assert.equal(res.check.status, 'check_in_pvs');
     const req = calls[0] as Request;
     assert.equal(req.method, 'POST');
-    assert.equal(req.url, 'https://api.example.test/v1/coding/billing/code');
+    assert.equal(req.url, 'https://api.example.test/v1/coding/code');
     assert.deepEqual(await req.json(), body);
     assert.ok(req.headers.get('idempotency-key'));
   });

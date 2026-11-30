@@ -11,10 +11,10 @@ import me.medisync.models.BillingCheckRequestHistory;
 import me.medisync.models.BillingCheckRequestItem;
 import me.medisync.models.BillingCheckResult;
 import me.medisync.models.BillingCodeDetail;
-import me.medisync.models.BillingCodeRequest;
-import me.medisync.models.BillingCodeRequestContact;
-import me.medisync.models.BillingCodeRequestMention;
-import me.medisync.models.BillingCodeResult;
+import me.medisync.models.CodingCodeRequest;
+import me.medisync.models.CodingCodeRequestContact;
+import me.medisync.models.CodingCodeRequestMention;
+import me.medisync.models.CodingCodeResult;
 import me.medisync.models.BillingSearchRequest;
 import me.medisync.models.BillingSpecialties;
 import me.medisync.models.BillingSuggestRequest;
@@ -123,19 +123,19 @@ class BillingTest {
           + "\"score\":0.8,\"quantity\":1,\"factor\":null,\"points\":148,\"amount_eur\":19.27,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"check_in_pvs\",\"checks\":[]}],"
           + "\"check\":{\"status\":\"check_in_pvs\",\"conflicts\":[],\"missing_context\":[],\"check_in_pvs\":[]},"
           + "\"catalogue\":{\"system\":\"ebm\",\"version\":\"2027Q1\",\"kv\":\"52\",\"manifest\":\"sha256:abc\"},\"took_ms\":412.6}");
-      BillingCodeResult res = client(server).coding().billing().code(new BillingCodeRequest()
+      CodingCodeResult res = client(server).coding().code(new CodingCodeRequest()
           .system("ebm")
           .kv("52")
-          .contact(new BillingCodeRequestContact().mode("in_person").time("10:30"))
+          .contact(new CodingCodeRequestContact().mode("in_person").time("10:30"))
           .mentions(Arrays.asList(
-              new BillingCodeRequestMention().id("m1").text("Spirometrie").kind("spirometry"),
-              new BillingCodeRequestMention().id("m2").text("Ruhe-EKG").kind("ecg"))));
+              new CodingCodeRequestMention().id("m1").text("Spirometrie").kind("spirometry"),
+              new CodingCodeRequestMention().id("m2").text("Ruhe-EKG").kind("ecg"))));
       assertEquals("accepted", res.getResults().get(0).getStatus());
       assertEquals("included_in_base_fee", res.getResults().get(1).getReason());
       assertEquals("base_fee", res.getAdded().get(0).getBasis());
       assertEquals("check_in_pvs", res.getCheck().getStatus());
       LocalServer.Seen seen = server.seen.get(0);
-      assertEquals("/v1/coding/billing/code", seen.path);
+      assertEquals("/v1/coding/code", seen.path);
       assertEquals(
           Json.MAPPER.readTree("{\"system\":\"ebm\",\"kv\":\"52\",\"contact\":{\"mode\":\"in_person\",\"time\":\"10:30\"},"
               + "\"mentions\":[{\"id\":\"m1\",\"text\":\"Spirometrie\",\"kind\":\"spirometry\"},{\"id\":\"m2\",\"text\":\"Ruhe-EKG\",\"kind\":\"ecg\"}]}"),

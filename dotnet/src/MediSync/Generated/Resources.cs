@@ -228,18 +228,6 @@ public sealed class CodingBillingService
         => _core.RequestAsync<P.BillingCheckResult>(Operations.CodingBillingCheck, new RequestArgs().WithBody(body), options, cancellationToken);
 
     /// <summary>
-    /// Code billing services
-    /// <para>
-    /// Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in <c>added</c>, and <c>check</c> holds the rule check of all codes together. The doctor confirms every code.
-    /// </para>
-    /// <para>
-    /// <c>POST /v1/coding/billing/code</c>.
-    /// </para>
-    /// </summary>
-    public Task<P.BillingCodeResult> CodeAsync(P.BillingCodeRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _core.RequestAsync<P.BillingCodeResult>(Operations.CodingBillingCode, new RequestArgs().WithBody(body), options, cancellationToken);
-
-    /// <summary>
     /// Search a billing catalogue
     /// <para>
     /// Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
@@ -342,9 +330,21 @@ public sealed class CodingService
         => _core.RequestAsync<P.Catalogue>(Operations.CodingCatalogue, new RequestArgs(), options, cancellationToken);
 
     /// <summary>
+    /// Code mentions
+    /// <para>
+    /// Codes the mentions you send in one code system: <c>icd-10-gm</c>, <c>ebm</c>, <c>goae</c> or <c>uv-goae</c>. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/coding/code</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.CodingCodeResult> CodeAsync(P.CodingCodeRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.CodingCodeResult>(Operations.CodingCode, new RequestArgs().WithBody(body), options, cancellationToken);
+
+    /// <summary>
     /// Suggest ICD-10-GM codes
     /// <para>
-    /// Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+    /// Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as <c>POST /v1/coding/code</c> with <c>system: icd-10-gm</c>. Codes are drafts until a clinician releases them.
     /// </para>
     /// <para>
     /// <c>POST /v1/coding/icd10gm</c>.

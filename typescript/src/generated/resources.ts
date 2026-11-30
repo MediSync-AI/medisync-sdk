@@ -169,17 +169,6 @@ export class CodingBilling extends APIResource {
   }
 
   /**
-   * Code billing services
-   *
-   * Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together. The doctor confirms every code.
-   *
-   * `POST /v1/coding/billing/code`.
-   */
-  code(body: P.BillingCodeRequest, options?: RequestOptions): Promise<P.BillingCodeResult> {
-    return this._client.request<P.BillingCodeResult>(OPERATIONS["coding.billing.code"], { body }, options);
-  }
-
-  /**
    * Search a billing catalogue
    *
    * Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
@@ -260,9 +249,20 @@ export class Coding extends APIResource {
   }
 
   /**
+   * Code mentions
+   *
+   * Codes the mentions you send in one code system: `icd-10-gm`, `ebm`, `goae` or `uv-goae`. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+   *
+   * `POST /v1/coding/code`.
+   */
+  code(body: P.CodingCodeRequest, options?: RequestOptions): Promise<P.CodingCodeResult> {
+    return this._client.request<P.CodingCodeResult>(OPERATIONS["coding.code"], { body }, options);
+  }
+
+  /**
    * Suggest ICD-10-GM codes
    *
-   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as `POST /v1/coding/code` with `system: icd-10-gm`. Codes are drafts until a clinician releases them.
    *
    * `POST /v1/coding/icd10gm`.
    */
