@@ -148,8 +148,8 @@ describe('coding.billing', () => {
     assert.equal(res.results[1]?.reason, 'included_in_base_fee');
     assert.equal(res.results[2]?.reason, 'same_code_as');
     assert.equal(res.results[2]?.other_mention_id, 'm1');
-    assert.equal(res.added[0]?.basis, 'base_fee');
-    assert.equal(res.check.status, 'check_in_pvs');
+    assert.equal(res.added?.[0]?.basis, 'base_fee');
+    assert.equal(res.check?.status, 'check_in_pvs');
     const req = calls[0] as Request;
     assert.equal(req.method, 'POST');
     assert.equal(req.url, 'https://api.example.test/v1/coding/code');
