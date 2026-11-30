@@ -2,7 +2,7 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
-## Unreleased
+## 0.4.0
 
 Billing codes (EBM, GOÄ, UV-GOÄ) in the Coding API, seven new methods under `coding.billing`:
 

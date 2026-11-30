@@ -1,6 +1,6 @@
 {
-  "ref": "feat/billing-codes-gateway",
-  "commit": "6e085f7b74a0e43a3c1a5880686585973aa1b3d1",
+  "ref": "402703a6",
+  "commit": "402703a63620e49839cbd7144de37a09860b5552",
   "files": {
     "openapi.json": {
       "path": "apps/docs/specs/openapi.json",
