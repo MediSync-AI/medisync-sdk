@@ -304,6 +304,2172 @@ public sealed class SpeakerRole : JsonModel
     public IDictionary<string, double> Probabilities { get; set; } = default!;
 }
 
+/// <summary>The <c>BillingCodeDetail</c> object of the API.</summary>
+public sealed class BillingCodeDetail : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>The <c>kv</c> field.</summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>entry</c> field.</summary>
+    [JsonPropertyName("entry")]
+    public BillingEntry Entry { get; set; } = default!;
+
+    /// <summary>The <c>rules</c> field.</summary>
+    [JsonPropertyName("rules")]
+    public IList<BillingRule> Rules { get; set; } = default!;
+}
+
+/// <summary>
+/// One catalogue entry, as the official source states it.
+/// </summary>
+public sealed class BillingEntry : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>
+    /// Set for a KV regional code, else null.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// The official title.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>The <c>short_title</c> field.</summary>
+    [JsonPropertyName("short_title")]
+    public string? ShortTitle
+    {
+        get => _shortTitle;
+        set
+        {
+            _shortTitle = value;
+            ExplicitNull("short_title", value is null);
+        }
+    }
+
+    private string? _shortTitle;
+
+    /// <summary>The <c>long_text</c> field.</summary>
+    [JsonPropertyName("long_text")]
+    public string? LongText
+    {
+        get => _longText;
+        set
+        {
+            _longText = value;
+            ExplicitNull("long_text", value is null);
+        }
+    }
+
+    private string? _longText;
+
+    /// <summary>The <c>chapter</c> field.</summary>
+    [JsonPropertyName("chapter")]
+    public string? Chapter
+    {
+        get => _chapter;
+        set
+        {
+            _chapter = value;
+            ExplicitNull("chapter", value is null);
+        }
+    }
+
+    private string? _chapter;
+
+    /// <summary>The <c>chapter_title</c> field.</summary>
+    [JsonPropertyName("chapter_title")]
+    public string? ChapterTitle
+    {
+        get => _chapterTitle;
+        set
+        {
+            _chapterTitle = value;
+            ExplicitNull("chapter_title", value is null);
+        }
+    }
+
+    private string? _chapterTitle;
+
+    /// <summary>
+    /// EBM and GOÄ points. UV-GOÄ has none.
+    /// </summary>
+    [JsonPropertyName("points")]
+    public long? Points
+    {
+        get => _points;
+        set
+        {
+            _points = value;
+            ExplicitNull("points", value is null);
+        }
+    }
+
+    private long? _points;
+
+    /// <summary>
+    /// EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.
+    /// </summary>
+    [JsonPropertyName("euro")]
+    public double? Euro
+    {
+        get => _euro;
+        set
+        {
+            _euro = value;
+            ExplicitNull("euro", value is null);
+        }
+    }
+
+    private double? _euro;
+
+    /// <summary>
+    /// Obligatory parts of the service.
+    /// </summary>
+    [JsonPropertyName("required_items")]
+    public IList<string> RequiredItems { get; set; } = default!;
+
+    /// <summary>The <c>optional_items</c> field.</summary>
+    [JsonPropertyName("optional_items")]
+    public IList<string> OptionalItems { get; set; } = default!;
+
+    /// <summary>The <c>notes</c> field.</summary>
+    [JsonPropertyName("notes")]
+    public IList<string> Notes { get; set; } = default!;
+
+    /// <summary>
+    /// EBM calculation time.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long? Minutes
+    {
+        get => _minutes;
+        set
+        {
+            _minutes = value;
+            ExplicitNull("minutes", value is null);
+        }
+    }
+
+    private long? _minutes;
+
+    /// <summary>
+    /// EBM check time.
+    /// </summary>
+    [JsonPropertyName("check_minutes")]
+    public long? CheckMinutes
+    {
+        get => _checkMinutes;
+        set
+        {
+            _checkMinutes = value;
+            ExplicitNull("check_minutes", value is null);
+        }
+    }
+
+    private long? _checkMinutes;
+
+    /// <summary>The <c>time_profile</c> field.</summary>
+    [JsonPropertyName("time_profile")]
+    public string? TimeProfile
+    {
+        get => _timeProfile;
+        set
+        {
+            _timeProfile = value;
+            ExplicitNull("time_profile", value is null);
+        }
+    }
+
+    private string? _timeProfile;
+
+    /// <summary>The <c>billing_note</c> field.</summary>
+    [JsonPropertyName("billing_note")]
+    public string? BillingNote
+    {
+        get => _billingNote;
+        set
+        {
+            _billingNote = value;
+            ExplicitNull("billing_note", value is null);
+        }
+    }
+
+    private string? _billingNote;
+
+    /// <summary>The <c>attributes</c> field.</summary>
+    [JsonPropertyName("attributes")]
+    public BillingEntryAttributes? Attributes { get; set; }
+}
+
+/// <summary>The <c>BillingEntryAttributes</c> object of the API.</summary>
+public sealed class BillingEntryAttributes : JsonModel
+{
+    /// <summary>
+    /// GOÄ: <c>fixed</c> when only the simple rate applies.
+    /// </summary>
+    [JsonPropertyName("factor_band")]
+    public string? FactorBand { get; set; }
+
+    /// <summary>
+    /// GOÄ: highest factor.
+    /// </summary>
+    [JsonPropertyName("max")]
+    public double? Max { get; set; }
+
+    /// <summary>
+    /// GOÄ: factor above which § 12 needs a reason.
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public double? Threshold { get; set; }
+
+    /// <summary>
+    /// UV-GOÄ: fee for besondere Heilbehandlung.
+    /// </summary>
+    [JsonPropertyName("euro_special")]
+    public double? EuroSpecial { get; set; }
+}
+
+/// <summary>The <c>BillingRule</c> object of the API.</summary>
+public sealed class BillingRule : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>scope</c> field.</summary>
+    [JsonPropertyName("scope")]
+    public string? Scope
+    {
+        get => _scope;
+        set
+        {
+            _scope = value;
+            ExplicitNull("scope", value is null);
+        }
+    }
+
+    private string? _scope;
+
+    /// <summary>The <c>scope_label</c> field.</summary>
+    [JsonPropertyName("scope_label")]
+    public string? ScopeLabel
+    {
+        get => _scopeLabel;
+        set
+        {
+            _scopeLabel = value;
+            ExplicitNull("scope_label", value is null);
+        }
+    }
+
+    private string? _scopeLabel;
+
+    /// <summary>The <c>targets</c> field.</summary>
+    [JsonPropertyName("targets")]
+    public IList<string> Targets { get; set; } = default!;
+
+    /// <summary>The <c>params</c> field.</summary>
+    [JsonPropertyName("params")]
+    public IDictionary<string, object> Params { get; set; } = default!;
+
+    /// <summary>
+    /// Where in the official file the rule came from.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string? Source
+    {
+        get => _source;
+        set
+        {
+            _source = value;
+            ExplicitNull("source", value is null);
+        }
+    }
+
+    private string? _source;
+
+    /// <summary>The <c>source_text</c> field.</summary>
+    [JsonPropertyName("source_text")]
+    public string? SourceText
+    {
+        get => _sourceText;
+        set
+        {
+            _sourceText = value;
+            ExplicitNull("source_text", value is null);
+        }
+    }
+
+    private string? _sourceText;
+
+    /// <summary>
+    /// True when the rule was read from prose (GOÄ, UV-GOÄ). A person should confirm it.
+    /// </summary>
+    [JsonPropertyName("from_text")]
+    public bool FromText { get; set; }
+}
+
+/// <summary>The <c>GetBillingCodeQuery</c> object of the API.</summary>
+public sealed class GetBillingCodeQuery : JsonModel
+{
+    /// <summary>
+    /// Catalogue version, such as <c>2027Q1</c> for EBM. Default: the newest one.
+    /// </summary>
+    [JsonPropertyName("version")]
+    public string? Version { get; set; }
+
+    /// <summary>
+    /// KV region: the first two digits of the BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv { get; set; }
+}
+
+/// <summary>
+/// Versicherten-, Grund- and Konsiliarpauschalen.
+/// </summary>
+public sealed class BillingBaseFees : JsonModel
+{
+    /// <summary>The <c>system</c> field.</summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = "ebm";
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>The <c>kv</c> field.</summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>results</c> field.</summary>
+    [JsonPropertyName("results")]
+    public IList<BillingEntry> Results { get; set; } = default!;
+}
+
+/// <summary>The <c>ListBillingBaseFeesQuery</c> object of the API.</summary>
+public sealed class ListBillingBaseFeesQuery : JsonModel
+{
+    /// <summary>
+    /// KV region: the first two digits of the BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv { get; set; }
+
+    /// <summary>
+    /// BAR2 WBO code of the doctor's specialist group.
+    /// </summary>
+    [JsonPropertyName("specialty")]
+    public string? Specialty { get; set; }
+
+    /// <summary>The <c>age_years</c> field.</summary>
+    [JsonPropertyName("age_years")]
+    public long? AgeYears { get; set; }
+
+    /// <summary>
+    /// Catalogue version, such as <c>2027Q1</c> for EBM. Default: the newest one.
+    /// </summary>
+    [JsonPropertyName("version")]
+    public string? Version { get; set; }
+}
+
+/// <summary>The <c>BillingCatalogues</c> object of the API.</summary>
+public sealed class BillingCatalogues : JsonModel
+{
+    /// <summary>The <c>catalogues</c> field.</summary>
+    [JsonPropertyName("catalogues")]
+    public IList<BillingCataloguesCatalogue> Catalogues { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingCataloguesCatalogue</c> object of the API.</summary>
+public sealed class BillingCataloguesCatalogue : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>
+    /// Set for an EBM regional file.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>valid_from</c> field.</summary>
+    [JsonPropertyName("valid_from")]
+    public string? ValidFrom
+    {
+        get => _validFrom;
+        set
+        {
+            _validFrom = value;
+            ExplicitNull("valid_from", value is null);
+        }
+    }
+
+    private string? _validFrom;
+
+    /// <summary>The <c>source_url</c> field.</summary>
+    [JsonPropertyName("source_url")]
+    public string? SourceUrl
+    {
+        get => _sourceUrl;
+        set
+        {
+            _sourceUrl = value;
+            ExplicitNull("source_url", value is null);
+        }
+    }
+
+    private string? _sourceUrl;
+
+    /// <summary>The <c>source_file</c> field.</summary>
+    [JsonPropertyName("source_file")]
+    public string? SourceFile
+    {
+        get => _sourceFile;
+        set
+        {
+            _sourceFile = value;
+            ExplicitNull("source_file", value is null);
+        }
+    }
+
+    private string? _sourceFile;
+
+    /// <summary>
+    /// Checksum of the source file.
+    /// </summary>
+    [JsonPropertyName("sha256")]
+    public string? Sha256
+    {
+        get => _sha256;
+        set
+        {
+            _sha256 = value;
+            ExplicitNull("sha256", value is null);
+        }
+    }
+
+    private string? _sha256;
+
+    /// <summary>The <c>entries</c> field.</summary>
+    [JsonPropertyName("entries")]
+    public long? Entries
+    {
+        get => _entries;
+        set
+        {
+            _entries = value;
+            ExplicitNull("entries", value is null);
+        }
+    }
+
+    private long? _entries;
+
+    /// <summary>The <c>rules</c> field.</summary>
+    [JsonPropertyName("rules")]
+    public long? Rules
+    {
+        get => _rules;
+        set
+        {
+            _rules = value;
+            ExplicitNull("rules", value is null);
+        }
+    }
+
+    private long? _rules;
+
+    /// <summary>The <c>meta</c> field.</summary>
+    [JsonPropertyName("meta")]
+    public IDictionary<string, object> Meta { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingCheckRequest</c> object of the API.</summary>
+public sealed class BillingCheckRequest : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>
+    /// Catalogue version, such as <c>2027Q1</c> for EBM. Default: the newest one.
+    /// </summary>
+    [JsonPropertyName("version")]
+    public string? Version
+    {
+        get => _version;
+        set
+        {
+            _version = value;
+            ExplicitNull("version", value is null);
+        }
+    }
+
+    private string? _version;
+
+    /// <summary>
+    /// KV region: the first two digits of the BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>
+    /// Date of the services.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date
+    {
+        get => _date;
+        set
+        {
+            _date = value;
+            ExplicitNull("date", value is null);
+        }
+    }
+
+    private string? _date;
+
+    /// <summary>The <c>patient</c> field.</summary>
+    [JsonPropertyName("patient")]
+    public BillingCheckRequestPatient? Patient { get; set; }
+
+    /// <summary>The <c>doctor</c> field.</summary>
+    [JsonPropertyName("doctor")]
+    public BillingCheckRequestDoctor? Doctor { get; set; }
+
+    /// <summary>
+    /// ICD-10-GM codes, confirmed.
+    /// </summary>
+    [JsonPropertyName("diagnoses")]
+    public IList<string>? Diagnoses { get; set; }
+
+    /// <summary>
+    /// 1 to 60 codes to check.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public IList<BillingCheckRequestItem> Items { get; set; } = default!;
+
+    /// <summary>
+    /// Codes the PVS has billed for this patient, up to 5,000.
+    /// </summary>
+    [JsonPropertyName("history")]
+    public IList<BillingCheckRequestHistory>? History { get; set; }
+
+    /// <summary>
+    /// First date <c>history</c> covers.
+    /// </summary>
+    [JsonPropertyName("history_from")]
+    public string? HistoryFrom
+    {
+        get => _historyFrom;
+        set
+        {
+            _historyFrom = value;
+            ExplicitNull("history_from", value is null);
+        }
+    }
+
+    private string? _historyFrom;
+
+    /// <summary>
+    /// Last date <c>history</c> covers.
+    /// </summary>
+    [JsonPropertyName("history_to")]
+    public string? HistoryTo
+    {
+        get => _historyTo;
+        set
+        {
+            _historyTo = value;
+            ExplicitNull("history_to", value is null);
+        }
+    }
+
+    private string? _historyTo;
+
+    /// <summary>
+    /// UV-GOÄ: allgemeine or besondere Heilbehandlung.
+    /// </summary>
+    [JsonPropertyName("uv_treatment")]
+    public string? UvTreatment { get; set; }
+}
+
+/// <summary>The <c>BillingCheckRequestPatient</c> object of the API.</summary>
+public sealed class BillingCheckRequestPatient : JsonModel
+{
+    /// <summary>The <c>age_years</c> field.</summary>
+    [JsonPropertyName("age_years")]
+    public long? AgeYears
+    {
+        get => _ageYears;
+        set
+        {
+            _ageYears = value;
+            ExplicitNull("age_years", value is null);
+        }
+    }
+
+    private long? _ageYears;
+
+    /// <summary>
+    /// Needed for age bands in months or days.
+    /// </summary>
+    [JsonPropertyName("age_days")]
+    public long? AgeDays
+    {
+        get => _ageDays;
+        set
+        {
+            _ageDays = value;
+            ExplicitNull("age_days", value is null);
+        }
+    }
+
+    private long? _ageDays;
+
+    /// <summary>The <c>sex</c> field.</summary>
+    [JsonPropertyName("sex")]
+    public string? Sex
+    {
+        get => _sex;
+        set
+        {
+            _sex = value;
+            ExplicitNull("sex", value is null);
+        }
+    }
+
+    private string? _sex;
+}
+
+/// <summary>The <c>BillingCheckRequestDoctor</c> object of the API.</summary>
+public sealed class BillingCheckRequestDoctor : JsonModel
+{
+    /// <summary>
+    /// BAR2 WBO code of the doctor's specialist group.
+    /// </summary>
+    [JsonPropertyName("specialty")]
+    public string? Specialty
+    {
+        get => _specialty;
+        set
+        {
+            _specialty = value;
+            ExplicitNull("specialty", value is null);
+        }
+    }
+
+    private string? _specialty;
+
+    /// <summary>
+    /// Genehmigungen.
+    /// </summary>
+    [JsonPropertyName("approvals")]
+    public IList<string>? Approvals { get; set; }
+}
+
+/// <summary>The <c>BillingCheckRequestItem</c> object of the API.</summary>
+public sealed class BillingCheckRequestItem : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long? Quantity { get; set; }
+
+    /// <summary>
+    /// Items of one session share a value.
+    /// </summary>
+    [JsonPropertyName("session")]
+    public string? Session
+    {
+        get => _session;
+        set
+        {
+            _session = value;
+            ExplicitNull("session", value is null);
+        }
+    }
+
+    private string? _session;
+
+    /// <summary>The <c>date</c> field.</summary>
+    [JsonPropertyName("date")]
+    public string? Date
+    {
+        get => _date;
+        set
+        {
+            _date = value;
+            ExplicitNull("date", value is null);
+        }
+    }
+
+    private string? _date;
+
+    /// <summary>
+    /// Duration of this service.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public double? Minutes
+    {
+        get => _minutes;
+        set
+        {
+            _minutes = value;
+            ExplicitNull("minutes", value is null);
+        }
+    }
+
+    private double? _minutes;
+
+    /// <summary>
+    /// GOÄ factor.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public double? Factor
+    {
+        get => _factor;
+        set
+        {
+            _factor = value;
+            ExplicitNull("factor", value is null);
+        }
+    }
+
+    private double? _factor;
+
+    /// <summary>
+    /// GOÄ: the written reason for a factor above the threshold.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason
+    {
+        get => _reason;
+        set
+        {
+            _reason = value;
+            ExplicitNull("reason", value is null);
+        }
+    }
+
+    private string? _reason;
+
+    /// <summary>
+    /// KVDT fields, such as 5009.
+    /// </summary>
+    [JsonPropertyName("extra_fields")]
+    public IDictionary<string, string>? ExtraFields { get; set; }
+
+    /// <summary>The <c>icd</c> field.</summary>
+    [JsonPropertyName("icd")]
+    public IList<string>? Icd { get; set; }
+
+    /// <summary>The <c>ops</c> field.</summary>
+    [JsonPropertyName("ops")]
+    public IList<string>? Ops { get; set; }
+}
+
+/// <summary>The <c>BillingCheckRequestHistory</c> object of the API.</summary>
+public sealed class BillingCheckRequestHistory : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>date</c> field.</summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long? Quantity { get; set; }
+
+    /// <summary>The <c>case_id</c> field.</summary>
+    [JsonPropertyName("case_id")]
+    public string? CaseId
+    {
+        get => _caseId;
+        set
+        {
+            _caseId = value;
+            ExplicitNull("case_id", value is null);
+        }
+    }
+
+    private string? _caseId;
+}
+
+/// <summary>The <c>BillingCheckResult</c> object of the API.</summary>
+public sealed class BillingCheckResult : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string? Version
+    {
+        get => _version;
+        set
+        {
+            _version = value;
+            ExplicitNull("version", value is null);
+        }
+    }
+
+    private string? _version;
+
+    /// <summary>The <c>kv</c> field.</summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>
+    /// Checksum of the catalogue build. Keep it with the result.
+    /// </summary>
+    [JsonPropertyName("manifest")]
+    public string? Manifest
+    {
+        get => _manifest;
+        set
+        {
+            _manifest = value;
+            ExplicitNull("manifest", value is null);
+        }
+    }
+
+    private string? _manifest;
+
+    /// <summary>The <c>items</c> field.</summary>
+    [JsonPropertyName("items")]
+    public IList<BillingCheckResultItem> Items { get; set; } = default!;
+
+    /// <summary>The <c>warnings</c> field.</summary>
+    [JsonPropertyName("warnings")]
+    public IList<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingCheckResultItem</c> object of the API.</summary>
+public sealed class BillingCheckResultItem : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// <c>ok</c>: every rule passes. <c>check_in_pvs</c>: a rule needs history the request does not cover. <c>needs_info</c>: a value is missing, such as a duration. <c>blocked</c>: a rule fails.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+
+    /// <summary>The <c>factor</c> field.</summary>
+    [JsonPropertyName("factor")]
+    public double? Factor
+    {
+        get => _factor;
+        set
+        {
+            _factor = value;
+            ExplicitNull("factor", value is null);
+        }
+    }
+
+    private double? _factor;
+
+    /// <summary>
+    /// EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice.
+    /// </summary>
+    [JsonPropertyName("amount_eur")]
+    public double? AmountEur
+    {
+        get => _amountEur;
+        set
+        {
+            _amountEur = value;
+            ExplicitNull("amount_eur", value is null);
+        }
+    }
+
+    private double? _amountEur;
+
+    /// <summary>The <c>entry</c> field.</summary>
+    [JsonPropertyName("entry")]
+    public IDictionary<string, object> Entry { get; set; } = default!;
+
+    /// <summary>The <c>checks</c> field.</summary>
+    [JsonPropertyName("checks")]
+    public IList<BillingCheck> Checks { get; set; } = default!;
+}
+
+/// <summary>
+/// One rule and its result, with the place in the source.
+/// </summary>
+public sealed class BillingCheck : JsonModel
+{
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>scope</c> field.</summary>
+    [JsonPropertyName("scope")]
+    public string? Scope
+    {
+        get => _scope;
+        set
+        {
+            _scope = value;
+            ExplicitNull("scope", value is null);
+        }
+    }
+
+    private string? _scope;
+
+    /// <summary>The <c>scope_label</c> field.</summary>
+    [JsonPropertyName("scope_label")]
+    public string? ScopeLabel
+    {
+        get => _scopeLabel;
+        set
+        {
+            _scopeLabel = value;
+            ExplicitNull("scope_label", value is null);
+        }
+    }
+
+    private string? _scopeLabel;
+
+    /// <summary>The <c>result</c> field.</summary>
+    [JsonPropertyName("result")]
+    public string Result { get; set; } = default!;
+
+    /// <summary>The <c>detail</c> field.</summary>
+    [JsonPropertyName("detail")]
+    public string? Detail { get; set; }
+
+    /// <summary>The <c>source</c> field.</summary>
+    [JsonPropertyName("source")]
+    public string? Source
+    {
+        get => _source;
+        set
+        {
+            _source = value;
+            ExplicitNull("source", value is null);
+        }
+    }
+
+    private string? _source;
+
+    /// <summary>The <c>source_text</c> field.</summary>
+    [JsonPropertyName("source_text")]
+    public string? SourceText
+    {
+        get => _sourceText;
+        set
+        {
+            _sourceText = value;
+            ExplicitNull("source_text", value is null);
+        }
+    }
+
+    private string? _sourceText;
+
+    /// <summary>The <c>from_text</c> field.</summary>
+    [JsonPropertyName("from_text")]
+    public bool? FromText { get; set; }
+}
+
+/// <summary>The <c>BillingSearchRequest</c> object of the API.</summary>
+public sealed class BillingSearchRequest : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>
+    /// A code, a term or a phrase.
+    /// </summary>
+    [JsonPropertyName("q")]
+    public string Q { get; set; } = default!;
+
+    /// <summary>
+    /// Catalogue version, such as <c>2027Q1</c> for EBM. Default: the newest one.
+    /// </summary>
+    [JsonPropertyName("version")]
+    public string? Version { get; set; }
+
+    /// <summary>
+    /// KV region: the first two digits of the BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv { get; set; }
+
+    /// <summary>
+    /// BAR2 WBO code. EBM codes this specialist group may not bill drop out.
+    /// </summary>
+    [JsonPropertyName("specialty")]
+    public string? Specialty { get; set; }
+
+    /// <summary>The <c>limit</c> field.</summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+}
+
+/// <summary>The <c>BillingSearchResult</c> object of the API.</summary>
+public sealed class BillingSearchResult : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>The <c>kv</c> field.</summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>results</c> field.</summary>
+    [JsonPropertyName("results")]
+    public IList<BillingSearchResultResult> Results { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingSearchResultResult</c> object of the API.</summary>
+public sealed class BillingSearchResultResult : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>
+    /// Set for a KV regional code, else null.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// The official title.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>The <c>short_title</c> field.</summary>
+    [JsonPropertyName("short_title")]
+    public string? ShortTitle
+    {
+        get => _shortTitle;
+        set
+        {
+            _shortTitle = value;
+            ExplicitNull("short_title", value is null);
+        }
+    }
+
+    private string? _shortTitle;
+
+    /// <summary>The <c>long_text</c> field.</summary>
+    [JsonPropertyName("long_text")]
+    public string? LongText
+    {
+        get => _longText;
+        set
+        {
+            _longText = value;
+            ExplicitNull("long_text", value is null);
+        }
+    }
+
+    private string? _longText;
+
+    /// <summary>The <c>chapter</c> field.</summary>
+    [JsonPropertyName("chapter")]
+    public string? Chapter
+    {
+        get => _chapter;
+        set
+        {
+            _chapter = value;
+            ExplicitNull("chapter", value is null);
+        }
+    }
+
+    private string? _chapter;
+
+    /// <summary>The <c>chapter_title</c> field.</summary>
+    [JsonPropertyName("chapter_title")]
+    public string? ChapterTitle
+    {
+        get => _chapterTitle;
+        set
+        {
+            _chapterTitle = value;
+            ExplicitNull("chapter_title", value is null);
+        }
+    }
+
+    private string? _chapterTitle;
+
+    /// <summary>
+    /// EBM and GOÄ points. UV-GOÄ has none.
+    /// </summary>
+    [JsonPropertyName("points")]
+    public long? Points
+    {
+        get => _points;
+        set
+        {
+            _points = value;
+            ExplicitNull("points", value is null);
+        }
+    }
+
+    private long? _points;
+
+    /// <summary>
+    /// EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.
+    /// </summary>
+    [JsonPropertyName("euro")]
+    public double? Euro
+    {
+        get => _euro;
+        set
+        {
+            _euro = value;
+            ExplicitNull("euro", value is null);
+        }
+    }
+
+    private double? _euro;
+
+    /// <summary>
+    /// Obligatory parts of the service.
+    /// </summary>
+    [JsonPropertyName("required_items")]
+    public IList<string> RequiredItems { get; set; } = default!;
+
+    /// <summary>The <c>optional_items</c> field.</summary>
+    [JsonPropertyName("optional_items")]
+    public IList<string> OptionalItems { get; set; } = default!;
+
+    /// <summary>The <c>notes</c> field.</summary>
+    [JsonPropertyName("notes")]
+    public IList<string> Notes { get; set; } = default!;
+
+    /// <summary>
+    /// EBM calculation time.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long? Minutes
+    {
+        get => _minutes;
+        set
+        {
+            _minutes = value;
+            ExplicitNull("minutes", value is null);
+        }
+    }
+
+    private long? _minutes;
+
+    /// <summary>
+    /// EBM check time.
+    /// </summary>
+    [JsonPropertyName("check_minutes")]
+    public long? CheckMinutes
+    {
+        get => _checkMinutes;
+        set
+        {
+            _checkMinutes = value;
+            ExplicitNull("check_minutes", value is null);
+        }
+    }
+
+    private long? _checkMinutes;
+
+    /// <summary>The <c>time_profile</c> field.</summary>
+    [JsonPropertyName("time_profile")]
+    public string? TimeProfile
+    {
+        get => _timeProfile;
+        set
+        {
+            _timeProfile = value;
+            ExplicitNull("time_profile", value is null);
+        }
+    }
+
+    private string? _timeProfile;
+
+    /// <summary>The <c>billing_note</c> field.</summary>
+    [JsonPropertyName("billing_note")]
+    public string? BillingNote
+    {
+        get => _billingNote;
+        set
+        {
+            _billingNote = value;
+            ExplicitNull("billing_note", value is null);
+        }
+    }
+
+    private string? _billingNote;
+
+    /// <summary>The <c>attributes</c> field.</summary>
+    [JsonPropertyName("attributes")]
+    public BillingSearchResultResultAttributes? Attributes { get; set; }
+
+    /// <summary>The <c>score</c> field.</summary>
+    [JsonPropertyName("score")]
+    public double Score { get; set; }
+}
+
+/// <summary>The <c>BillingSearchResultResultAttributes</c> object of the API.</summary>
+public sealed class BillingSearchResultResultAttributes : JsonModel
+{
+    /// <summary>
+    /// GOÄ: <c>fixed</c> when only the simple rate applies.
+    /// </summary>
+    [JsonPropertyName("factor_band")]
+    public string? FactorBand { get; set; }
+
+    /// <summary>
+    /// GOÄ: highest factor.
+    /// </summary>
+    [JsonPropertyName("max")]
+    public double? Max { get; set; }
+
+    /// <summary>
+    /// GOÄ: factor above which § 12 needs a reason.
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public double? Threshold { get; set; }
+
+    /// <summary>
+    /// UV-GOÄ: fee for besondere Heilbehandlung.
+    /// </summary>
+    [JsonPropertyName("euro_special")]
+    public double? EuroSpecial { get; set; }
+}
+
+/// <summary>
+/// BAR2 WBO specialist groups, the value EBM rules check.
+/// </summary>
+public sealed class BillingSpecialties : JsonModel
+{
+    /// <summary>The <c>results</c> field.</summary>
+    [JsonPropertyName("results")]
+    public IList<BillingSpecialtiesResult> Results { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingSpecialtiesResult</c> object of the API.</summary>
+public sealed class BillingSpecialtiesResult : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>obsolete</c> field.</summary>
+    [JsonPropertyName("obsolete")]
+    public bool Obsolete { get; set; }
+}
+
+/// <summary>The <c>ListBillingSpecialtiesQuery</c> object of the API.</summary>
+public sealed class ListBillingSpecialtiesQuery : JsonModel
+{
+    /// <summary>
+    /// Also list retired groups.
+    /// </summary>
+    [JsonPropertyName("include_obsolete")]
+    public bool? IncludeObsolete { get; set; }
+}
+
+/// <summary>The <c>BillingSuggestRequest</c> object of the API.</summary>
+public sealed class BillingSuggestRequest : JsonModel
+{
+    /// <summary>The <c>language</c> field.</summary>
+    [JsonPropertyName("language")]
+    public string? Language { get; set; }
+
+    /// <summary>
+    /// Your ID of the recorded session. Every evidence item repeats it.
+    /// </summary>
+    [JsonPropertyName("session_id")]
+    public string? SessionId
+    {
+        get => _sessionId;
+        set
+        {
+            _sessionId = value;
+            ExplicitNull("session_id", value is null);
+        }
+    }
+
+    private string? _sessionId;
+
+    /// <summary>
+    /// Sets the catalogue when <c>system</c> is empty: gkv EBM, pkv and selbstzahler GOÄ, bg UV-GOÄ.
+    /// </summary>
+    [JsonPropertyName("payer")]
+    public string? Payer { get; set; }
+
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string? System
+    {
+        get => _system;
+        set
+        {
+            _system = value;
+            ExplicitNull("system", value is null);
+        }
+    }
+
+    private string? _system;
+
+    /// <summary>
+    /// KV region: the first two digits of the BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>
+    /// BAR2 WBO code of the doctor's specialist group.
+    /// </summary>
+    [JsonPropertyName("specialty")]
+    public string? Specialty
+    {
+        get => _specialty;
+        set
+        {
+            _specialty = value;
+            ExplicitNull("specialty", value is null);
+        }
+    }
+
+    private string? _specialty;
+
+    /// <summary>
+    /// Date of the session. Default: today.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date
+    {
+        get => _date;
+        set
+        {
+            _date = value;
+            ExplicitNull("date", value is null);
+        }
+    }
+
+    private string? _date;
+
+    /// <summary>
+    /// The conversation, at most 200,000 characters.
+    /// </summary>
+    [JsonPropertyName("transcript")]
+    public string? Transcript
+    {
+        get => _transcript;
+        set
+        {
+            _transcript = value;
+            ExplicitNull("transcript", value is null);
+        }
+    }
+
+    private string? _transcript;
+
+    /// <summary>
+    /// The note of the session, at most 100,000 characters.
+    /// </summary>
+    [JsonPropertyName("notes")]
+    public string? Notes
+    {
+        get => _notes;
+        set
+        {
+            _notes = value;
+            ExplicitNull("notes", value is null);
+        }
+    }
+
+    private string? _notes;
+
+    /// <summary>
+    /// Measured length of the doctor-patient contact.
+    /// </summary>
+    [JsonPropertyName("duration_minutes")]
+    public double? DurationMinutes
+    {
+        get => _durationMinutes;
+        set
+        {
+            _durationMinutes = value;
+            ExplicitNull("duration_minutes", value is null);
+        }
+    }
+
+    private double? _durationMinutes;
+
+    /// <summary>
+    /// Documents the session produced. Only id, kind and title.
+    /// </summary>
+    [JsonPropertyName("documents")]
+    public IList<BillingSuggestRequestDocument>? Documents { get; set; }
+
+    /// <summary>
+    /// What the PVS knows about the patient and the practice.
+    /// </summary>
+    [JsonPropertyName("pvs")]
+    public BillingSuggestRequestPvs? Pvs { get; set; }
+
+    /// <summary>The <c>uv_treatment</c> field.</summary>
+    [JsonPropertyName("uv_treatment")]
+    public string? UvTreatment { get; set; }
+}
+
+/// <summary>The <c>BillingSuggestRequestDocument</c> object of the API.</summary>
+public sealed class BillingSuggestRequestDocument : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>The <c>title</c> field.</summary>
+    [JsonPropertyName("title")]
+    public string? Title
+    {
+        get => _title;
+        set
+        {
+            _title = value;
+            ExplicitNull("title", value is null);
+        }
+    }
+
+    private string? _title;
+}
+
+/// <summary>
+/// What the PVS knows about the patient and the practice.
+/// </summary>
+public sealed class BillingSuggestRequestPvs : JsonModel
+{
+    /// <summary>The <c>age_years</c> field.</summary>
+    [JsonPropertyName("age_years")]
+    public long? AgeYears
+    {
+        get => _ageYears;
+        set
+        {
+            _ageYears = value;
+            ExplicitNull("age_years", value is null);
+        }
+    }
+
+    private long? _ageYears;
+
+    /// <summary>The <c>age_days</c> field.</summary>
+    [JsonPropertyName("age_days")]
+    public long? AgeDays
+    {
+        get => _ageDays;
+        set
+        {
+            _ageDays = value;
+            ExplicitNull("age_days", value is null);
+        }
+    }
+
+    private long? _ageDays;
+
+    /// <summary>The <c>sex</c> field.</summary>
+    [JsonPropertyName("sex")]
+    public string? Sex
+    {
+        get => _sex;
+        set
+        {
+            _sex = value;
+            ExplicitNull("sex", value is null);
+        }
+    }
+
+    private string? _sex;
+
+    /// <summary>The <c>diagnoses</c> field.</summary>
+    [JsonPropertyName("diagnoses")]
+    public IList<BillingSuggestRequestPvsDiagnose>? Diagnoses { get; set; }
+
+    /// <summary>
+    /// Codes the PVS has billed for this patient.
+    /// </summary>
+    [JsonPropertyName("billed")]
+    public IList<BillingSuggestRequestPvsBilled>? Billed { get; set; }
+
+    /// <summary>
+    /// First date <c>billed</c> covers.
+    /// </summary>
+    [JsonPropertyName("billed_from")]
+    public string? BilledFrom
+    {
+        get => _billedFrom;
+        set
+        {
+            _billedFrom = value;
+            ExplicitNull("billed_from", value is null);
+        }
+    }
+
+    private string? _billedFrom;
+
+    /// <summary>
+    /// Last date <c>billed</c> covers.
+    /// </summary>
+    [JsonPropertyName("billed_to")]
+    public string? BilledTo
+    {
+        get => _billedTo;
+        set
+        {
+            _billedTo = value;
+            ExplicitNull("billed_to", value is null);
+        }
+    }
+
+    private string? _billedTo;
+
+    /// <summary>The <c>approvals</c> field.</summary>
+    [JsonPropertyName("approvals")]
+    public IList<string>? Approvals { get; set; }
+}
+
+/// <summary>The <c>BillingSuggestRequestPvsDiagnose</c> object of the API.</summary>
+public sealed class BillingSuggestRequestPvsDiagnose : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>certainty</c> field.</summary>
+    [JsonPropertyName("certainty")]
+    public string? Certainty
+    {
+        get => _certainty;
+        set
+        {
+            _certainty = value;
+            ExplicitNull("certainty", value is null);
+        }
+    }
+
+    private string? _certainty;
+
+    /// <summary>
+    /// Dauerdiagnose.
+    /// </summary>
+    [JsonPropertyName("permanent")]
+    public bool? Permanent { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string? Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            ExplicitNull("id", value is null);
+        }
+    }
+
+    private string? _id;
+}
+
+/// <summary>The <c>BillingSuggestRequestPvsBilled</c> object of the API.</summary>
+public sealed class BillingSuggestRequestPvsBilled : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>date</c> field.</summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long? Quantity { get; set; }
+
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string? Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            ExplicitNull("id", value is null);
+        }
+    }
+
+    private string? _id;
+}
+
+/// <summary>
+/// Codes for the doctor to confirm. No code goes on an invoice until the doctor confirms it.
+/// </summary>
+public sealed class BillingSuggestResult : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>catalogue</c> field.</summary>
+    [JsonPropertyName("catalogue")]
+    public BillingSuggestResultCatalogue Catalogue { get; set; } = default!;
+
+    /// <summary>The <c>suggestions</c> field.</summary>
+    [JsonPropertyName("suggestions")]
+    public IList<BillingSuggestion> Suggestions { get; set; } = default!;
+
+    /// <summary>
+    /// Services planned for later or named without proof. Never billable as they stand.
+    /// </summary>
+    [JsonPropertyName("hints")]
+    public IList<IDictionary<string, object>> Hints { get; set; } = default!;
+
+    /// <summary>The <c>services</c> field.</summary>
+    [JsonPropertyName("services")]
+    public IList<BillingSuggestResultService> Services { get; set; } = default!;
+
+    /// <summary>The <c>evidence</c> field.</summary>
+    [JsonPropertyName("evidence")]
+    public IList<BillingEvidence> Evidence { get; set; } = default!;
+
+    /// <summary>The <c>warnings</c> field.</summary>
+    [JsonPropertyName("warnings")]
+    public IList<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingSuggestResultCatalogue</c> object of the API.</summary>
+public sealed class BillingSuggestResultCatalogue : JsonModel
+{
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>version</c> field.</summary>
+    [JsonPropertyName("version")]
+    public string? Version
+    {
+        get => _version;
+        set
+        {
+            _version = value;
+            ExplicitNull("version", value is null);
+        }
+    }
+
+    private string? _version;
+
+    /// <summary>The <c>kv</c> field.</summary>
+    [JsonPropertyName("kv")]
+    public string? Kv
+    {
+        get => _kv;
+        set
+        {
+            _kv = value;
+            ExplicitNull("kv", value is null);
+        }
+    }
+
+    private string? _kv;
+
+    /// <summary>The <c>manifest</c> field.</summary>
+    [JsonPropertyName("manifest")]
+    public string? Manifest
+    {
+        get => _manifest;
+        set
+        {
+            _manifest = value;
+            ExplicitNull("manifest", value is null);
+        }
+    }
+
+    private string? _manifest;
+}
+
+/// <summary>The <c>BillingSuggestion</c> object of the API.</summary>
+public sealed class BillingSuggestion : JsonModel
+{
+    /// <summary>The <c>suggestion_id</c> field.</summary>
+    [JsonPropertyName("suggestion_id")]
+    public string SuggestionId { get; set; } = default!;
+
+    /// <summary>
+    /// <c>ebm</c> for GKV patients, <c>goae</c> for private patients and self-payers, <c>uv-goae</c> for work accidents.
+    /// </summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>title</c> field.</summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+
+    /// <summary>The <c>factor</c> field.</summary>
+    [JsonPropertyName("factor")]
+    public double? Factor
+    {
+        get => _factor;
+        set
+        {
+            _factor = value;
+            ExplicitNull("factor", value is null);
+        }
+    }
+
+    private double? _factor;
+
+    /// <summary>The <c>factor_reason</c> field.</summary>
+    [JsonPropertyName("factor_reason")]
+    public string? FactorReason
+    {
+        get => _factorReason;
+        set
+        {
+            _factorReason = value;
+            ExplicitNull("factor_reason", value is null);
+        }
+    }
+
+    private string? _factorReason;
+
+    /// <summary>The <c>points</c> field.</summary>
+    [JsonPropertyName("points")]
+    public long? Points
+    {
+        get => _points;
+        set
+        {
+            _points = value;
+            ExplicitNull("points", value is null);
+        }
+    }
+
+    private long? _points;
+
+    /// <summary>The <c>amount_eur</c> field.</summary>
+    [JsonPropertyName("amount_eur")]
+    public double? AmountEur
+    {
+        get => _amountEur;
+        set
+        {
+            _amountEur = value;
+            ExplicitNull("amount_eur", value is null);
+        }
+    }
+
+    private double? _amountEur;
+
+    /// <summary>
+    /// <c>ebm_orientation_value</c>: points times the Orientierungspunktwert, an estimate. <c>goae_fee</c>, <c>uv_goae_fee</c>: the fee on the invoice.
+    /// </summary>
+    [JsonPropertyName("amount_basis")]
+    public string? AmountBasis
+    {
+        get => _amountBasis;
+        set
+        {
+            _amountBasis = value;
+            ExplicitNull("amount_basis", value is null);
+        }
+    }
+
+    private string? _amountBasis;
+
+    /// <summary>The <c>performed_on</c> field.</summary>
+    [JsonPropertyName("performed_on")]
+    public string? PerformedOn
+    {
+        get => _performedOn;
+        set
+        {
+            _performedOn = value;
+            ExplicitNull("performed_on", value is null);
+        }
+    }
+
+    private string? _performedOn;
+
+    /// <summary>The <c>status</c> field.</summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>The <c>service_id</c> field.</summary>
+    [JsonPropertyName("service_id")]
+    public string? ServiceId
+    {
+        get => _serviceId;
+        set
+        {
+            _serviceId = value;
+            ExplicitNull("service_id", value is null);
+        }
+    }
+
+    private string? _serviceId;
+
+    /// <summary>
+    /// IDs in <c>evidence</c>.
+    /// </summary>
+    [JsonPropertyName("evidence")]
+    public IList<string> Evidence { get; set; } = default!;
+
+    /// <summary>The <c>requirements</c> field.</summary>
+    [JsonPropertyName("requirements")]
+    public IList<BillingSuggestionRequirement> Requirements { get; set; } = default!;
+
+    /// <summary>The <c>checks</c> field.</summary>
+    [JsonPropertyName("checks")]
+    public IList<BillingCheck> Checks { get; set; } = default!;
+
+    /// <summary>The <c>alternatives</c> field.</summary>
+    [JsonPropertyName("alternatives")]
+    public IList<IDictionary<string, object>> Alternatives { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingSuggestionRequirement</c> object of the API.</summary>
+public sealed class BillingSuggestionRequirement : JsonModel
+{
+    /// <summary>The <c>item</c> field.</summary>
+    [JsonPropertyName("item")]
+    public string Item { get; set; } = default!;
+
+    /// <summary>The <c>met</c> field.</summary>
+    [JsonPropertyName("met")]
+    public bool Met { get; set; }
+
+    /// <summary>The <c>evidence</c> field.</summary>
+    [JsonPropertyName("evidence")]
+    public IList<string> Evidence { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingSuggestResultService</c> object of the API.</summary>
+public sealed class BillingSuggestResultService : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>text</c> field.</summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>The <c>performed</c> field.</summary>
+    [JsonPropertyName("performed")]
+    public bool Performed { get; set; }
+
+    /// <summary>The <c>quantity</c> field.</summary>
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+
+    /// <summary>The <c>evidence</c> field.</summary>
+    [JsonPropertyName("evidence")]
+    public IList<string> Evidence { get; set; } = default!;
+
+    /// <summary>The <c>minutes</c> field.</summary>
+    [JsonPropertyName("minutes")]
+    public double? Minutes
+    {
+        get => _minutes;
+        set
+        {
+            _minutes = value;
+            ExplicitNull("minutes", value is null);
+        }
+    }
+
+    private double? _minutes;
+}
+
+/// <summary>The <c>BillingEvidence</c> object of the API.</summary>
+public sealed class BillingEvidence : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The <c>session_id</c> field.</summary>
+    [JsonPropertyName("session_id")]
+    public string? SessionId
+    {
+        get => _sessionId;
+        set
+        {
+            _sessionId = value;
+            ExplicitNull("session_id", value is null);
+        }
+    }
+
+    private string? _sessionId;
+
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>source</c> field.</summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+
+    /// <summary>The <c>quote</c> field.</summary>
+    [JsonPropertyName("quote")]
+    public string? Quote
+    {
+        get => _quote;
+        set
+        {
+            _quote = value;
+            ExplicitNull("quote", value is null);
+        }
+    }
+
+    private string? _quote;
+
+    /// <summary>
+    /// Character offset in your text.
+    /// </summary>
+    [JsonPropertyName("start")]
+    public long? Start
+    {
+        get => _start;
+        set
+        {
+            _start = value;
+            ExplicitNull("start", value is null);
+        }
+    }
+
+    private long? _start;
+
+    /// <summary>The <c>end</c> field.</summary>
+    [JsonPropertyName("end")]
+    public long? End
+    {
+        get => _end;
+        set
+        {
+            _end = value;
+            ExplicitNull("end", value is null);
+        }
+    }
+
+    private long? _end;
+
+    /// <summary>The <c>ref</c> field.</summary>
+    [JsonPropertyName("ref")]
+    public string? Ref
+    {
+        get => _ref;
+        set
+        {
+            _ref = value;
+            ExplicitNull("ref", value is null);
+        }
+    }
+
+    private string? _ref;
+
+    /// <summary>The <c>value</c> field.</summary>
+    [JsonPropertyName("value")]
+    public object? Value { get; set; }
+}
+
 /// <summary>The <c>Catalogue</c> object of the API.</summary>
 public sealed class Catalogue : JsonModel
 {

@@ -21,6 +21,41 @@ __all__ = [
     "TranscriptionResultSpeaker",
     "SpeakerRole",
     "SpeakerRoles",
+    "BillingCodeDetail",
+    "BillingEntry",
+    "BillingEntryAttributes",
+    "BillingRule",
+    "GetBillingCodeQuery",
+    "BillingBaseFees",
+    "ListBillingBaseFeesQuery",
+    "BillingCatalogues",
+    "BillingCataloguesCatalogue",
+    "BillingCheckRequest",
+    "BillingCheckRequestPatient",
+    "BillingCheckRequestDoctor",
+    "BillingCheckRequestItem",
+    "BillingCheckRequestHistory",
+    "BillingCheckResult",
+    "BillingCheckResultItem",
+    "BillingCheck",
+    "BillingSearchRequest",
+    "BillingSearchResult",
+    "BillingSearchResultResult",
+    "BillingSearchResultResultAttributes",
+    "BillingSpecialties",
+    "BillingSpecialtiesResult",
+    "ListBillingSpecialtiesQuery",
+    "BillingSuggestRequest",
+    "BillingSuggestRequestDocument",
+    "BillingSuggestRequestPvs",
+    "BillingSuggestRequestPvsDiagnose",
+    "BillingSuggestRequestPvsBilled",
+    "BillingSuggestResult",
+    "BillingSuggestResultCatalogue",
+    "BillingSuggestion",
+    "BillingSuggestionRequirement",
+    "BillingSuggestResultService",
+    "BillingEvidence",
     "Catalogue",
     "CodeDetail",
     "CodeDetailAttributes",
@@ -174,6 +209,447 @@ class SpeakerRole(BaseModel):
     role: Union[Literal["doctor", "patient", "companion", "staff", "other"], str]
     confidence: float
     probabilities: Dict[str, float]
+
+
+class BillingCodeDetail(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: str
+    kv: Optional[str]
+    entry: BillingEntry
+    rules: List[BillingRule]
+
+
+class BillingEntry(BaseModel):
+    """One catalogue entry, as the official source states it."""
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: str
+    kv: Optional[str]
+    """Set for a KV regional code, else null."""
+    code: str
+    title: str
+    """The official title."""
+    short_title: Optional[str]
+    long_text: Optional[str]
+    chapter: Optional[str]
+    chapter_title: Optional[str]
+    points: Optional[int]
+    """EBM and GOÄ points. UV-GOÄ has none."""
+    euro: Optional[float]
+    """EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.
+    """
+    required_items: List[str]
+    """Obligatory parts of the service."""
+    optional_items: List[str]
+    notes: List[str]
+    minutes: Optional[int]
+    """EBM calculation time."""
+    check_minutes: Optional[int]
+    """EBM check time."""
+    time_profile: Optional[str]
+    billing_note: Optional[str]
+    attributes: Optional[BillingEntryAttributes] = None
+
+
+class BillingEntryAttributes(BaseModel):
+    factor_band: Optional[str] = None
+    """GOÄ: `fixed` when only the simple rate applies."""
+    max: Optional[float] = None
+    """GOÄ: highest factor."""
+    threshold: Optional[float] = None
+    """GOÄ: factor above which § 12 needs a reason."""
+    euro_special: Optional[float] = None
+    """UV-GOÄ: fee for besondere Heilbehandlung."""
+
+
+class BillingRule(BaseModel):
+    code: str
+    kind: str
+    scope: Optional[str]
+    scope_label: Optional[str]
+    targets: List[str]
+    params: Dict[str, Any]
+    source: Optional[str]
+    """Where in the official file the rule came from."""
+    source_text: Optional[str]
+    from_text: bool
+    """True when the rule was read from prose (GOÄ, UV-GOÄ). A person should confirm it."""
+
+
+class GetBillingCodeQuery(BaseModel):
+    version: Optional[str] = None
+    """Catalogue version, such as `2027Q1` for EBM. Default: the newest one."""
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+
+
+class BillingBaseFees(BaseModel):
+    """Versicherten-, Grund- and Konsiliarpauschalen."""
+    system: Literal["ebm"]
+    version: str
+    kv: Optional[str]
+    results: List[BillingEntry]
+
+
+class ListBillingBaseFeesQuery(BaseModel):
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+    specialty: Optional[str] = None
+    """BAR2 WBO code of the doctor's specialist group."""
+    age_years: Optional[int] = None
+    version: Optional[str] = None
+    """Catalogue version, such as `2027Q1` for EBM. Default: the newest one."""
+
+
+class BillingCatalogues(BaseModel):
+    catalogues: List[BillingCataloguesCatalogue]
+
+
+class BillingCataloguesCatalogue(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: str
+    kv: Optional[str]
+    """Set for an EBM regional file."""
+    valid_from: Optional[str]
+    source_url: Optional[str]
+    source_file: Optional[str]
+    sha256: Optional[str]
+    """Checksum of the source file."""
+    entries: Optional[int]
+    rules: Optional[int]
+    meta: Dict[str, Any]
+
+
+class BillingCheckRequest(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: Optional[str] = None
+    """Catalogue version, such as `2027Q1` for EBM. Default: the newest one."""
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+    date: Optional[str] = None
+    """Date of the services."""
+    patient: Optional[BillingCheckRequestPatient] = None
+    doctor: Optional[BillingCheckRequestDoctor] = None
+    diagnoses: Optional[List[str]] = None
+    """ICD-10-GM codes, confirmed."""
+    items: List[BillingCheckRequestItem]
+    """1 to 60 codes to check."""
+    history: Optional[List[BillingCheckRequestHistory]] = None
+    """Codes the PVS has billed for this patient, up to 5,000."""
+    history_from: Optional[str] = None
+    """First date `history` covers."""
+    history_to: Optional[str] = None
+    """Last date `history` covers."""
+    uv_treatment: Optional[Union[Literal["general", "special"], str]] = None
+    """UV-GOÄ: allgemeine or besondere Heilbehandlung."""
+
+
+class BillingCheckRequestPatient(BaseModel):
+    age_years: Optional[int] = None
+    age_days: Optional[int] = None
+    """Needed for age bands in months or days."""
+    sex: Optional[Union[Literal["m", "w", "d", "x"], str]] = None
+
+
+class BillingCheckRequestDoctor(BaseModel):
+    specialty: Optional[str] = None
+    """BAR2 WBO code of the doctor's specialist group."""
+    approvals: Optional[List[str]] = None
+    """Genehmigungen."""
+
+
+class BillingCheckRequestItem(BaseModel):
+    code: str
+    quantity: Optional[int] = None
+    session: Optional[str] = None
+    """Items of one session share a value."""
+    date: Optional[str] = None
+    minutes: Optional[float] = None
+    """Duration of this service."""
+    factor: Optional[float] = None
+    """GOÄ factor."""
+    reason: Optional[str] = None
+    """GOÄ: the written reason for a factor above the threshold."""
+    extra_fields: Optional[Dict[str, str]] = None
+    """KVDT fields, such as 5009."""
+    icd: Optional[List[str]] = None
+    ops: Optional[List[str]] = None
+
+
+class BillingCheckRequestHistory(BaseModel):
+    code: str
+    date: str
+    quantity: Optional[int] = None
+    case_id: Optional[str] = None
+
+
+class BillingCheckResult(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: Optional[str]
+    kv: Optional[str]
+    manifest: Optional[str]
+    """Checksum of the catalogue build. Keep it with the result."""
+    items: List[BillingCheckResultItem]
+    warnings: List[str]
+
+
+class BillingCheckResultItem(BaseModel):
+    code: str
+    status: Union[Literal["ok", "check_in_pvs", "needs_info", "blocked"], str]
+    """`ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails.
+    """
+    quantity: int
+    factor: Optional[float]
+    amount_eur: Optional[float]
+    """EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice."""
+    entry: Dict[str, Any]
+    checks: List[BillingCheck]
+
+
+class BillingCheck(BaseModel):
+    """One rule and its result, with the place in the source."""
+    kind: str
+    scope: Optional[str] = None
+    scope_label: Optional[str] = None
+    result: Union[Literal["ok", "info", "needs_pvs", "needs_info", "fail"], str]
+    detail: Optional[str] = None
+    source: Optional[str] = None
+    source_text: Optional[str] = None
+    from_text: Optional[bool] = None
+
+
+class BillingSearchRequest(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    q: str
+    """A code, a term or a phrase."""
+    version: Optional[str] = None
+    """Catalogue version, such as `2027Q1` for EBM. Default: the newest one."""
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+    specialty: Optional[str] = None
+    """BAR2 WBO code. EBM codes this specialist group may not bill drop out."""
+    limit: Optional[int] = None
+
+
+class BillingSearchResult(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: str
+    kv: Optional[str]
+    results: List[BillingSearchResultResult]
+
+
+class BillingSearchResultResult(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: str
+    kv: Optional[str]
+    """Set for a KV regional code, else null."""
+    code: str
+    title: str
+    """The official title."""
+    short_title: Optional[str]
+    long_text: Optional[str]
+    chapter: Optional[str]
+    chapter_title: Optional[str]
+    points: Optional[int]
+    """EBM and GOÄ points. UV-GOÄ has none."""
+    euro: Optional[float]
+    """EBM: points times the Orientierungspunktwert, or the KV's own value. GOÄ: the simple rate. UV-GOÄ: the fee for allgemeine Heilbehandlung.
+    """
+    required_items: List[str]
+    """Obligatory parts of the service."""
+    optional_items: List[str]
+    notes: List[str]
+    minutes: Optional[int]
+    """EBM calculation time."""
+    check_minutes: Optional[int]
+    """EBM check time."""
+    time_profile: Optional[str]
+    billing_note: Optional[str]
+    attributes: Optional[BillingSearchResultResultAttributes] = None
+    score: float
+
+
+class BillingSearchResultResultAttributes(BaseModel):
+    factor_band: Optional[str] = None
+    """GOÄ: `fixed` when only the simple rate applies."""
+    max: Optional[float] = None
+    """GOÄ: highest factor."""
+    threshold: Optional[float] = None
+    """GOÄ: factor above which § 12 needs a reason."""
+    euro_special: Optional[float] = None
+    """UV-GOÄ: fee for besondere Heilbehandlung."""
+
+
+class BillingSpecialties(BaseModel):
+    """BAR2 WBO specialist groups, the value EBM rules check."""
+    results: List[BillingSpecialtiesResult]
+
+
+class BillingSpecialtiesResult(BaseModel):
+    code: str
+    name: str
+    obsolete: bool
+
+
+class ListBillingSpecialtiesQuery(BaseModel):
+    include_obsolete: Optional[bool] = None
+    """Also list retired groups."""
+
+
+class BillingSuggestRequest(BaseModel):
+    language: Optional[Union[Literal["de", "en"], str]] = None
+    session_id: Optional[str] = None
+    """Your ID of the recorded session. Every evidence item repeats it."""
+    payer: Optional[Union[Literal["gkv", "pkv", "bg", "selbstzahler"], str]] = None
+    """Sets the catalogue when `system` is empty: gkv EBM, pkv and selbstzahler GOÄ, bg UV-GOÄ."""
+    system: Optional[Union[Literal["ebm", "goae", "uv-goae"], str]] = None
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+    specialty: Optional[str] = None
+    """BAR2 WBO code of the doctor's specialist group."""
+    date: Optional[str] = None
+    """Date of the session. Default: today."""
+    transcript: Optional[str] = None
+    """The conversation, at most 200,000 characters."""
+    notes: Optional[str] = None
+    """The note of the session, at most 100,000 characters."""
+    duration_minutes: Optional[float] = None
+    """Measured length of the doctor-patient contact."""
+    documents: Optional[List[BillingSuggestRequestDocument]] = None
+    """Documents the session produced. Only id, kind and title."""
+    pvs: Optional[BillingSuggestRequestPvs] = None
+    """What the PVS knows about the patient and the practice."""
+    uv_treatment: Optional[Union[Literal["general", "special"], str]] = None
+
+
+class BillingSuggestRequestDocument(BaseModel):
+    id: str
+    kind: Optional[Union[Literal["au", "referral", "prescription", "letter", "certificate", "report", "other"], str]] = None
+    title: Optional[str] = None
+
+
+class BillingSuggestRequestPvs(BaseModel):
+    """What the PVS knows about the patient and the practice."""
+    age_years: Optional[int] = None
+    age_days: Optional[int] = None
+    sex: Optional[Union[Literal["m", "w", "d", "x"], str]] = None
+    diagnoses: Optional[List[BillingSuggestRequestPvsDiagnose]] = None
+    billed: Optional[List[BillingSuggestRequestPvsBilled]] = None
+    """Codes the PVS has billed for this patient."""
+    billed_from: Optional[str] = None
+    """First date `billed` covers."""
+    billed_to: Optional[str] = None
+    """Last date `billed` covers."""
+    approvals: Optional[List[str]] = None
+
+
+class BillingSuggestRequestPvsDiagnose(BaseModel):
+    code: str
+    certainty: Optional[Union[Literal["G", "V", "A", "Z"], str]] = None
+    permanent: Optional[bool] = None
+    """Dauerdiagnose."""
+    id: Optional[str] = None
+
+
+class BillingSuggestRequestPvsBilled(BaseModel):
+    code: str
+    date: str
+    quantity: Optional[int] = None
+    id: Optional[str] = None
+
+
+class BillingSuggestResult(BaseModel):
+    """Codes for the doctor to confirm. No code goes on an invoice until the doctor confirms it."""
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    catalogue: BillingSuggestResultCatalogue
+    suggestions: List[BillingSuggestion]
+    hints: List[Dict[str, Any]]
+    """Services planned for later or named without proof. Never billable as they stand."""
+    services: List[BillingSuggestResultService]
+    evidence: List[BillingEvidence]
+    warnings: List[str]
+
+
+class BillingSuggestResultCatalogue(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: Optional[str]
+    kv: Optional[str]
+    manifest: Optional[str]
+
+
+class BillingSuggestion(BaseModel):
+    suggestion_id: str
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    code: str
+    title: str
+    quantity: int
+    factor: Optional[float] = None
+    factor_reason: Optional[str] = None
+    points: Optional[int] = None
+    amount_eur: Optional[float] = None
+    amount_basis: Optional[Union[Literal["ebm_orientation_value", "goae_fee", "uv_goae_fee"], str]] = None
+    """`ebm_orientation_value`: points times the Orientierungspunktwert, an estimate. `goae_fee`, `uv_goae_fee`: the fee on the invoice.
+    """
+    performed_on: Optional[str] = None
+    status: Union[Literal["ready", "check_in_pvs", "needs_info", "missing_evidence", "blocked"], str]
+    service_id: Optional[str] = None
+    evidence: List[str]
+    """IDs in `evidence`."""
+    requirements: List[BillingSuggestionRequirement]
+    checks: List[BillingCheck]
+    alternatives: List[Dict[str, Any]]
+
+
+class BillingSuggestionRequirement(BaseModel):
+    item: str
+    met: bool
+    evidence: List[str]
+
+
+class BillingSuggestResultService(BaseModel):
+    id: str
+    kind: str
+    text: str
+    performed: bool
+    quantity: int
+    evidence: List[str]
+    minutes: Optional[float] = None
+
+
+class BillingEvidence(BaseModel):
+    id: str
+    session_id: Optional[str] = None
+    kind: Union[Literal["transcript_span", "note_span", "measured_duration", "document", "pvs_diagnosis", "pvs_billing", "patient_master", "doctor_profile"], str]
+    source: Union[Literal["conversation", "system", "pvs", "doctor"], str]
+    quote: Optional[str] = None
+    start: Optional[int] = None
+    """Character offset in your text."""
+    end: Optional[int] = None
+    ref: Optional[str] = None
+    value: Any = None
 
 
 class Catalogue(BaseModel):
@@ -366,7 +842,7 @@ class CostsData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "decisions.request"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request"], str]
     """Only products with a price. Connect calls are in `/v1/usage`, never here."""
     amount: str
     """EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line.
@@ -671,7 +1147,7 @@ class UsageData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "decisions.request", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal"], str]
     """`connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`.
     """
     unit: Union[Literal["audio_second", "encounter", "request"], str]
@@ -723,6 +1199,41 @@ TranscriptionResult.model_rebuild()
 TranscriptionResultWord.model_rebuild()
 TranscriptionResultSpeaker.model_rebuild()
 SpeakerRole.model_rebuild()
+BillingCodeDetail.model_rebuild()
+BillingEntry.model_rebuild()
+BillingEntryAttributes.model_rebuild()
+BillingRule.model_rebuild()
+GetBillingCodeQuery.model_rebuild()
+BillingBaseFees.model_rebuild()
+ListBillingBaseFeesQuery.model_rebuild()
+BillingCatalogues.model_rebuild()
+BillingCataloguesCatalogue.model_rebuild()
+BillingCheckRequest.model_rebuild()
+BillingCheckRequestPatient.model_rebuild()
+BillingCheckRequestDoctor.model_rebuild()
+BillingCheckRequestItem.model_rebuild()
+BillingCheckRequestHistory.model_rebuild()
+BillingCheckResult.model_rebuild()
+BillingCheckResultItem.model_rebuild()
+BillingCheck.model_rebuild()
+BillingSearchRequest.model_rebuild()
+BillingSearchResult.model_rebuild()
+BillingSearchResultResult.model_rebuild()
+BillingSearchResultResultAttributes.model_rebuild()
+BillingSpecialties.model_rebuild()
+BillingSpecialtiesResult.model_rebuild()
+ListBillingSpecialtiesQuery.model_rebuild()
+BillingSuggestRequest.model_rebuild()
+BillingSuggestRequestDocument.model_rebuild()
+BillingSuggestRequestPvs.model_rebuild()
+BillingSuggestRequestPvsDiagnose.model_rebuild()
+BillingSuggestRequestPvsBilled.model_rebuild()
+BillingSuggestResult.model_rebuild()
+BillingSuggestResultCatalogue.model_rebuild()
+BillingSuggestion.model_rebuild()
+BillingSuggestionRequirement.model_rebuild()
+BillingSuggestResultService.model_rebuild()
+BillingEvidence.model_rebuild()
 Catalogue.model_rebuild()
 CodeDetail.model_rebuild()
 CodeDetailAttributes.model_rebuild()

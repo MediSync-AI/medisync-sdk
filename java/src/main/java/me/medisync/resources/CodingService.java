@@ -12,11 +12,18 @@ import me.medisync.models.SearchResult;
 /** The <code>coding</code> methods. */
 public final class CodingService {
   private final CodingServiceAsync async;
+  private final CodingBillingService billing;
   private final CodingCodesService codes;
 
   CodingService(CodingServiceAsync async) {
     this.async = async;
+    this.billing = new CodingBillingService(async.billing());
     this.codes = new CodingCodesService(async.codes());
+  }
+
+  /** The <code>coding.billing</code> methods. */
+  public CodingBillingService billing() {
+    return billing;
   }
 
   /** The <code>coding.codes</code> methods. */

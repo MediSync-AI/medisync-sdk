@@ -1,6 +1,6 @@
 # MediSync SDKs
 
-Official client libraries for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, decisions, account reads and MediSync Connect. One package per language, one client for every public API.
+Official client libraries for the MediSync API: speech to text (batch and live), clinical notes and letters, ICD-10-GM coding, billing codes (EBM, GOÄ, UV-GOÄ), decisions, account reads and MediSync Connect. One package per language, one client for every public API.
 
 | Language | Package | Folder |
 |---|---|---|

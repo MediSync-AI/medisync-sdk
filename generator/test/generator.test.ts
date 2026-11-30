@@ -10,7 +10,7 @@ describe('generator', () => {
 
   test('reads every operation of both specs once', () => {
     expect(ir.operations.filter((o) => o.api === 'connect')).toHaveLength(100);
-    expect(ir.operations.filter((o) => o.api === 'platform')).toHaveLength(19);
+    expect(ir.operations.filter((o) => o.api === 'platform')).toHaveLength(26);
     expect(new Set(ir.operations.map((o) => o.name)).size).toBe(ir.operations.length);
   });
 
@@ -22,6 +22,8 @@ describe('generator', () => {
     expect(op('connect.sites.list')?.page).toBeTruthy();
     expect(op('connect.records.list')?.x).toMatchObject({ scope: 'connect.read', verb: 'record.read', phi: true });
     expect(op('audio.stream.open')?.custom).toBe(true);
+    expect(op('coding.billing.search')?.httpMethod).toBe('POST');
+    expect(op('coding.billing.suggest')?.idempotency).toBe('optional');
   });
 
   test('the generated files are up to date', () => {
