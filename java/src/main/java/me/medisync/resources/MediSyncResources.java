@@ -12,6 +12,7 @@ public abstract class MediSyncResources {
   private final LettersService letters;
   private final ModelsService models;
   private final NotesService notes;
+  private final ConnectCatalogueService connectCatalogue;
   private final UsageService usage;
   private final ConnectService connect;
 
@@ -24,6 +25,7 @@ public abstract class MediSyncResources {
     this.letters = new LettersService(async.letters());
     this.models = new ModelsService(async.models());
     this.notes = new NotesService(async.notes());
+    this.connectCatalogue = new ConnectCatalogueService(async.connectCatalogue());
     this.usage = new UsageService(async.usage());
     this.connect = new ConnectService(async.connect());
   }
@@ -66,6 +68,11 @@ public abstract class MediSyncResources {
   /** The <code>notes</code> methods. */
   public NotesService notes() {
     return notes;
+  }
+
+  /** The <code>connectCatalogue</code> methods. */
+  public ConnectCatalogueService connectCatalogue() {
+    return connectCatalogue;
   }
 
   /** The <code>usage</code> methods. */

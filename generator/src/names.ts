@@ -24,6 +24,10 @@ export const PLATFORM_NAMES: Record<string, string> = {
   getBillingCode: 'coding.billing.get',
   checkBillingCodes: 'coding.billing.check',
   suggestBillingCodes: 'coding.billing.suggest',
+  codeBillingMentions: 'coding.billing.code',
+  // The Connect catalogue without a key (the website reads it); connect.systems needs one.
+  listPublicConnectSystems: 'connectCatalogue.list',
+  getPublicConnectSystem: 'connectCatalogue.get',
   createDecision: 'decisions.create',
   createDecisionBatch: 'decisions.createBatch',
   listModels: 'models.list',

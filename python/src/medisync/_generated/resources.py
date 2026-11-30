@@ -344,6 +344,46 @@ class CodingBilling(SyncAPIResource):
             ),
         )
 
+    def code(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        mentions: Sequence[Union[P.BillingCodeRequestMention, Mapping[str, Any]]],
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        patient: Union[Union[P.BillingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        contact: Union[Union[P.BillingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        accident: Union[Union[P.BillingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[Union[P.BillingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.BillingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        top_k: Union[int, NotGiven] = NOT_GIVEN,
+        min_score: Union[float, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCodeResult:
+        """Code billing services
+
+        Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together. The doctor confirms every code.
+
+        `POST /v1/coding/billing/code`.
+        """
+        return cast(
+            P.BillingCodeResult,
+            self._client._request(
+                OPERATIONS["coding.billing.code"],
+                body={"system": system, "mentions": mentions, "kv": kv, "specialty": specialty, "service_date": service_date, "patient": patient, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to, "top_k": top_k, "min_score": min_score},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingCodeResult,
+            ),
+        )
+
     def search(
         self,
         *,
@@ -760,6 +800,57 @@ class Notes(SyncAPIResource):
                 body={"transcript": transcript, "form": form, "language": language, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=P.Note,
+            ),
+        )
+
+
+class ConnectCatalogue(SyncAPIResource):
+
+    def list(
+        self,
+        *,
+        kind: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.PublicConnectSystemList:
+        """List the systems Connect reaches
+
+        Every PVS and KIS in the MediSync Connect catalogue with its status and the status of each verb. No API key needed. 60 requests a minute per address.
+
+        `GET /v1/public/connect/systems`.
+        """
+        return cast(
+            P.PublicConnectSystemList,
+            self._client._request(
+                OPERATIONS["connectCatalogue.list"],
+                query={"kind": kind},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.PublicConnectSystemList,
+            ),
+        )
+
+    def get(
+        self,
+        system_id: str,
+        *,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.PublicConnectSystem:
+        """Get one system Connect reaches
+
+        One system of the MediSync Connect catalogue. No API key needed.
+
+        `GET /v1/public/connect/systems/{system_id}`.
+        """
+        return cast(
+            P.PublicConnectSystem,
+            self._client._request(
+                OPERATIONS["connectCatalogue.get"],
+                path={"system_id": system_id},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.PublicConnectSystem,
             ),
         )
 
@@ -2710,6 +2801,7 @@ class ConnectAppointments(SyncAPIResource):
         to: Union[str, NotGiven] = NOT_GIVEN,
         practitioner: Union[str, NotGiven] = NOT_GIVEN,
         appointment_type: Union[str, NotGiven] = NOT_GIVEN,
+        minutes: Union[int, NotGiven] = NOT_GIVEN,
         cursor: Union[str, NotGiven] = NOT_GIVEN,
         limit: Union[int, NotGiven] = NOT_GIVEN,
         extra_headers: Optional[Mapping[str, str]] = None,
@@ -2723,7 +2815,7 @@ class ConnectAppointments(SyncAPIResource):
         return self._client._request_page(
             OPERATIONS["connect.appointments.listSlots"],
             path={"connection_id": connection_id},
-            query={"from": from_, "to": to, "practitioner": practitioner, "appointment_type": appointment_type, "cursor": cursor, "limit": limit},
+            query={"from": from_, "to": to, "practitioner": practitioner, "appointment_type": appointment_type, "minutes": minutes, "cursor": cursor, "limit": limit},
             options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
             item_type=C.AppointmentSlot,
             list_type=C.AppointmentSlotList,
@@ -3470,6 +3562,35 @@ class ConnectBilling(SyncAPIResource):
             list_type=C.BillingCaseList,
         )
 
+    def list_history(
+        self,
+        connection_id: str,
+        patient_id: str,
+        *,
+        member_id: str,
+        from_: Union[str, NotGiven] = NOT_GIVEN,
+        to: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> C.BillingHistory:
+        """List the services billed for a patient
+
+        The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous `case_id`; the patient number never leaves the hub. `history_from` and `history_to` give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+
+        `GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history`, scope `connect.billing.read`, verb `billing.read`, answers hold patient data, metered as `connect.read`.
+        """
+        return cast(
+            C.BillingHistory,
+            self._client._request(
+                OPERATIONS["connect.billing.listHistory"],
+                path={"connection_id": connection_id, "patient_id": patient_id},
+                query={"member_id": member_id, "from": from_, "to": to},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=C.BillingHistory,
+            ),
+        )
+
     def list_items(
         self,
         connection_id: str,
@@ -3523,6 +3644,39 @@ class ConnectBilling(SyncAPIResource):
                 body={"patient": patient, "case_id": case_id, "items": items, "case_ref": case_ref},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=C.Plan,
+            ),
+        )
+
+    def export_padnext(
+        self,
+        *,
+        site_id: str,
+        created_at: str,
+        transfer_nr: int,
+        agency: Union[C.PadnextExportRequestAgency, Mapping[str, Any]],
+        rechnungsersteller: Union[C.PadnextExportRequestRechnungsersteller, Mapping[str, Any]],
+        leistungserbringer: Sequence[Union[C.PadnextExportRequestLeistungserbringer, Mapping[str, Any]]],
+        rechnungen: Sequence[Union[C.PadnextExportRequestRechnungen, Mapping[str, Any]]],
+        release: Union[C.PadnextExportRequestRelease, Mapping[str, Any]],
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> C.PadnextExport:
+        """Export private invoices as PADneXt 2.13
+
+        Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (`rechnungen`, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. `release` names the SHA-256 over the canonical JSON of `rechnungen` (keys sorted, no whitespace): a changed invoice answers 422 `release_invalid`. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (`echtdaten` 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+
+        `POST /v1/connect/billing/padnext-exports`, scope `connect.billing.write`, answers hold patient data.
+        """
+        return cast(
+            C.PadnextExport,
+            self._client._request(
+                OPERATIONS["connect.billing.exportPadnext"],
+                body={"site_id": site_id, "created_at": created_at, "transfer_nr": transfer_nr, "agency": agency, "rechnungsersteller": rechnungsersteller, "leistungserbringer": leistungserbringer, "rechnungen": rechnungen, "release": release},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=C.PadnextExport,
             ),
         )
 
@@ -3628,6 +3782,7 @@ class MediSyncResources(SyncCore):
     letters: Letters
     models: Models
     notes: Notes
+    connect_catalogue: ConnectCatalogue
     usage: Usage
     connect: Connect
 
@@ -3640,6 +3795,7 @@ class MediSyncResources(SyncCore):
         self.letters = Letters(self)
         self.models = Models(self)
         self.notes = Notes(self)
+        self.connect_catalogue = ConnectCatalogue(self)
         self.usage = Usage(self)
         self.connect = Connect(self)
 
@@ -3961,6 +4117,46 @@ class AsyncCodingBilling(AsyncAPIResource):
                 body={"system": system, "items": items, "version": version, "kv": kv, "date": date, "patient": patient, "doctor": doctor, "diagnoses": diagnoses, "history": history, "history_from": history_from, "history_to": history_to, "uv_treatment": uv_treatment},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=P.BillingCheckResult,
+            ),
+        )
+
+    async def code(
+        self,
+        *,
+        system: Union[Literal["ebm", "goae", "uv-goae"], str],
+        mentions: Sequence[Union[P.BillingCodeRequestMention, Mapping[str, Any]]],
+        kv: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        specialty: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        service_date: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        patient: Union[Union[P.BillingCodeRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        contact: Union[Union[P.BillingCodeRequestContact, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        accident: Union[Union[P.BillingCodeRequestAccident, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
+        diagnoses: Union[Sequence[Union[P.BillingCodeRequestDiagnose, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        approvals: Union[Sequence[str], NotGiven] = NOT_GIVEN,
+        history: Union[Sequence[Union[P.BillingCodeRequestHistory, Mapping[str, Any]]], NotGiven] = NOT_GIVEN,
+        history_from: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        history_to: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        top_k: Union[int, NotGiven] = NOT_GIVEN,
+        min_score: Union[float, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.BillingCodeResult:
+        """Code billing services
+
+        Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together. The doctor confirms every code.
+
+        `POST /v1/coding/billing/code`.
+        """
+        return cast(
+            P.BillingCodeResult,
+            await self._client._request(
+                OPERATIONS["coding.billing.code"],
+                body={"system": system, "mentions": mentions, "kv": kv, "specialty": specialty, "service_date": service_date, "patient": patient, "contact": contact, "accident": accident, "diagnoses": diagnoses, "approvals": approvals, "history": history, "history_from": history_from, "history_to": history_to, "top_k": top_k, "min_score": min_score},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.BillingCodeResult,
             ),
         )
 
@@ -4380,6 +4576,57 @@ class AsyncNotes(AsyncAPIResource):
                 body={"transcript": transcript, "form": form, "language": language, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=P.Note,
+            ),
+        )
+
+
+class AsyncConnectCatalogue(AsyncAPIResource):
+
+    async def list(
+        self,
+        *,
+        kind: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.PublicConnectSystemList:
+        """List the systems Connect reaches
+
+        Every PVS and KIS in the MediSync Connect catalogue with its status and the status of each verb. No API key needed. 60 requests a minute per address.
+
+        `GET /v1/public/connect/systems`.
+        """
+        return cast(
+            P.PublicConnectSystemList,
+            await self._client._request(
+                OPERATIONS["connectCatalogue.list"],
+                query={"kind": kind},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.PublicConnectSystemList,
+            ),
+        )
+
+    async def get(
+        self,
+        system_id: str,
+        *,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.PublicConnectSystem:
+        """Get one system Connect reaches
+
+        One system of the MediSync Connect catalogue. No API key needed.
+
+        `GET /v1/public/connect/systems/{system_id}`.
+        """
+        return cast(
+            P.PublicConnectSystem,
+            await self._client._request(
+                OPERATIONS["connectCatalogue.get"],
+                path={"system_id": system_id},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=P.PublicConnectSystem,
             ),
         )
 
@@ -6330,6 +6577,7 @@ class AsyncConnectAppointments(AsyncAPIResource):
         to: Union[str, NotGiven] = NOT_GIVEN,
         practitioner: Union[str, NotGiven] = NOT_GIVEN,
         appointment_type: Union[str, NotGiven] = NOT_GIVEN,
+        minutes: Union[int, NotGiven] = NOT_GIVEN,
         cursor: Union[str, NotGiven] = NOT_GIVEN,
         limit: Union[int, NotGiven] = NOT_GIVEN,
         extra_headers: Optional[Mapping[str, str]] = None,
@@ -6343,7 +6591,7 @@ class AsyncConnectAppointments(AsyncAPIResource):
         return self._client._request_page(
             OPERATIONS["connect.appointments.listSlots"],
             path={"connection_id": connection_id},
-            query={"from": from_, "to": to, "practitioner": practitioner, "appointment_type": appointment_type, "cursor": cursor, "limit": limit},
+            query={"from": from_, "to": to, "practitioner": practitioner, "appointment_type": appointment_type, "minutes": minutes, "cursor": cursor, "limit": limit},
             options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
             item_type=C.AppointmentSlot,
             list_type=C.AppointmentSlotList,
@@ -7090,6 +7338,35 @@ class AsyncConnectBilling(AsyncAPIResource):
             list_type=C.BillingCaseList,
         )
 
+    async def list_history(
+        self,
+        connection_id: str,
+        patient_id: str,
+        *,
+        member_id: str,
+        from_: Union[str, NotGiven] = NOT_GIVEN,
+        to: Union[str, NotGiven] = NOT_GIVEN,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> C.BillingHistory:
+        """List the services billed for a patient
+
+        The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous `case_id`; the patient number never leaves the hub. `history_from` and `history_to` give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+
+        `GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history`, scope `connect.billing.read`, verb `billing.read`, answers hold patient data, metered as `connect.read`.
+        """
+        return cast(
+            C.BillingHistory,
+            await self._client._request(
+                OPERATIONS["connect.billing.listHistory"],
+                path={"connection_id": connection_id, "patient_id": patient_id},
+                query={"member_id": member_id, "from": from_, "to": to},
+                options=RequestOptions(extra_headers=extra_headers, extra_query=extra_query, timeout=timeout),
+                cast_to=C.BillingHistory,
+            ),
+        )
+
     def list_items(
         self,
         connection_id: str,
@@ -7143,6 +7420,39 @@ class AsyncConnectBilling(AsyncAPIResource):
                 body={"patient": patient, "case_id": case_id, "items": items, "case_ref": case_ref},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=C.Plan,
+            ),
+        )
+
+    async def export_padnext(
+        self,
+        *,
+        site_id: str,
+        created_at: str,
+        transfer_nr: int,
+        agency: Union[C.PadnextExportRequestAgency, Mapping[str, Any]],
+        rechnungsersteller: Union[C.PadnextExportRequestRechnungsersteller, Mapping[str, Any]],
+        leistungserbringer: Sequence[Union[C.PadnextExportRequestLeistungserbringer, Mapping[str, Any]]],
+        rechnungen: Sequence[Union[C.PadnextExportRequestRechnungen, Mapping[str, Any]]],
+        release: Union[C.PadnextExportRequestRelease, Mapping[str, Any]],
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> C.PadnextExport:
+        """Export private invoices as PADneXt 2.13
+
+        Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (`rechnungen`, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. `release` names the SHA-256 over the canonical JSON of `rechnungen` (keys sorted, no whitespace): a changed invoice answers 422 `release_invalid`. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (`echtdaten` 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+
+        `POST /v1/connect/billing/padnext-exports`, scope `connect.billing.write`, answers hold patient data.
+        """
+        return cast(
+            C.PadnextExport,
+            await self._client._request(
+                OPERATIONS["connect.billing.exportPadnext"],
+                body={"site_id": site_id, "created_at": created_at, "transfer_nr": transfer_nr, "agency": agency, "rechnungsersteller": rechnungsersteller, "leistungserbringer": leistungserbringer, "rechnungen": rechnungen, "release": release},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=C.PadnextExport,
             ),
         )
 
@@ -7248,6 +7558,7 @@ class AsyncMediSyncResources(AsyncCore):
     letters: AsyncLetters
     models: AsyncModels
     notes: AsyncNotes
+    connect_catalogue: AsyncConnectCatalogue
     usage: AsyncUsage
     connect: AsyncConnect
 
@@ -7260,5 +7571,6 @@ class AsyncMediSyncResources(AsyncCore):
         self.letters = AsyncLetters(self)
         self.models = AsyncModels(self)
         self.notes = AsyncNotes(self)
+        self.connect_catalogue = AsyncConnectCatalogue(self)
         self.usage = AsyncUsage(self)
         self.connect = AsyncConnect(self)

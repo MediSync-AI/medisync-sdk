@@ -38,6 +38,23 @@ __all__ = [
     "BillingCheckResult",
     "BillingCheckResultItem",
     "BillingCheck",
+    "BillingCodeRequest",
+    "BillingCodeRequestPatient",
+    "BillingCodeRequestContact",
+    "BillingCodeRequestAccident",
+    "BillingCodeRequestDiagnose",
+    "BillingCodeRequestHistory",
+    "BillingCodeRequestMention",
+    "BillingCodeResult",
+    "BillingCodeResultResult",
+    "BillingCodeCheck",
+    "BillingCodeResultResultAlternative",
+    "BillingCodeResultAdded",
+    "BillingCodeResultCheck",
+    "BillingCodeResultCheckConflict",
+    "BillingCodeResultCheckMissingContext",
+    "BillingCodeResultCheckCheckInPv",
+    "BillingCodeResultCatalogue",
     "BillingSearchRequest",
     "BillingSearchResult",
     "BillingSearchResultResult",
@@ -114,6 +131,10 @@ __all__ = [
     "Note",
     "NoteField",
     "NoteFieldEvidence",
+    "PublicConnectSystemList",
+    "PublicConnectSystem",
+    "PublicConnectSystemVerb",
+    "ListPublicConnectSystemsQuery",
     "Usage",
     "UsageData",
     "GetUsageQuery",
@@ -425,6 +446,210 @@ class BillingCheck(BaseModel):
     source: Optional[str] = None
     source_text: Optional[str] = None
     from_text: Optional[bool] = None
+
+
+class BillingCodeRequest(BaseModel):
+    system: Union[Literal["ebm", "goae", "uv-goae"], str]
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    kv: Optional[str] = None
+    """KV region: the first two digits of the BSNR. EBM only."""
+    specialty: Optional[str] = None
+    """BAR2 WBO code of the doctor's specialist group. Sets the EBM base fee."""
+    service_date: Optional[str] = None
+    """Date of the services. Default: today."""
+    patient: Optional[BillingCodeRequestPatient] = None
+    contact: Optional[BillingCodeRequestContact] = None
+    accident: Optional[BillingCodeRequestAccident] = None
+    """UV-GOÄ only."""
+    diagnoses: Optional[List[BillingCodeRequestDiagnose]] = None
+    """ICD-10-GM diagnoses from the PVS. Chronic surcharges need them."""
+    approvals: Optional[List[str]] = None
+    """Genehmigungen of the doctor."""
+    history: Optional[List[BillingCodeRequestHistory]] = None
+    """Codes the PVS has billed for this patient, up to 2,000."""
+    history_from: Optional[str] = None
+    """First date `history` covers."""
+    history_to: Optional[str] = None
+    """Last date `history` covers."""
+    mentions: List[BillingCodeRequestMention]
+    """Up to 25 mentions. May be empty when only the contact is billed."""
+    top_k: Optional[int] = None
+    """Alternatives per mention."""
+    min_score: Optional[float] = None
+    """Alternatives below this score are dropped."""
+
+
+class BillingCodeRequestPatient(BaseModel):
+    age_years: Optional[int] = None
+    age_days: Optional[int] = None
+    """Needed for age bands in months or days."""
+    sex: Optional[Union[Literal["m", "w", "d", "x"], str]] = None
+
+
+class BillingCodeRequestContact(BaseModel):
+    mode: Optional[Union[Literal["in_person", "video", "phone", "staff_only"], str]] = None
+    """How the patient was seen. `phone` and `staff_only` bill no base fee."""
+    time: Optional[str] = None
+    """Time of the contact. Sets time surcharges and the codes for an unforeseen contact."""
+    unforeseen: Optional[bool] = None
+    """EBM: unvorhergesehene Inanspruchnahme."""
+    emergency_service: Optional[bool] = None
+    """EBM: a contact in the organised emergency service."""
+    first_in_quarter: Optional[bool] = None
+    """EBM: `false` when the patient was already seen this quarter. Leave it out if unknown."""
+    public_holiday: Optional[bool] = None
+    """Weekends, 24.12. and 31.12. come from `service_date`."""
+
+
+class BillingCodeRequestAccident(BaseModel):
+    """UV-GOÄ only."""
+    at_work_or_school: Optional[bool] = None
+    """`false`: the accident happened outside work and school, so no UV-GOÄ codes."""
+    d_arzt: Optional[bool] = None
+    """The doctor is a Durchgangsarzt."""
+    treatment: Optional[Union[Literal["general", "special"], str]] = None
+    """Allgemeine or besondere Heilbehandlung."""
+
+
+class BillingCodeRequestDiagnose(BaseModel):
+    code: str
+    certainty: Optional[Union[Literal["G", "V", "A", "Z"], str]] = None
+    permanent: Optional[bool] = None
+    """Dauerdiagnose."""
+
+
+class BillingCodeRequestHistory(BaseModel):
+    code: str
+    date: str
+    quantity: Optional[int] = None
+
+
+class BillingCodeRequestMention(BaseModel):
+    id: str
+    """Your ID, echoed as `mention_id`."""
+    text: str
+    """The service in a few words."""
+    kind: Optional[Union[Literal["consultation", "examination", "home_visit", "conversation", "injection", "infusion", "blood_draw", "vaccination", "wound_care", "minor_surgery", "ecg", "stress_ecg", "spirometry", "ultrasound", "lab_test", "dressing", "puncture", "certificate", "report_letter", "prescription", "referral", "sick_note", "counselling", "psychotherapy", "screening", "phone", "palliative", "other"], str]] = None
+    """The kind of service. Many codes follow from it, so send it."""
+    quantity: Optional[int] = None
+    minutes: Optional[float] = None
+    """How long the service took. Codes with a minimum duration need it."""
+    queries: Optional[List[str]] = None
+    """Up to 3 paraphrases in catalogue wording."""
+
+
+class BillingCodeResult(BaseModel):
+    """Codes for the doctor to confirm. Nothing here bills."""
+    results: List[BillingCodeResultResult]
+    added: List[BillingCodeResultAdded]
+    """Codes that follow from the context: base fee, surcharges, contact codes."""
+    check: BillingCodeResultCheck
+    """The rule check of all returned codes together."""
+    catalogue: BillingCodeResultCatalogue
+    took_ms: float
+
+
+class BillingCodeResultResult(BaseModel):
+    mention_id: str
+    status: Union[Literal["accepted", "suggested", "rejected"], str]
+    """`accepted`: confident, and every rule passes. `suggested`: show it to the doctor to confirm. `rejected`: no code; see `reason`.
+    """
+    code: Optional[str]
+    title: Optional[str]
+    """The official title."""
+    score: Optional[float]
+    """0 to 1. The share of codes with this score that were right in our tests."""
+    quantity: Optional[int]
+    factor: Optional[float]
+    """GOÄ: the factor, at the threshold value."""
+    points: Optional[int]
+    amount_eur: Optional[float]
+    """EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice."""
+    amount_basis: Optional[Union[Literal["ebm_orientation_value", "goae_fee", "uv_goae_fee"], str]]
+    rule_status: Optional[Union[Literal["ok", "check_in_pvs", "needs_info", "blocked"], str]]
+    """`ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails.
+    """
+    checks: List[BillingCodeCheck]
+    reason: Optional[Union[Literal["no_match", "included_in_base_fee", "included_in_other_code", "excluded_by_rule", "missing_context", "not_work_accident"], str]]
+    alternatives: List[BillingCodeResultResultAlternative]
+
+
+class BillingCodeCheck(BaseModel):
+    """A rule that did not plainly pass."""
+    kind: str
+    result: str
+    """`info`, `needs_pvs`, `needs_info` or `fail`."""
+    detail: Optional[str]
+    source: Optional[str]
+
+
+class BillingCodeResultResultAlternative(BaseModel):
+    code: str
+    title: str
+    score: float
+
+
+class BillingCodeResultAdded(BaseModel):
+    mention_id: Optional[str]
+    """The mention the code belongs to, if any."""
+    basis: Union[Literal["mention", "base_fee", "surcharge", "group_fee", "contact", "d_arzt", "derived"], str]
+    status: Union[Literal["accepted", "suggested", "rejected"], str]
+    """`accepted`: confident, and every rule passes. `suggested`: show it to the doctor to confirm. `rejected`: no code; see `reason`.
+    """
+    code: Optional[str]
+    title: Optional[str]
+    """The official title."""
+    score: Optional[float]
+    """0 to 1. The share of codes with this score that were right in our tests."""
+    quantity: Optional[int]
+    factor: Optional[float]
+    """GOÄ: the factor, at the threshold value."""
+    points: Optional[int]
+    amount_eur: Optional[float]
+    """EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice."""
+    amount_basis: Optional[Union[Literal["ebm_orientation_value", "goae_fee", "uv_goae_fee"], str]]
+    rule_status: Optional[Union[Literal["ok", "check_in_pvs", "needs_info", "blocked"], str]]
+    """`ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails.
+    """
+    checks: List[BillingCodeCheck]
+
+
+class BillingCodeResultCheck(BaseModel):
+    """The rule check of all returned codes together."""
+    status: Union[Literal["ok", "check_in_pvs", "needs_info", "conflict"], str]
+    conflicts: List[BillingCodeResultCheckConflict]
+    missing_context: List[BillingCodeResultCheckMissingContext]
+    check_in_pvs: List[BillingCodeResultCheckCheckInPv]
+
+
+class BillingCodeResultCheckConflict(BaseModel):
+    code: str
+    kind: str
+    detail: Optional[str]
+    source: Optional[str]
+
+
+class BillingCodeResultCheckMissingContext(BaseModel):
+    field: Optional[str]
+    code: Optional[str]
+    detail: str
+
+
+class BillingCodeResultCheckCheckInPv(BaseModel):
+    code: str
+    kind: str
+    detail: Optional[str]
+    source: Optional[str]
+
+
+class BillingCodeResultCatalogue(BaseModel):
+    system: Optional[Union[Literal["ebm", "goae", "uv-goae"], str]] = None
+    """`ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents.
+    """
+    version: Optional[str] = None
+    kv: Optional[str] = None
+    manifest: Optional[str] = None
 
 
 class BillingSearchRequest(BaseModel):
@@ -842,7 +1067,7 @@ class CostsData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_code", "coding.billing_suggest", "decisions.request"], str]
     """Only products with a price. Connect calls are in `/v1/usage`, never here."""
     amount: str
     """EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line.
@@ -1136,6 +1361,41 @@ class NoteFieldEvidence(BaseModel):
     """0-based segment index."""
 
 
+class PublicConnectSystemList(BaseModel):
+    object: Literal["list"]
+    updated: Optional[str]
+    """The date of the catalogue, YYYY-MM-DD."""
+    data: List[PublicConnectSystem]
+
+
+class PublicConnectSystem(BaseModel):
+    id: str
+    name: str
+    vendor: str
+    kind: str
+    """pvs, kis, kis_module, therapy, billing or calendar."""
+    protocols: List[str]
+    placement: str
+    """hub: Connect runs in the practice or hospital network. cloud: beside the cloud."""
+    status: Union[Literal["live", "implemented", "planned"], str]
+    """live: runs at customers. implemented: in Connect, ready to set up. planned: specified, no code yet.
+    """
+    note: Optional[str] = None
+    verbs: Dict[str, PublicConnectSystemVerb]
+    """Each verb with its status. A verb that is not listed is unknown."""
+    docs_url: str
+
+
+class PublicConnectSystemVerb(BaseModel):
+    status: Union[Literal["live", "implemented", "planned", "not_possible", "unknown"], str]
+    note: Optional[str] = None
+
+
+class ListPublicConnectSystemsQuery(BaseModel):
+    kind: Optional[str] = None
+    """Only systems of this kind, for example `pvs` or `kis`."""
+
+
 class Usage(BaseModel):
     object: Literal["usage"]
     starting_at: str
@@ -1147,7 +1407,7 @@ class UsageData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_code", "coding.billing_suggest", "decisions.request", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal", "connect.billing_propose", "connect.padnext_export"], str]
     """`connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`.
     """
     unit: Union[Literal["audio_second", "encounter", "request"], str]
@@ -1216,6 +1476,23 @@ BillingCheckRequestHistory.model_rebuild()
 BillingCheckResult.model_rebuild()
 BillingCheckResultItem.model_rebuild()
 BillingCheck.model_rebuild()
+BillingCodeRequest.model_rebuild()
+BillingCodeRequestPatient.model_rebuild()
+BillingCodeRequestContact.model_rebuild()
+BillingCodeRequestAccident.model_rebuild()
+BillingCodeRequestDiagnose.model_rebuild()
+BillingCodeRequestHistory.model_rebuild()
+BillingCodeRequestMention.model_rebuild()
+BillingCodeResult.model_rebuild()
+BillingCodeResultResult.model_rebuild()
+BillingCodeCheck.model_rebuild()
+BillingCodeResultResultAlternative.model_rebuild()
+BillingCodeResultAdded.model_rebuild()
+BillingCodeResultCheck.model_rebuild()
+BillingCodeResultCheckConflict.model_rebuild()
+BillingCodeResultCheckMissingContext.model_rebuild()
+BillingCodeResultCheckCheckInPv.model_rebuild()
+BillingCodeResultCatalogue.model_rebuild()
 BillingSearchRequest.model_rebuild()
 BillingSearchResult.model_rebuild()
 BillingSearchResultResult.model_rebuild()
@@ -1292,6 +1569,10 @@ CreateNoteRequestWordbook.model_rebuild()
 Note.model_rebuild()
 NoteField.model_rebuild()
 NoteFieldEvidence.model_rebuild()
+PublicConnectSystemList.model_rebuild()
+PublicConnectSystem.model_rebuild()
+PublicConnectSystemVerb.model_rebuild()
+ListPublicConnectSystemsQuery.model_rebuild()
 Usage.model_rebuild()
 UsageData.model_rebuild()
 GetUsageQuery.model_rebuild()

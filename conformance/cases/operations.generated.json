@@ -217,6 +217,36 @@
       }
     },
     {
+      "name": "operation coding.billing.code",
+      "call": {
+        "method": "coding.billing.code",
+        "args": {
+          "path": [],
+          "body": {
+            "system": "ebm",
+            "mentions": [
+              {
+                "id": "m1",
+                "text": "Ruhe-EKG"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/coding/billing/code",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
       "name": "operation coding.billing.search",
       "call": {
         "method": "coding.billing.search",
@@ -601,6 +631,51 @@
           {
             "method": "GET",
             "path": "/v1/openapi.json",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation connectCatalogue.list",
+      "call": {
+        "method": "connectCatalogue.list",
+        "args": {
+          "path": [],
+          "query": {}
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/public/connect/systems",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation connectCatalogue.get",
+      "call": {
+        "method": "connectCatalogue.get",
+        "args": {
+          "path": [
+            "system_id_1"
+          ]
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/public/connect/systems/system_id_1",
             "problems": []
           }
         ],
@@ -3177,6 +3252,33 @@
       }
     },
     {
+      "name": "operation connect.billing.listHistory",
+      "call": {
+        "method": "connect.billing.listHistory",
+        "args": {
+          "path": [
+            "connection_id_1",
+            "patient_id_1"
+          ],
+          "query": {
+            "member_id": "member_id_sample"
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/connect/connections/connection_id_1/patients/patient_id_1/billing-history",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
       "name": "operation connect.billing.listItems",
       "call": {
         "method": "connect.billing.listItems",
@@ -3234,6 +3336,91 @@
           {
             "method": "POST",
             "path": "/v1/connect/connections/connection_id_1/plans/billing-propose",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
+      "name": "operation connect.billing.exportPadnext",
+      "call": {
+        "method": "connect.billing.exportPadnext",
+        "args": {
+          "path": [],
+          "body": {
+            "site_id": "site_id_sample",
+            "created_at": "created_at_sample",
+            "transfer_nr": 1,
+            "agency": {
+              "name": "name_sample",
+              "kundennr": "kundennr_sample"
+            },
+            "rechnungsersteller": {
+              "name": "name_sample",
+              "kundennr": "kundennr_sample",
+              "anschrift": {
+                "strasse": "strasse_sample",
+                "plz": "plz_sample",
+                "ort": "ort_sample"
+              }
+            },
+            "leistungserbringer": [
+              {
+                "id": "id_sample",
+                "vorname": "vorname_sample",
+                "name": "name_sample"
+              }
+            ],
+            "rechnungen": [
+              {
+                "id": "id_sample",
+                "empfaenger": {},
+                "behandelter": {
+                  "vorname": "vorname_sample",
+                  "name": "name_sample",
+                  "gebdatum": "2026-11-16",
+                  "geschlecht": "m"
+                },
+                "behandlungsart": "0",
+                "vertragsart": "vertragsart_sample",
+                "diagnosen": [
+                  {
+                    "text": "text_sample"
+                  }
+                ],
+                "positionen": [
+                  {
+                    "code": {
+                      "system": "goae",
+                      "code": "code_sample",
+                      "reviewed": true
+                    },
+                    "datum": "2026-11-16",
+                    "anzahl": 1,
+                    "text": "text_sample"
+                  }
+                ]
+              }
+            ],
+            "release": {
+              "released_by": {
+                "member_id": "member_id_sample"
+              },
+              "role": "doctor",
+              "released_at": "2026-11-16T09:00:00Z",
+              "document_hash": "document_hash_sample"
+            }
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/connect/billing/padnext-exports",
             "problems": []
           }
         ],

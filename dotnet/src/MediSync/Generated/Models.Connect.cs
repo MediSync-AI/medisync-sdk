@@ -841,6 +841,12 @@ public sealed class Agent : JsonModel
     public string Status { get; set; } = default!;
 
     /// <summary>
+    /// A hub that agents.retire takes now: approved, not revoked, and not seen for 15 minutes. Addition of 23.11.2026.
+    /// </summary>
+    [JsonPropertyName("retirable")]
+    public bool? Retirable { get; set; }
+
+    /// <summary>
     /// The last time the agent showed it is there: its hello, a pong or a frame while online (at most about a minute old then), its goodbye or the lost socket when offline. Null: never connected.
     /// </summary>
     [JsonPropertyName("last_seen_at")]
@@ -5912,7 +5918,9 @@ public sealed class DocumentSection : JsonModel
 /// <summary>The <c>ReviewedCode</c> object of the API.</summary>
 public sealed class ReviewedCode : JsonModel
 {
-    /// <summary>The <c>system</c> field.</summary>
+    /// <summary>
+    /// <c>uv-goae</c>: UV-GOÄ, services for the statutory accident insurance. Only in <c>billing.propose</c>.
+    /// </summary>
     [JsonPropertyName("system")]
     public string System { get; set; } = default!;
 
@@ -6969,6 +6977,12 @@ public sealed class AppointmentsListSlotsQuery : JsonModel
     public string? AppointmentType { get; set; }
 
     /// <summary>
+    /// The length of the appointment in minutes. A system that cuts slots from the practice's hours (MEDICAL OFFICE) offers slots of this length on its usual grid, so a booking blocks the whole appointment. Other systems keep the length of their own slots; read <c>start</c> and <c>end</c>.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long? Minutes { get; set; }
+
+    /// <summary>
     /// <c>next_cursor</c> of the previous page.
     /// </summary>
     [JsonPropertyName("cursor")]
@@ -7351,6 +7365,134 @@ public sealed class BillingListCasesQuery : JsonModel
     public long? Limit { get; set; }
 }
 
+/// <summary>The <c>BillingHistory</c> object of the API.</summary>
+public sealed class BillingHistory : JsonModel
+{
+    /// <summary>
+    /// First day of the newest span the files cover without a gap, clipped to <c>from</c>. Null when no file covers any day.
+    /// </summary>
+    [JsonPropertyName("history_from")]
+    public string? HistoryFrom
+    {
+        get => _historyFrom;
+        set
+        {
+            _historyFrom = value;
+            ExplicitNull("history_from", value is null);
+        }
+    }
+
+    private string? _historyFrom;
+
+    /// <summary>
+    /// Last day of that span, clipped to <c>to</c>.
+    /// </summary>
+    [JsonPropertyName("history_to")]
+    public string? HistoryTo
+    {
+        get => _historyTo;
+        set
+        {
+            _historyTo = value;
+            ExplicitNull("history_to", value is null);
+        }
+    }
+
+    private string? _historyTo;
+
+    /// <summary>
+    /// Every span the files cover, oldest first.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public IList<BillingHistoryCovered> Covered { get; set; } = default!;
+
+    /// <summary>The <c>sources</c> field.</summary>
+    [JsonPropertyName("sources")]
+    public IList<string> Sources { get; set; } = default!;
+
+    /// <summary>The <c>data</c> field.</summary>
+    [JsonPropertyName("data")]
+    public IList<BillingHistoryData> Data { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingHistoryCovered</c> object of the API.</summary>
+public sealed class BillingHistoryCovered : JsonModel
+{
+    /// <summary>The <c>from</c> field.</summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>The <c>to</c> field.</summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingHistoryData</c> object of the API.</summary>
+public sealed class BillingHistoryData : JsonModel
+{
+    /// <summary>
+    /// Leistungstag (KVDT 5000).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public BillingHistoryDataCode Code { get; set; } = default!;
+
+    /// <summary>
+    /// How often the GOP was billed that day in the case (5005 Multiplikator, else 1).
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+
+    /// <summary>
+    /// Pseudonym of the case: the same case gets the same id at every read and in <c>billing.listExports</c> findings. Use it with <c>billing.listItems</c>.
+    /// </summary>
+    [JsonPropertyName("case_id")]
+    public string CaseId { get; set; } = default!;
+
+    /// <summary>The <c>quarter</c> field.</summary>
+    [JsonPropertyName("quarter")]
+    public string Quarter { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingHistoryDataCode</c> object of the API.</summary>
+public sealed class BillingHistoryDataCode : JsonModel
+{
+    /// <summary>The <c>system</c> field.</summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>
+    /// GOP (KVDT 5001).
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingListHistoryQuery</c> object of the API.</summary>
+public sealed class BillingListHistoryQuery : JsonModel
+{
+    /// <summary>
+    /// The member the request runs for. Context and reads go only to this member.
+    /// </summary>
+    [JsonPropertyName("member_id")]
+    public string MemberId { get; set; } = default!;
+
+    /// <summary>
+    /// First day, inclusive (YYYY-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string? From { get; set; }
+
+    /// <summary>
+    /// Last day, inclusive (YYYY-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string? To { get; set; }
+}
+
 /// <summary>The <c>BillingItemList</c> object of the API.</summary>
 public sealed class BillingItemList : JsonModel
 {
@@ -7488,7 +7630,9 @@ public sealed class BillingProposePlanRequest : JsonModel
 /// <summary>The <c>BillingProposePlanRequestItem</c> object of the API.</summary>
 public sealed class BillingProposePlanRequestItem : JsonModel
 {
-    /// <summary>The <c>code</c> field.</summary>
+    /// <summary>
+    /// The cloud sets <c>display</c> to the official title of the code (EBM with the KV region of <c>catalogue.kv</c> or the site's BSNR first, GOÄ, UV-GOÄ) and <c>catalogue.version</c> to the version of its title file. A <c>display</c> sent here is dropped.
+    /// </summary>
     [JsonPropertyName("code")]
     public ReviewedCode Code { get; set; } = default!;
 
@@ -7521,6 +7665,622 @@ public sealed class BillingProposePlanRequestItem : JsonModel
     /// </summary>
     [JsonPropertyName("tariff")]
     public string? Tariff { get; set; }
+
+    /// <summary>
+    /// The catalogue the code was taken from, as the MediSync coding service names it.
+    /// </summary>
+    [JsonPropertyName("catalogue")]
+    public BillingProposePlanRequestItemCatalogue? Catalogue { get; set; }
+
+    /// <summary>
+    /// Date and time of the service. When <c>date</c> is sent too, the date part must equal it.
+    /// </summary>
+    [JsonPropertyName("performed_at")]
+    public string? PerformedAt { get; set; }
+
+    /// <summary>
+    /// Free Begründung of the line (KVDT 5009, GOÄ text). <c>justification</c> stays the reason for the factor.
+    /// </summary>
+    [JsonPropertyName("reason_text")]
+    public string? ReasonText { get; set; }
+
+    /// <summary>
+    /// KVDT extra fields of an EBM line. Connect never creates a KVDT file: the PVS takes the fields with the service.
+    /// </summary>
+    [JsonPropertyName("kvdt_fields")]
+    public IList<BillingProposePlanRequestItemKvdtField>? KvdtFields { get; set; }
+
+    /// <summary>
+    /// What the code rests on, as references. No quote travels. Connect keeps them with the released plan and never writes them into a PVS or KIS.
+    /// </summary>
+    [JsonPropertyName("evidence")]
+    public IList<object>? Evidence { get; set; }
+
+    /// <summary>
+    /// The suggestion of the coding service that a person accepted. Never written into a PVS or KIS.
+    /// </summary>
+    [JsonPropertyName("suggestion_ref")]
+    public BillingProposePlanRequestItemSuggestionRef? SuggestionRef { get; set; }
+}
+
+/// <summary>
+/// The catalogue the code was taken from, as the MediSync coding service names it.
+/// </summary>
+public sealed class BillingProposePlanRequestItemCatalogue : JsonModel
+{
+    /// <summary>
+    /// EBM quarter (<c>2027Q1</c>), GOÄ or UV-GOÄ edition, OPS year.
+    /// </summary>
+    [JsonPropertyName("version")]
+    public string Version { get; set; } = default!;
+
+    /// <summary>
+    /// Two-digit KV of the practice's BSNR. EBM only.
+    /// </summary>
+    [JsonPropertyName("kv")]
+    public string? Kv { get; set; }
+
+    /// <summary>
+    /// Hash of the catalogue file, so the code can be traced a year later.
+    /// </summary>
+    [JsonPropertyName("manifest")]
+    public string? Manifest { get; set; }
+}
+
+/// <summary>The <c>BillingProposePlanRequestItemKvdtField</c> object of the API.</summary>
+public sealed class BillingProposePlanRequestItemKvdtField : JsonModel
+{
+    /// <summary>
+    /// 5005 Multiplikator, 5009 freier Begründungstext, 5010 Chargennummer, 5012 Sachkosten in Cent, 5015 Organ, 5034 OP-Datum, 5035 OP-Schlüssel.
+    /// </summary>
+    [JsonPropertyName("field")]
+    public string Field { get; set; } = default!;
+
+    /// <summary>The <c>value</c> field.</summary>
+    [JsonPropertyName("value")]
+    public string Value { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingEvidence1</c> object of the API.</summary>
+public sealed class BillingEvidence1 : JsonModel
+{
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>session_id</c> field.</summary>
+    [JsonPropertyName("session_id")]
+    public string SessionId { get; set; } = default!;
+
+    /// <summary>The <c>char_start</c> field.</summary>
+    [JsonPropertyName("char_start")]
+    public long CharStart { get; set; }
+
+    /// <summary>
+    /// Above <c>char_start</c>.
+    /// </summary>
+    [JsonPropertyName("char_end")]
+    public long CharEnd { get; set; }
+}
+
+/// <summary>The <c>BillingEvidence2</c> object of the API.</summary>
+public sealed class BillingEvidence2 : JsonModel
+{
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>session_id</c> field.</summary>
+    [JsonPropertyName("session_id")]
+    public string SessionId { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingEvidence3</c> object of the API.</summary>
+public sealed class BillingEvidence3 : JsonModel
+{
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>The <c>document_id</c> field.</summary>
+    [JsonPropertyName("document_id")]
+    public string DocumentId { get; set; } = default!;
+}
+
+/// <summary>The <c>BillingEvidence4</c> object of the API.</summary>
+public sealed class BillingEvidence4 : JsonModel
+{
+    /// <summary>The <c>kind</c> field.</summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// A diagnosis or a service of the PVS or KIS.
+    /// </summary>
+    [JsonPropertyName("record_id")]
+    public string RecordId { get; set; } = default!;
+}
+
+/// <summary>
+/// The suggestion of the coding service that a person accepted. Never written into a PVS or KIS.
+/// </summary>
+public sealed class BillingProposePlanRequestItemSuggestionRef : JsonModel
+{
+    /// <summary>The <c>service</c> field.</summary>
+    [JsonPropertyName("service")]
+    public string Service { get; set; } = default!;
+
+    /// <summary>The <c>suggestion_id</c> field.</summary>
+    [JsonPropertyName("suggestion_id")]
+    public string SuggestionId { get; set; } = default!;
+
+    /// <summary>The <c>manifest</c> field.</summary>
+    [JsonPropertyName("manifest")]
+    public string Manifest { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequest</c> object of the API.</summary>
+public sealed class PadnextExportRequest : JsonModel
+{
+    /// <summary>The <c>site_id</c> field.</summary>
+    [JsonPropertyName("site_id")]
+    public string SiteId { get; set; } = default!;
+
+    /// <summary>
+    /// German wall clock of the delivery.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Counted per practice and agency by the caller.
+    /// </summary>
+    [JsonPropertyName("transfer_nr")]
+    public long TransferNr { get; set; }
+
+    /// <summary>The <c>agency</c> field.</summary>
+    [JsonPropertyName("agency")]
+    public PadnextExportRequestAgency Agency { get; set; } = default!;
+
+    /// <summary>The <c>rechnungsersteller</c> field.</summary>
+    [JsonPropertyName("rechnungsersteller")]
+    public PadnextExportRequestRechnungsersteller Rechnungsersteller { get; set; } = default!;
+
+    /// <summary>The <c>leistungserbringer</c> field.</summary>
+    [JsonPropertyName("leistungserbringer")]
+    public IList<PadnextExportRequestLeistungserbringer> Leistungserbringer { get; set; } = default!;
+
+    /// <summary>The <c>rechnungen</c> field.</summary>
+    [JsonPropertyName("rechnungen")]
+    public IList<PadnextExportRequestRechnungen> Rechnungen { get; set; } = default!;
+
+    /// <summary>The <c>release</c> field.</summary>
+    [JsonPropertyName("release")]
+    public PadnextExportRequestRelease Release { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequestAgency</c> object of the API.</summary>
+public sealed class PadnextExportRequestAgency : JsonModel
+{
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>kundennr</c> field.</summary>
+    [JsonPropertyName("kundennr")]
+    public string Kundennr { get; set; } = default!;
+
+    /// <summary>The <c>rzid</c> field.</summary>
+    [JsonPropertyName("rzid")]
+    public string? Rzid { get; set; }
+
+    /// <summary>The <c>iknr</c> field.</summary>
+    [JsonPropertyName("iknr")]
+    public string? Iknr { get; set; }
+}
+
+/// <summary>The <c>PadnextExportRequestRechnungsersteller</c> object of the API.</summary>
+public sealed class PadnextExportRequestRechnungsersteller : JsonModel
+{
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// The practice's customer number at the agency.
+    /// </summary>
+    [JsonPropertyName("kundennr")]
+    public string Kundennr { get; set; } = default!;
+
+    /// <summary>The <c>anschrift</c> field.</summary>
+    [JsonPropertyName("anschrift")]
+    public PadnextAddress Anschrift { get; set; } = default!;
+
+    /// <summary>The <c>iknr</c> field.</summary>
+    [JsonPropertyName("iknr")]
+    public string? Iknr { get; set; }
+
+    /// <summary>The <c>ustidnr</c> field.</summary>
+    [JsonPropertyName("ustidnr")]
+    public string? Ustidnr { get; set; }
+}
+
+/// <summary>The <c>PadnextAddress</c> object of the API.</summary>
+public sealed class PadnextAddress : JsonModel
+{
+    /// <summary>The <c>strasse</c> field.</summary>
+    [JsonPropertyName("strasse")]
+    public string Strasse { get; set; } = default!;
+
+    /// <summary>The <c>hausnr</c> field.</summary>
+    [JsonPropertyName("hausnr")]
+    public string? Hausnr { get; set; }
+
+    /// <summary>The <c>plz</c> field.</summary>
+    [JsonPropertyName("plz")]
+    public string Plz { get; set; } = default!;
+
+    /// <summary>The <c>ort</c> field.</summary>
+    [JsonPropertyName("ort")]
+    public string Ort { get; set; } = default!;
+
+    /// <summary>
+    /// Default D.
+    /// </summary>
+    [JsonPropertyName("land")]
+    public string? Land { get; set; }
+
+    /// <summary>The <c>zusatz</c> field.</summary>
+    [JsonPropertyName("zusatz")]
+    public string? Zusatz { get; set; }
+}
+
+/// <summary>The <c>PadnextExportRequestLeistungserbringer</c> object of the API.</summary>
+public sealed class PadnextExportRequestLeistungserbringer : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The <c>anrede</c> field.</summary>
+    [JsonPropertyName("anrede")]
+    public string? Anrede { get; set; }
+
+    /// <summary>The <c>titel</c> field.</summary>
+    [JsonPropertyName("titel")]
+    public string? Titel { get; set; }
+
+    /// <summary>The <c>vorname</c> field.</summary>
+    [JsonPropertyName("vorname")]
+    public string Vorname { get; set; } = default!;
+
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>lanr</c> field.</summary>
+    [JsonPropertyName("lanr")]
+    public string? Lanr { get; set; }
+
+    /// <summary>The <c>bsnr</c> field.</summary>
+    [JsonPropertyName("bsnr")]
+    public string? Bsnr { get; set; }
+}
+
+/// <summary>The <c>PadnextExportRequestRechnungen</c> object of the API.</summary>
+public sealed class PadnextExportRequestRechnungen : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// <c>person</c> (patient or payer) or <c>organisation</c> (a BG).
+    /// </summary>
+    [JsonPropertyName("empfaenger")]
+    public IDictionary<string, object> Empfaenger { get; set; } = default!;
+
+    /// <summary>The <c>behandelter</c> field.</summary>
+    [JsonPropertyName("behandelter")]
+    public PadnextExportRequestRechnungenBehandelter Behandelter { get; set; } = default!;
+
+    /// <summary>
+    /// 0 ambulant.
+    /// </summary>
+    [JsonPropertyName("behandlungsart")]
+    public string Behandlungsart { get; set; } = default!;
+
+    /// <summary>
+    /// 01 Privat, 40/41 BG, 65 Kostenerstattung, 85 Basistarif, 86 Standardtarif.
+    /// </summary>
+    [JsonPropertyName("vertragsart")]
+    public string Vertragsart { get; set; } = default!;
+
+    /// <summary>
+    /// Required for vertragsart 40 and 41.
+    /// </summary>
+    [JsonPropertyName("unfall")]
+    public PadnextExportRequestRechnungenUnfall? Unfall { get; set; }
+
+    /// <summary>The <c>leistungserbringer_id</c> field.</summary>
+    [JsonPropertyName("leistungserbringer_id")]
+    public string? LeistungserbringerId { get; set; }
+
+    /// <summary>The <c>diagnosen</c> field.</summary>
+    [JsonPropertyName("diagnosen")]
+    public IList<PadnextExportRequestRechnungenDiagnosen> Diagnosen { get; set; } = default!;
+
+    /// <summary>The <c>positionen</c> field.</summary>
+    [JsonPropertyName("positionen")]
+    public IList<PadnextPosition> Positionen { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequestRechnungenBehandelter</c> object of the API.</summary>
+public sealed class PadnextExportRequestRechnungenBehandelter : JsonModel
+{
+    /// <summary>The <c>anrede</c> field.</summary>
+    [JsonPropertyName("anrede")]
+    public string? Anrede { get; set; }
+
+    /// <summary>The <c>titel</c> field.</summary>
+    [JsonPropertyName("titel")]
+    public string? Titel { get; set; }
+
+    /// <summary>The <c>vorname</c> field.</summary>
+    [JsonPropertyName("vorname")]
+    public string Vorname { get; set; } = default!;
+
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>gebdatum</c> field.</summary>
+    [JsonPropertyName("gebdatum")]
+    public string Gebdatum { get; set; } = default!;
+
+    /// <summary>The <c>geschlecht</c> field.</summary>
+    [JsonPropertyName("geschlecht")]
+    public string Geschlecht { get; set; } = default!;
+
+    /// <summary>The <c>kvnr</c> field.</summary>
+    [JsonPropertyName("kvnr")]
+    public string? Kvnr { get; set; }
+}
+
+/// <summary>
+/// Required for vertragsart 40 and 41.
+/// </summary>
+public sealed class PadnextExportRequestRechnungenUnfall : JsonModel
+{
+    /// <summary>The <c>tag</c> field.</summary>
+    [JsonPropertyName("tag")]
+    public string Tag { get; set; } = default!;
+
+    /// <summary>The <c>aktenzeichen</c> field.</summary>
+    [JsonPropertyName("aktenzeichen")]
+    public string? Aktenzeichen { get; set; }
+
+    /// <summary>The <c>hergang</c> field.</summary>
+    [JsonPropertyName("hergang")]
+    public string? Hergang { get; set; }
+
+    /// <summary>The <c>personalunfall</c> field.</summary>
+    [JsonPropertyName("personalunfall")]
+    public bool Personalunfall { get; set; }
+
+    /// <summary>The <c>arbeitgeber</c> field.</summary>
+    [JsonPropertyName("arbeitgeber")]
+    public PadnextExportRequestRechnungenUnfallArbeitgeber Arbeitgeber { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequestRechnungenUnfallArbeitgeber</c> object of the API.</summary>
+public sealed class PadnextExportRequestRechnungenUnfallArbeitgeber : JsonModel
+{
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>anschrift</c> field.</summary>
+    [JsonPropertyName("anschrift")]
+    public PadnextAddress Anschrift { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequestRechnungenDiagnosen</c> object of the API.</summary>
+public sealed class PadnextExportRequestRechnungenDiagnosen : JsonModel
+{
+    /// <summary>The <c>text</c> field.</summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// ICD-10-GM.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string? Code { get; set; }
+
+    /// <summary>The <c>sicherheit</c> field.</summary>
+    [JsonPropertyName("sicherheit")]
+    public string? Sicherheit { get; set; }
+
+    /// <summary>The <c>datum</c> field.</summary>
+    [JsonPropertyName("datum")]
+    public string? Datum { get; set; }
+}
+
+/// <summary>
+/// One GOÄ or UV-GOÄ line. GOÄ needs <c>faktor</c> and <c>punktzahl</c> (or an <c>einzelbetrag</c>); UV-GOÄ needs <c>einzelbetrag</c> and no factor.
+/// </summary>
+public sealed class PadnextPosition : JsonModel
+{
+    /// <summary>The <c>code</c> field.</summary>
+    [JsonPropertyName("code")]
+    public PadnextPositionCode Code { get; set; } = default!;
+
+    /// <summary>The <c>goversion</c> field.</summary>
+    [JsonPropertyName("goversion")]
+    public string? Goversion { get; set; }
+
+    /// <summary>
+    /// Number of the equivalent service of an analog line.
+    /// </summary>
+    [JsonPropertyName("analog")]
+    public string? Analog { get; set; }
+
+    /// <summary>The <c>datum</c> field.</summary>
+    [JsonPropertyName("datum")]
+    public string Datum { get; set; } = default!;
+
+    /// <summary>The <c>uhrzeit</c> field.</summary>
+    [JsonPropertyName("uhrzeit")]
+    public string? Uhrzeit { get; set; }
+
+    /// <summary>The <c>anzahl</c> field.</summary>
+    [JsonPropertyName("anzahl")]
+    public long Anzahl { get; set; }
+
+    /// <summary>
+    /// Legend text of the service, from the catalogue.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>The <c>faktor</c> field.</summary>
+    [JsonPropertyName("faktor")]
+    public double? Faktor { get; set; }
+
+    /// <summary>The <c>punktzahl</c> field.</summary>
+    [JsonPropertyName("punktzahl")]
+    public long? Punktzahl { get; set; }
+
+    /// <summary>
+    /// In euro. Default 0.0582873 (GOÄ § 5).
+    /// </summary>
+    [JsonPropertyName("punktwert")]
+    public double? Punktwert { get; set; }
+
+    /// <summary>The <c>einzelbetrag</c> field.</summary>
+    [JsonPropertyName("einzelbetrag")]
+    public double? Einzelbetrag { get; set; }
+
+    /// <summary>
+    /// Required above factor 2.3 (GOÄ § 12 (3)).
+    /// </summary>
+    [JsonPropertyName("begruendung")]
+    public string? Begruendung { get; set; }
+
+    /// <summary>The <c>leistungserbringer_id</c> field.</summary>
+    [JsonPropertyName("leistungserbringer_id")]
+    public string? LeistungserbringerId { get; set; }
+}
+
+/// <summary>The <c>PadnextPositionCode</c> object of the API.</summary>
+public sealed class PadnextPositionCode : JsonModel
+{
+    /// <summary>The <c>system</c> field.</summary>
+    [JsonPropertyName("system")]
+    public string System { get; set; } = default!;
+
+    /// <summary>
+    /// Ziffer; an analog line starts with A.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>The <c>reviewed</c> field.</summary>
+    [JsonPropertyName("reviewed")]
+    public bool Reviewed { get; set; } = true;
+}
+
+/// <summary>The <c>PadnextExportRequestRelease</c> object of the API.</summary>
+public sealed class PadnextExportRequestRelease : JsonModel
+{
+    /// <summary>The <c>released_by</c> field.</summary>
+    [JsonPropertyName("released_by")]
+    public PadnextExportRequestReleaseReleasedBy ReleasedBy { get; set; } = default!;
+
+    /// <summary>The <c>role</c> field.</summary>
+    [JsonPropertyName("role")]
+    public string Role { get; set; } = default!;
+
+    /// <summary>The <c>released_at</c> field.</summary>
+    [JsonPropertyName("released_at")]
+    public string ReleasedAt { get; set; } = default!;
+
+    /// <summary>
+    /// SHA-256 over the canonical JSON of <c>rechnungen</c>.
+    /// </summary>
+    [JsonPropertyName("document_hash")]
+    public string DocumentHash { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportRequestReleaseReleasedBy</c> object of the API.</summary>
+public sealed class PadnextExportRequestReleaseReleasedBy : JsonModel
+{
+    /// <summary>The <c>member_id</c> field.</summary>
+    [JsonPropertyName("member_id")]
+    public string MemberId { get; set; } = default!;
+
+    /// <summary>The <c>display_name</c> field.</summary>
+    [JsonPropertyName("display_name")]
+    public string? DisplayName { get; set; }
+}
+
+/// <summary>The <c>PadnextExport</c> object of the API.</summary>
+public sealed class PadnextExport : JsonModel
+{
+    /// <summary>The <c>id</c> field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// False: a test delivery.
+    /// </summary>
+    [JsonPropertyName("echtdaten")]
+    public bool Echtdaten { get; set; }
+
+    /// <summary>The <c>encrypted</c> field.</summary>
+    [JsonPropertyName("encrypted")]
+    public bool Encrypted { get; set; }
+
+    /// <summary>The <c>archive</c> field.</summary>
+    [JsonPropertyName("archive")]
+    public PadnextFile Archive { get; set; } = default!;
+
+    /// <summary>The <c>nutzdaten</c> field.</summary>
+    [JsonPropertyName("nutzdaten")]
+    public PadnextFile Nutzdaten { get; set; } = default!;
+
+    /// <summary>The <c>auftrag</c> field.</summary>
+    [JsonPropertyName("auftrag")]
+    public PadnextFile Auftrag { get; set; } = default!;
+
+    /// <summary>The <c>totals</c> field.</summary>
+    [JsonPropertyName("totals")]
+    public IList<PadnextExportTotal> Totals { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextFile</c> object of the API.</summary>
+public sealed class PadnextFile : JsonModel
+{
+    /// <summary>The <c>name</c> field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>The <c>content_base64</c> field.</summary>
+    [JsonPropertyName("content_base64")]
+    public string ContentBase64 { get; set; } = default!;
+}
+
+/// <summary>The <c>PadnextExportTotal</c> object of the API.</summary>
+public sealed class PadnextExportTotal : JsonModel
+{
+    /// <summary>The <c>rechnung_id</c> field.</summary>
+    [JsonPropertyName("rechnung_id")]
+    public string RechnungId { get; set; } = default!;
+
+    /// <summary>The <c>gesamtbetrag</c> field.</summary>
+    [JsonPropertyName("gesamtbetrag")]
+    public string Gesamtbetrag { get; set; } = default!;
 }
 
 /// <summary>The <c>BillingExportList</c> object of the API.</summary>

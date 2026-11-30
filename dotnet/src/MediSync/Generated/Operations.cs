@@ -75,6 +75,14 @@ public static class Operations
         Idempotency = "optional",
     };
 
+    /// <summary><c>POST /v1/coding/billing/code</c></summary>
+    public static readonly OperationMeta CodingBillingCode = new("coding.billing.code", "platform", "codeBillingMentions", "POST", "/v1/coding/billing/code")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+    };
+
     /// <summary><c>POST /v1/coding/billing/search</c></summary>
     public static readonly OperationMeta CodingBillingSearch = new("coding.billing.search", "platform", "searchBillingCodes", "POST", "/v1/coding/billing/search")
     {
@@ -179,6 +187,19 @@ public static class Operations
 
     /// <summary><c>GET /v1/openapi.json</c></summary>
     public static readonly OperationMeta SpecsOpenapi = new("specs.openapi", "platform", "getOpenApi", "GET", "/v1/openapi.json")
+    {
+        Response = "json",
+    };
+
+    /// <summary><c>GET /v1/public/connect/systems</c></summary>
+    public static readonly OperationMeta ConnectCatalogueList = new("connectCatalogue.list", "platform", "listPublicConnectSystems", "GET", "/v1/public/connect/systems")
+    {
+        Query = true,
+        Response = "json",
+    };
+
+    /// <summary><c>GET /v1/public/connect/systems/{system_id}</c></summary>
+    public static readonly OperationMeta ConnectCatalogueGet = new("connectCatalogue.get", "platform", "getPublicConnectSystem", "GET", "/v1/public/connect/systems/{system_id}")
     {
         Response = "json",
     };
@@ -1009,6 +1030,14 @@ public static class Operations
         X = new Dictionary<string, string> { ["scope"] = "connect.billing.read", ["verb"] = "billing.cases", ["phi"] = "true", ["metered"] = "connect.read", ["usage"] = "billing_read" },
     };
 
+    /// <summary><c>GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history</c></summary>
+    public static readonly OperationMeta ConnectBillingListHistory = new("connect.billing.listHistory", "connect", "billing.listHistory", "GET", "/v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history")
+    {
+        Query = true,
+        Response = "json",
+        X = new Dictionary<string, string> { ["scope"] = "connect.billing.read", ["verb"] = "billing.read", ["phi"] = "true", ["metered"] = "connect.read", ["usage"] = "billing_read" },
+    };
+
     /// <summary><c>GET /v1/connect/connections/{connection_id}/billing-cases/{case_id}/items</c></summary>
     public static readonly OperationMeta ConnectBillingListItems = new("connect.billing.listItems", "connect", "billing.listItems", "GET", "/v1/connect/connections/{connection_id}/billing-cases/{case_id}/items")
     {
@@ -1024,7 +1053,16 @@ public static class Operations
         Body = "json",
         Response = "json",
         Idempotency = "optional",
-        X = new Dictionary<string, string> { ["scope"] = "connect.transfer", ["verb"] = "billing.propose", ["phi"] = "true", ["usage"] = "plan" },
+        X = new Dictionary<string, string> { ["scope"] = "connect.transfer", ["verb"] = "billing.propose", ["phi"] = "true", ["usage"] = "billing_propose" },
+    };
+
+    /// <summary><c>POST /v1/connect/billing/padnext-exports</c></summary>
+    public static readonly OperationMeta ConnectBillingExportPadnext = new("connect.billing.exportPadnext", "connect", "billing.exportPadnext", "POST", "/v1/connect/billing/padnext-exports")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+        X = new Dictionary<string, string> { ["scope"] = "connect.billing.write", ["phi"] = "true", ["usage"] = "padnext_export" },
     };
 
     /// <summary><c>GET /v1/connect/connections/{connection_id}/billing-exports</c></summary>
@@ -1048,6 +1086,7 @@ public static class Operations
         ["coding.billing.baseFees"] = CodingBillingBaseFees,
         ["coding.billing.catalogues"] = CodingBillingCatalogues,
         ["coding.billing.check"] = CodingBillingCheck,
+        ["coding.billing.code"] = CodingBillingCode,
         ["coding.billing.search"] = CodingBillingSearch,
         ["coding.billing.specialties"] = CodingBillingSpecialties,
         ["coding.billing.suggest"] = CodingBillingSuggest,
@@ -1063,6 +1102,8 @@ public static class Operations
         ["models.list"] = ModelsList,
         ["notes.create"] = NotesCreate,
         ["specs.openapi"] = SpecsOpenapi,
+        ["connectCatalogue.list"] = ConnectCatalogueList,
+        ["connectCatalogue.get"] = ConnectCatalogueGet,
         ["usage.get"] = UsageGet,
         ["audio.stream.open"] = AudioStreamOpen,
         ["connect.systems.list"] = ConnectSystemsList,
@@ -1162,8 +1203,10 @@ public static class Operations
         ["connect.referrals.planOrder"] = ConnectReferralsPlanOrder,
         ["connect.referrals.get"] = ConnectReferralsGet,
         ["connect.billing.listCases"] = ConnectBillingListCases,
+        ["connect.billing.listHistory"] = ConnectBillingListHistory,
         ["connect.billing.listItems"] = ConnectBillingListItems,
         ["connect.billing.planPropose"] = ConnectBillingPlanPropose,
+        ["connect.billing.exportPadnext"] = ConnectBillingExportPadnext,
         ["connect.billing.listExports"] = ConnectBillingListExports,
     };
 
