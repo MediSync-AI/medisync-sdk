@@ -151,6 +151,7 @@ CODED = {
             "rule_status": "ok",
             "checks": [],
             "reason": None,
+            "other_mention_id": None,
             "alternatives": [],
         },
         {
@@ -167,6 +168,24 @@ CODED = {
             "rule_status": None,
             "checks": [],
             "reason": "included_in_base_fee",
+            "other_mention_id": None,
+            "alternatives": [],
+        },
+        {
+            "mention_id": "m3",
+            "status": "rejected",
+            "code": None,
+            "title": None,
+            "score": None,
+            "quantity": None,
+            "factor": None,
+            "points": None,
+            "amount_eur": None,
+            "amount_basis": None,
+            "rule_status": None,
+            "checks": [],
+            "reason": "same_code_as",
+            "other_mention_id": "m1",
             "alternatives": [],
         },
     ],
@@ -204,6 +223,7 @@ def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
     )
     assert res.results[0].status == "accepted"
     assert res.results[1].reason == "included_in_base_fee"
+    assert (res.results[2].reason, res.results[2].other_mention_id) == ("same_code_as", "m1")
     assert res.added[0].basis == "base_fee"
     assert res.check.status == "check_in_pvs"
     assert calls[0].method == "POST"

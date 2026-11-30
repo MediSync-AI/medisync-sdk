@@ -47,6 +47,9 @@ public final class BillingCodeResultResult extends JsonModel {
   @JsonProperty("reason")
   private @Nullable String reason;
 
+  @JsonProperty("other_mention_id")
+  private @Nullable String otherMentionId;
+
   @JsonProperty("alternatives")
   private @Nullable List<BillingCodeResultResultAlternative> alternatives;
 
@@ -268,6 +271,23 @@ public final class BillingCodeResultResult extends JsonModel {
   /** Sets <code>reason</code> and returns this object. */
   public BillingCodeResultResult reason(@Nullable String value) {
     setReason(value);
+    return this;
+  }
+
+  /** With <code>same_code_as</code>: the earlier mention that has the code. Each code comes back once per request. */
+  public @Nullable String getOtherMentionId() {
+    return otherMentionId;
+  }
+
+  /** Sets <code>other_mention_id</code>. Null sends an explicit null. */
+  public void setOtherMentionId(@Nullable String value) {
+    this.otherMentionId = value;
+    explicitNull("other_mention_id", value == null);
+  }
+
+  /** Sets <code>other_mention_id</code> and returns this object. */
+  public BillingCodeResultResult otherMentionId(@Nullable String value) {
+    setOtherMentionId(value);
     return this;
   }
 

@@ -113,10 +113,13 @@ describe('coding.billing', () => {
       results: [
         { mention_id: 'm1', status: 'accepted', code: '03330', title: 'Spirographische Untersuchung', score: 0.95,
           quantity: 1, factor: null, points: 53, amount_eur: 6.9, amount_basis: 'ebm_orientation_value',
-          rule_status: 'ok', checks: [], reason: null, alternatives: [] },
+          rule_status: 'ok', checks: [], reason: null, other_mention_id: null, alternatives: [] },
         { mention_id: 'm2', status: 'rejected', code: null, title: null, score: null, quantity: null, factor: null,
           points: null, amount_eur: null, amount_basis: null, rule_status: null, checks: [],
-          reason: 'included_in_base_fee', alternatives: [] },
+          reason: 'included_in_base_fee', other_mention_id: null, alternatives: [] },
+        { mention_id: 'm3', status: 'rejected', code: null, title: null, score: null, quantity: null, factor: null,
+          points: null, amount_eur: null, amount_basis: null, rule_status: null, checks: [],
+          reason: 'same_code_as', other_mention_id: 'm1', alternatives: [] },
       ],
       added: [
         { mention_id: null, basis: 'base_fee', status: 'suggested', code: '03004', title: 'ab Beginn des 55. bis zum vollendeten 75. Lebensjahr',
@@ -143,6 +146,8 @@ describe('coding.billing', () => {
     const res = await client.coding.billing.code(body);
     assert.equal(res.results[0]?.status, 'accepted');
     assert.equal(res.results[1]?.reason, 'included_in_base_fee');
+    assert.equal(res.results[2]?.reason, 'same_code_as');
+    assert.equal(res.results[2]?.other_mention_id, 'm1');
     assert.equal(res.added[0]?.basis, 'base_fee');
     assert.equal(res.check.status, 'check_in_pvs');
     const req = calls[0] as Request;
