@@ -11,8 +11,6 @@ import me.medisync.models.BillingCatalogues;
 import me.medisync.models.BillingCheckRequest;
 import me.medisync.models.BillingCheckResult;
 import me.medisync.models.BillingCodeDetail;
-import me.medisync.models.BillingCodeRequest;
-import me.medisync.models.BillingCodeResult;
 import me.medisync.models.BillingSearchRequest;
 import me.medisync.models.BillingSearchResult;
 import me.medisync.models.BillingSpecialties;
@@ -139,28 +137,6 @@ public final class CodingBillingServiceAsync {
    */
   public CompletableFuture<BillingCheckResult> check(BillingCheckRequest body, RequestOptions options) {
     return core.request(Operations.CODING_BILLING_CHECK, RequestArgs.create().body(body), Types.of(BillingCheckResult.class), options);
-  }
-
-  /**
-   * Code billing services
-   * <p>
-   * Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in <code>added</code>, and <code>check</code> holds the rule check of all codes together. The doctor confirms every code.
-   * <p>
-   * <code>POST /v1/coding/billing/code</code>.
-   */
-  public CompletableFuture<BillingCodeResult> code(BillingCodeRequest body) {
-    return code(body, RequestOptions.none());
-  }
-
-  /**
-   * Code billing services
-   * <p>
-   * Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in <code>added</code>, and <code>check</code> holds the rule check of all codes together. The doctor confirms every code.
-   * <p>
-   * <code>POST /v1/coding/billing/code</code>.
-   */
-  public CompletableFuture<BillingCodeResult> code(BillingCodeRequest body, RequestOptions options) {
-    return core.request(Operations.CODING_BILLING_CODE, RequestArgs.create().body(body), Types.of(BillingCodeResult.class), options);
   }
 
   /**

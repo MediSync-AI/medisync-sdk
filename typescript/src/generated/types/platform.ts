@@ -303,206 +303,6 @@ export interface BillingCheck {
   [key: string]: unknown;
 }
 
-export interface BillingCodeRequest {
-  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
-  system: "ebm" | "goae" | "uv-goae" | (string & {});
-  /** KV region: the first two digits of the BSNR. EBM only. */
-  kv?: string | null;
-  /** BAR2 WBO code of the doctor's specialist group. Sets the EBM base fee. */
-  specialty?: string | null;
-  /** Date of the services. Default: today. */
-  service_date?: string | null;
-  patient?: BillingCodeRequestPatient;
-  contact?: BillingCodeRequestContact;
-  /** UV-GOÄ only. */
-  accident?: BillingCodeRequestAccident;
-  /** ICD-10-GM diagnoses from the PVS. Chronic surcharges need them. */
-  diagnoses?: BillingCodeRequestDiagnose[];
-  /** Genehmigungen of the doctor. */
-  approvals?: string[];
-  /** Codes the PVS has billed for this patient, up to 2,000. */
-  history?: BillingCodeRequestHistory[];
-  /** First date `history` covers. */
-  history_from?: string | null;
-  /** Last date `history` covers. */
-  history_to?: string | null;
-  /** Up to 25 mentions. May be empty when only the contact is billed. */
-  mentions: BillingCodeRequestMention[];
-  /** Alternatives per mention. */
-  top_k?: number;
-  /** Alternatives below this score are dropped. */
-  min_score?: number;
-}
-
-export interface BillingCodeRequestPatient {
-  age_years?: number | null;
-  /** Needed for age bands in months or days. */
-  age_days?: number | null;
-  sex?: "m" | "w" | "d" | "x" | (string & {}) | null;
-}
-
-export interface BillingCodeRequestContact {
-  /** How the patient was seen. `phone` and `staff_only` bill no base fee. */
-  mode?: "in_person" | "video" | "phone" | "staff_only" | (string & {});
-  /** Time of the contact. Sets time surcharges and the codes for an unforeseen contact. */
-  time?: string | null;
-  /** EBM: unvorhergesehene Inanspruchnahme. */
-  unforeseen?: boolean;
-  /** EBM: a contact in the organised emergency service. */
-  emergency_service?: boolean;
-  /** EBM: `false` when the patient was already seen this quarter. Leave it out if unknown. */
-  first_in_quarter?: boolean | null;
-  /** Weekends, 24.12. and 31.12. come from `service_date`. */
-  public_holiday?: boolean;
-}
-
-/** UV-GOÄ only. */
-export interface BillingCodeRequestAccident {
-  /** `false`: the accident happened outside work and school, so no UV-GOÄ codes. */
-  at_work_or_school?: boolean | null;
-  /** The doctor is a Durchgangsarzt. */
-  d_arzt?: boolean;
-  /** Allgemeine or besondere Heilbehandlung. */
-  treatment?: "general" | "special" | (string & {});
-}
-
-export interface BillingCodeRequestDiagnose {
-  code: string;
-  certainty?: "G" | "V" | "A" | "Z" | (string & {}) | null;
-  /** Dauerdiagnose. */
-  permanent?: boolean;
-}
-
-export interface BillingCodeRequestHistory {
-  code: string;
-  date: string;
-  quantity?: number;
-}
-
-export interface BillingCodeRequestMention {
-  /** Your ID, echoed as `mention_id`. */
-  id: string;
-  /** The service in a few words. */
-  text: string;
-  /** The kind of service. Many codes follow from it, so send it. */
-  kind?: "consultation" | "examination" | "home_visit" | "conversation" | "injection" | "infusion" | "blood_draw" | "vaccination" | "wound_care" | "minor_surgery" | "ecg" | "stress_ecg" | "spirometry" | "ultrasound" | "lab_test" | "dressing" | "puncture" | "certificate" | "report_letter" | "prescription" | "referral" | "sick_note" | "counselling" | "psychotherapy" | "screening" | "phone" | "palliative" | "other" | (string & {});
-  quantity?: number;
-  /** How long the service took. Codes with a minimum duration need it. */
-  minutes?: number | null;
-  /** Up to 3 paraphrases in catalogue wording. */
-  queries?: string[];
-}
-
-/** Codes for the doctor to confirm. Nothing here bills. */
-export interface BillingCodeResult {
-  results: BillingCodeResultResult[];
-  /** Codes that follow from the context: base fee, surcharges, contact codes. */
-  added: BillingCodeResultAdded[];
-  /** The rule check of all returned codes together. */
-  check: BillingCodeResultCheck;
-  catalogue: BillingCodeResultCatalogue;
-  took_ms: number;
-}
-
-export interface BillingCodeResultResult {
-  mention_id: string;
-  /** `accepted`: confident, and every rule passes. `suggested`: show it to the doctor to confirm. `rejected`: no code; see `reason`. */
-  status: "accepted" | "suggested" | "rejected" | (string & {});
-  code: string | null;
-  /** The official title. */
-  title: string | null;
-  /** 0 to 1. The share of codes with this score that were right in our tests. */
-  score: number | null;
-  quantity: number | null;
-  /** GOÄ: the factor, at the threshold value. */
-  factor: number | null;
-  points: number | null;
-  /** EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice. */
-  amount_eur: number | null;
-  amount_basis: "ebm_orientation_value" | "goae_fee" | "uv_goae_fee" | (string & {}) | null;
-  /** `ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails. */
-  rule_status: "ok" | "check_in_pvs" | "needs_info" | "blocked" | (string & {}) | null;
-  checks: BillingCodeCheck[];
-  reason: "no_match" | "included_in_base_fee" | "included_in_other_code" | "same_code_as" | "excluded_by_rule" | "missing_context" | "not_work_accident" | (string & {}) | null;
-  /** With `same_code_as`: the earlier mention that has the code. Each code comes back once per request. */
-  other_mention_id: string | null;
-  alternatives: BillingCodeResultResultAlternative[];
-}
-
-/** A rule that did not plainly pass. */
-export interface BillingCodeCheck {
-  kind: string;
-  /** `info`, `needs_pvs`, `needs_info` or `fail`. */
-  result: string;
-  detail: string | null;
-  source: string | null;
-}
-
-export interface BillingCodeResultResultAlternative {
-  code: string;
-  title: string;
-  score: number;
-}
-
-export interface BillingCodeResultAdded {
-  /** The mention the code belongs to, if any. */
-  mention_id: string | null;
-  basis: "mention" | "base_fee" | "surcharge" | "group_fee" | "contact" | "d_arzt" | "derived" | (string & {});
-  /** `accepted`: confident, and every rule passes. `suggested`: show it to the doctor to confirm. `rejected`: no code; see `reason`. */
-  status: "accepted" | "suggested" | "rejected" | (string & {});
-  code: string | null;
-  /** The official title. */
-  title: string | null;
-  /** 0 to 1. The share of codes with this score that were right in our tests. */
-  score: number | null;
-  quantity: number | null;
-  /** GOÄ: the factor, at the threshold value. */
-  factor: number | null;
-  points: number | null;
-  /** EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice. */
-  amount_eur: number | null;
-  amount_basis: "ebm_orientation_value" | "goae_fee" | "uv_goae_fee" | (string & {}) | null;
-  /** `ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails. */
-  rule_status: "ok" | "check_in_pvs" | "needs_info" | "blocked" | (string & {}) | null;
-  checks: BillingCodeCheck[];
-}
-
-/** The rule check of all returned codes together. */
-export interface BillingCodeResultCheck {
-  status: "ok" | "check_in_pvs" | "needs_info" | "conflict" | (string & {});
-  conflicts: BillingCodeResultCheckConflict[];
-  missing_context: BillingCodeResultCheckMissingContext[];
-  check_in_pvs: BillingCodeResultCheckCheckInPv[];
-}
-
-export interface BillingCodeResultCheckConflict {
-  code: string;
-  kind: string;
-  detail: string | null;
-  source: string | null;
-}
-
-export interface BillingCodeResultCheckMissingContext {
-  field: string | null;
-  code: string | null;
-  detail: string;
-}
-
-export interface BillingCodeResultCheckCheckInPv {
-  code: string;
-  kind: string;
-  detail: string | null;
-  source: string | null;
-}
-
-export interface BillingCodeResultCatalogue {
-  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
-  system?: "ebm" | "goae" | "uv-goae" | (string & {});
-  version?: string | null;
-  kv?: string | null;
-  manifest?: string | null;
-}
-
 export interface BillingSearchRequest {
   /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
   system: "ebm" | "goae" | "uv-goae" | (string & {});
@@ -733,6 +533,220 @@ export interface Catalogue {
   attribution: string;
 }
 
+/** Mentions to code in one code system. `icd-10-gm` takes up to 64 mentions; `ebm`, `goae` and `uv-goae` take up to 25. */
+export interface CodingCodeRequest {
+  /** The mentions to code, one result each. `icd-10-gm`: 1 to 64. `ebm`, `goae`, `uv-goae`: up to 25; empty when only the contact is billed. */
+  mentions: CodingCodeRequestMention[];
+  /** Filters codes restricted by sex or age. */
+  patient?: CodingCodeRequestPatient;
+  top_k?: number;
+  min_score?: number;
+  /** `off` rejects symptom and finding mentions as `not_a_diagnosis`. */
+  symptom_mode?: "off" | "symptom_codes" | "any" | (string & {});
+  /** The code system: `icd-10-gm` for diagnoses, `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system: "icd-10-gm" | "ebm" | "goae" | "uv-goae" | (string & {});
+  /** KV region: the first two digits of the BSNR. EBM only. */
+  kv?: string | null;
+  /** BAR2 WBO code of the doctor's specialist group. Sets the EBM base fee. */
+  specialty?: string | null;
+  /** Date of the services. Default: today. */
+  service_date?: string | null;
+  contact?: CodingCodeRequestContact;
+  /** UV-GOÄ only. */
+  accident?: CodingCodeRequestAccident;
+  /** ICD-10-GM diagnoses from the PVS. Chronic surcharges need them. */
+  diagnoses?: CodingCodeRequestDiagnose[];
+  /** Genehmigungen of the doctor. */
+  approvals?: string[];
+  /** Codes the PVS has billed for this patient, up to 2,000. */
+  history?: CodingCodeRequestHistory[];
+  /** First date `history` covers. */
+  history_from?: string | null;
+  /** Last date `history` covers. */
+  history_to?: string | null;
+}
+
+export interface CodingCodeRequestMention {
+  /** Your ID, echoed as `mention_id`. */
+  id: string;
+  text: string;
+  kind?: "diagnosis" | "finding" | "symptom" | "procedure" | "service" | "other" | "consultation" | "examination" | "home_visit" | "conversation" | "injection" | "infusion" | "blood_draw" | "vaccination" | "wound_care" | "minor_surgery" | "ecg" | "stress_ecg" | "spirometry" | "ultrasound" | "lab_test" | "dressing" | "puncture" | "certificate" | "report_letter" | "prescription" | "referral" | "sick_note" | "counselling" | "psychotherapy" | "screening" | "phone" | "palliative" | (string & {});
+  /** ICD-10-GM Zusatzkennzeichen, echoed back. */
+  certainty?: "G" | "V" | "A" | "Z" | (string & {}) | null;
+  /** A negated mention is rejected with `negated`. */
+  negated?: boolean;
+  /** History of: swaps an acute event or past substance use for its history code. A chronic disease keeps its code, so check `title`. */
+  past?: boolean;
+  section?: string | null;
+  queries?: string[];
+  quantity?: number;
+  /** How long the service took. Codes with a minimum duration need it. */
+  minutes?: number | null;
+}
+
+/** Filters codes restricted by sex or age. */
+export interface CodingCodeRequestPatient {
+  sex?: "m" | "w" | (string & {}) | null | "m" | "w" | "d" | "x" | (string & {});
+  /** Needed for age bands in months or days. */
+  age_days?: number | null;
+  setting?: "ambulant" | "stationary" | (string & {});
+  age_years?: number | null;
+}
+
+export interface CodingCodeRequestContact {
+  /** How the patient was seen. `phone` and `staff_only` bill no base fee. */
+  mode?: "in_person" | "video" | "phone" | "staff_only" | (string & {});
+  /** Time of the contact. Sets time surcharges and the codes for an unforeseen contact. */
+  time?: string | null;
+  /** EBM: unvorhergesehene Inanspruchnahme. */
+  unforeseen?: boolean;
+  /** EBM: a contact in the organised emergency service. */
+  emergency_service?: boolean;
+  /** EBM: `false` when the patient was already seen this quarter. Leave it out if unknown. */
+  first_in_quarter?: boolean | null;
+  /** Weekends, 24.12. and 31.12. come from `service_date`. */
+  public_holiday?: boolean;
+}
+
+/** UV-GOÄ only. */
+export interface CodingCodeRequestAccident {
+  /** `false`: the accident happened outside work and school, so no UV-GOÄ codes. */
+  at_work_or_school?: boolean | null;
+  /** The doctor is a Durchgangsarzt. */
+  d_arzt?: boolean;
+  /** Allgemeine or besondere Heilbehandlung. */
+  treatment?: "general" | "special" | (string & {});
+}
+
+export interface CodingCodeRequestDiagnose {
+  code: string;
+  certainty?: "G" | "V" | "A" | "Z" | (string & {}) | null;
+  /** Dauerdiagnose. */
+  permanent?: boolean;
+}
+
+export interface CodingCodeRequestHistory {
+  code: string;
+  date: string;
+  quantity?: number;
+}
+
+/** One result per mention, in the shape of the system's result. Codes are drafts until a clinician releases them. */
+export interface CodingCodeResult {
+  results: CodingCodeResultResult[];
+  catalogue: CodingCodeResultCatalogue;
+  took_ms: number;
+  /** Codes that follow from the context: base fee, surcharges, contact codes. */
+  added?: CodingCodeResultAdded[];
+  /** The rule check of all returned codes together. */
+  check?: CodingCodeResultCheck;
+}
+
+export interface CodingCodeResultResult {
+  mention_id: string;
+  status: "accepted" | "suggested" | "rejected" | (string & {});
+  code: string | null;
+  title: string | null;
+  /** 0 to 1. The share of codes with this score that were right in our tests. */
+  score: number | null;
+  certainty?: string | null;
+  reason: "no_candidates" | "below_threshold" | "no_plausible_candidate" | "negated" | "not_a_diagnosis" | "normal_finding" | (string & {}) | null | "no_match" | "included_in_base_fee" | "included_in_other_code" | "same_code_as" | "excluded_by_rule" | "missing_context" | "not_work_accident" | (string & {});
+  alternatives: CodingCodeResultResultAlternative[];
+  quantity?: number | null;
+  /** GOÄ: the factor, at the threshold value. */
+  factor?: number | null;
+  points?: number | null;
+  /** EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice. */
+  amount_eur?: number | null;
+  amount_basis?: "ebm_orientation_value" | "goae_fee" | "uv_goae_fee" | (string & {}) | null;
+  /** `ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails. */
+  rule_status?: "ok" | "check_in_pvs" | "needs_info" | "blocked" | (string & {}) | null;
+  checks?: BillingCodeCheck[];
+  /** With `same_code_as`: the earlier mention that has the code. Each code comes back once per request. */
+  other_mention_id?: string | null;
+}
+
+export interface CodingCodeResultResultAlternative {
+  code: string;
+  title: string;
+  score: number;
+  reason?: "below_threshold" | "not_a_symptom_code" | "sex_mismatch" | "age_mismatch" | "past_event" | (string & {}) | null;
+}
+
+/** A rule that did not plainly pass. */
+export interface BillingCodeCheck {
+  kind: string;
+  /** `info`, `needs_pvs`, `needs_info` or `fail`. */
+  result: string;
+  detail: string | null;
+  source: string | null;
+}
+
+export interface CodingCodeResultCatalogue {
+  /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
+  system?: "icd-10-gm" | "ebm" | "goae" | "uv-goae" | (string & {});
+  /** Catalogue year. */
+  version?: string | null;
+  codes?: number;
+  strings?: number;
+  encoder?: string;
+  built_at?: string;
+  attribution?: string;
+  kv?: string | null;
+  manifest?: string | null;
+}
+
+export interface CodingCodeResultAdded {
+  /** The mention the code belongs to, if any. */
+  mention_id: string | null;
+  basis: "mention" | "base_fee" | "surcharge" | "group_fee" | "contact" | "d_arzt" | "derived" | (string & {});
+  /** `accepted`: confident, and every rule passes. `suggested`: show it to the doctor to confirm. `rejected`: no code; see `reason`. */
+  status: "accepted" | "suggested" | "rejected" | (string & {});
+  code: string | null;
+  /** The official title. */
+  title: string | null;
+  /** 0 to 1. The share of codes with this score that were right in our tests. */
+  score: number | null;
+  quantity: number | null;
+  /** GOÄ: the factor, at the threshold value. */
+  factor: number | null;
+  points: number | null;
+  /** EBM: an estimate at the Orientierungspunktwert. GOÄ and UV-GOÄ: the fee on the invoice. */
+  amount_eur: number | null;
+  amount_basis: "ebm_orientation_value" | "goae_fee" | "uv_goae_fee" | (string & {}) | null;
+  /** `ok`: every rule passes. `check_in_pvs`: a rule needs history the request does not cover. `needs_info`: a value is missing, such as a duration. `blocked`: a rule fails. */
+  rule_status: "ok" | "check_in_pvs" | "needs_info" | "blocked" | (string & {}) | null;
+  checks: BillingCodeCheck[];
+}
+
+/** The rule check of all returned codes together. */
+export interface CodingCodeResultCheck {
+  status: "ok" | "check_in_pvs" | "needs_info" | "conflict" | (string & {});
+  conflicts: CodingCodeResultCheckConflict[];
+  missing_context: CodingCodeResultCheckMissingContext[];
+  check_in_pvs: CodingCodeResultCheckCheckInPv[];
+}
+
+export interface CodingCodeResultCheckConflict {
+  code: string;
+  kind: string;
+  detail: string | null;
+  source: string | null;
+}
+
+export interface CodingCodeResultCheckMissingContext {
+  field: string | null;
+  code: string | null;
+  detail: string;
+}
+
+export interface CodingCodeResultCheckCheckInPv {
+  code: string;
+  kind: string;
+  detail: string | null;
+  source: string | null;
+}
+
 export interface CodeDetail {
   code: string;
   title: string;
@@ -911,7 +925,7 @@ export interface CostsData {
   date: string;
   project_id: string;
   /** Only products with a price. Connect calls are in `/v1/usage`, never here. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_code" | "coding.billing_suggest" | "decisions.request" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | (string & {});
   /** EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line. */
   amount: string;
 }
@@ -1239,7 +1253,7 @@ export interface UsageData {
   date: string;
   project_id: string;
   /** `connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_code" | "coding.billing_suggest" | "decisions.request" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | "connect.billing_propose" | "connect.padnext_export" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | "connect.billing_propose" | "connect.padnext_export" | (string & {});
   unit: "audio_second" | "encounter" | "request" | (string & {});
   environment: "live" | "test" | (string & {});
   quantity: number;

@@ -75,14 +75,6 @@ public static class Operations
         Idempotency = "optional",
     };
 
-    /// <summary><c>POST /v1/coding/billing/code</c></summary>
-    public static readonly OperationMeta CodingBillingCode = new("coding.billing.code", "platform", "codeBillingMentions", "POST", "/v1/coding/billing/code")
-    {
-        Body = "json",
-        Response = "json",
-        Idempotency = "optional",
-    };
-
     /// <summary><c>POST /v1/coding/billing/search</c></summary>
     public static readonly OperationMeta CodingBillingSearch = new("coding.billing.search", "platform", "searchBillingCodes", "POST", "/v1/coding/billing/search")
     {
@@ -110,6 +102,14 @@ public static class Operations
     public static readonly OperationMeta CodingCatalogue = new("coding.catalogue", "platform", "getCatalogue", "GET", "/v1/coding/catalogue")
     {
         Response = "json",
+    };
+
+    /// <summary><c>POST /v1/coding/code</c></summary>
+    public static readonly OperationMeta CodingCode = new("coding.code", "platform", "code", "POST", "/v1/coding/code")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
     };
 
     /// <summary><c>GET /v1/coding/codes/{code}</c></summary>
@@ -1086,11 +1086,11 @@ public static class Operations
         ["coding.billing.baseFees"] = CodingBillingBaseFees,
         ["coding.billing.catalogues"] = CodingBillingCatalogues,
         ["coding.billing.check"] = CodingBillingCheck,
-        ["coding.billing.code"] = CodingBillingCode,
         ["coding.billing.search"] = CodingBillingSearch,
         ["coding.billing.specialties"] = CodingBillingSpecialties,
         ["coding.billing.suggest"] = CodingBillingSuggest,
         ["coding.catalogue"] = CodingCatalogue,
+        ["coding.code"] = CodingCode,
         ["coding.codes.get"] = CodingCodesGet,
         ["coding.codes.refine"] = CodingCodesRefine,
         ["coding.icd10gm"] = CodingIcd10gm,

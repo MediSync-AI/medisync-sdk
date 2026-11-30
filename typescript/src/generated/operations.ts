@@ -15,11 +15,11 @@ export type OperationName =
   | "coding.billing.baseFees"
   | "coding.billing.catalogues"
   | "coding.billing.check"
-  | "coding.billing.code"
   | "coding.billing.search"
   | "coding.billing.specialties"
   | "coding.billing.suggest"
   | "coding.catalogue"
+  | "coding.code"
   | "coding.codes.get"
   | "coding.codes.refine"
   | "coding.icd10gm"
@@ -148,11 +148,11 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "coding.billing.baseFees": {"api":"platform","operationId":"listBillingBaseFees","method":"GET","path":"/v1/coding/billing/base-fees","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.catalogues": {"api":"platform","operationId":"getBillingCatalogues","method":"GET","path":"/v1/coding/billing/catalogues","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.check": {"api":"platform","operationId":"checkBillingCodes","method":"POST","path":"/v1/coding/billing/check","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
-  "coding.billing.code": {"api":"platform","operationId":"codeBillingMentions","method":"POST","path":"/v1/coding/billing/code","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.billing.search": {"api":"platform","operationId":"searchBillingCodes","method":"POST","path":"/v1/coding/billing/search","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.billing.specialties": {"api":"platform","operationId":"listBillingSpecialties","method":"GET","path":"/v1/coding/billing/specialties","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.suggest": {"api":"platform","operationId":"suggestBillingCodes","method":"POST","path":"/v1/coding/billing/suggest","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.catalogue": {"api":"platform","operationId":"getCatalogue","method":"GET","path":"/v1/coding/catalogue","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
+  "coding.code": {"api":"platform","operationId":"code","method":"POST","path":"/v1/coding/code","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.codes.get": {"api":"platform","operationId":"getCode","method":"GET","path":"/v1/coding/codes/{code}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "coding.codes.refine": {"api":"platform","operationId":"refineCode","method":"GET","path":"/v1/coding/codes/{code}/refine","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.icd10gm": {"api":"platform","operationId":"codeIcd10gm","method":"POST","path":"/v1/coding/icd10gm","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},

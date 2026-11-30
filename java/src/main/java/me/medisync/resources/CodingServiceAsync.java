@@ -9,6 +9,8 @@ import me.medisync.core.Types;
 import me.medisync.models.Catalogue;
 import me.medisync.models.CodeRequest;
 import me.medisync.models.CodeResult;
+import me.medisync.models.CodingCodeRequest;
+import me.medisync.models.CodingCodeResult;
 import me.medisync.models.SearchCodesQuery;
 import me.medisync.models.SearchResult;
 
@@ -57,9 +59,31 @@ public final class CodingServiceAsync {
   }
 
   /**
+   * Code mentions
+   * <p>
+   * Codes the mentions you send in one code system: <code>icd-10-gm</code>, <code>ebm</code>, <code>goae</code> or <code>uv-goae</code>. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+   * <p>
+   * <code>POST /v1/coding/code</code>.
+   */
+  public CompletableFuture<CodingCodeResult> code(CodingCodeRequest body) {
+    return code(body, RequestOptions.none());
+  }
+
+  /**
+   * Code mentions
+   * <p>
+   * Codes the mentions you send in one code system: <code>icd-10-gm</code>, <code>ebm</code>, <code>goae</code> or <code>uv-goae</code>. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+   * <p>
+   * <code>POST /v1/coding/code</code>.
+   */
+  public CompletableFuture<CodingCodeResult> code(CodingCodeRequest body, RequestOptions options) {
+    return core.request(Operations.CODING_CODE, RequestArgs.create().body(body), Types.of(CodingCodeResult.class), options);
+  }
+
+  /**
    * Suggest ICD-10-GM codes
    * <p>
-   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as <code>POST /v1/coding/code</code> with <code>system: icd-10-gm</code>. Codes are drafts until a clinician releases them.
    * <p>
    * <code>POST /v1/coding/icd10gm</code>.
    */
@@ -70,7 +94,7 @@ public final class CodingServiceAsync {
   /**
    * Suggest ICD-10-GM codes
    * <p>
-   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as <code>POST /v1/coding/code</code> with <code>system: icd-10-gm</code>. Codes are drafts until a clinician releases them.
    * <p>
    * <code>POST /v1/coding/icd10gm</code>.
    */

@@ -1,10 +1,10 @@
 {
-  "ref": "81779bd5a76d603928ebe321c45841e1d21d87cb",
-  "commit": "81779bd5a76d603928ebe321c45841e1d21d87cb",
+  "ref": "fix/coding-code-empty-mentions",
+  "commit": "3c65ee60ab5dda397f7effa44ed38a0cbc162fde",
   "files": {
     "openapi.json": {
       "path": "apps/docs/specs/openapi.json",
-      "sha256": "b68a03b967d6034550e9c1df8706fcd967161fd13cca02b7eb37d88a13fc6cbf"
+      "sha256": "f8b8637919ca639742d28e06c7109a8b6f03f95687bf971694788358d9c51d94"
     },
     "connect-openapi.json": {
       "path": "apps/docs/specs/connect-openapi.json",

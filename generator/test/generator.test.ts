@@ -24,7 +24,7 @@ describe('generator', () => {
     expect(op('audio.stream.open')?.custom).toBe(true);
     expect(op('coding.billing.search')?.httpMethod).toBe('POST');
     expect(op('coding.billing.suggest')?.idempotency).toBe('optional');
-    expect(op('coding.billing.code')?.idempotency).toBe('optional');
+    expect(op('coding.code')?.idempotency).toBe('optional');
   });
 
   test('the generated files are up to date', () => {

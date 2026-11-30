@@ -75,14 +75,6 @@
     },
     {
       "api": "platform",
-      "operationId": "codeBillingMentions",
-      "typescript": "coding.billing.code",
-      "python": "coding.billing.code",
-      "java": "coding.billing.code",
-      "dotnet": "Coding.Billing.CodeAsync"
-    },
-    {
-      "api": "platform",
       "operationId": "searchBillingCodes",
       "typescript": "coding.billing.search",
       "python": "coding.billing.search",
@@ -112,6 +104,14 @@
       "python": "coding.catalogue",
       "java": "coding.catalogue",
       "dotnet": "Coding.CatalogueAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "code",
+      "typescript": "coding.code",
+      "python": "coding.code",
+      "java": "coding.code",
+      "dotnet": "Coding.CodeAsync"
     },
     {
       "api": "platform",
