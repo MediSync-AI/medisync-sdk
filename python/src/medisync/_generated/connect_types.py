@@ -522,7 +522,7 @@ class Agent(BaseModel):
     rpc_version: Optional[int] = None
     status: Union[Literal["online", "offline", "revoked"], str]
     retirable: Optional[bool] = None
-    """A hub that agents.retire takes now: approved, not revoked, and not seen for 15 minutes. Addition of 23.11.2026.
+    """True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes.
     """
     last_seen_at: Optional[str] = None
     """The last time the agent showed it is there: its hello, a pong or a frame while online (at most about a minute old then), its goodbye or the lost socket when offline. Null: never connected.

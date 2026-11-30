@@ -1,6 +1,6 @@
 {
-  "ref": "87b5d8e",
-  "commit": "87b5d8ee1cc3a4a00370b3e646d7137c048eb627",
+  "ref": "81779bd5a76d603928ebe321c45841e1d21d87cb",
+  "commit": "81779bd5a76d603928ebe321c45841e1d21d87cb",
   "files": {
     "openapi.json": {
       "path": "apps/docs/specs/openapi.json",
@@ -8,7 +8,7 @@
     },
     "connect-openapi.json": {
       "path": "apps/docs/specs/connect-openapi.json",
-      "sha256": "8991d3f4c4428e8fc2d8cd155d72c878b7a63448802059fbfcef94b9dd26fc32"
+      "sha256": "e7d536241d7bf026708fce3e2e421e8bf3ac0eeb9e13f1af07b6d9534e8f5c85"
     },
     "asyncapi.yaml": {
       "path": "apps/docs/specs/asyncapi.yaml",
