@@ -218,9 +218,7 @@ def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
         {"id": "m1", "text": "Spirometrie", "kind": "spirometry"},
         {"id": "m2", "text": "Ruhe-EKG", "kind": "ecg"},
     ]
-    res = client.coding.code(
-        system="ebm", kv="52", specialty="010", contact={"mode": "in_person", "time": "10:30"}, mentions=mentions
-    )
+    res = client.coding.code(system="ebm", kv="52", specialty="010", contact={"mode": "in_person", "time": "10:30"}, mentions=mentions)
     assert res.results[0].status == "accepted"
     assert res.results[1].reason == "included_in_base_fee"
     assert (res.results[2].reason, res.results[2].other_mention_id) == ("same_code_as", "m1")
