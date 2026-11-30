@@ -1,6 +1,6 @@
 {
-  "ref": "fix/coding-code-empty-mentions",
-  "commit": "3c65ee60ab5dda397f7effa44ed38a0cbc162fde",
+  "ref": "origin/main",
+  "commit": "c304c889061e3ad4a58f0fc4a7736635cfad6c6d",
   "files": {
     "openapi.json": {
       "path": "apps/docs/specs/openapi.json",
