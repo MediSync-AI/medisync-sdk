@@ -249,9 +249,20 @@ export class Coding extends APIResource {
   }
 
   /**
+   * Code mentions
+   *
+   * Codes the mentions you send in one code system: `icd-10-gm`, `ebm`, `goae` or `uv-goae`. Each mention comes back accepted, suggested or rejected. Every system has the same price. Codes are drafts until a clinician releases them.
+   *
+   * `POST /v1/coding/code`.
+   */
+  code(body: P.CodingCodeRequest, options?: RequestOptions): Promise<P.CodingCodeResult> {
+    return this._client.request<P.CodingCodeResult>(OPERATIONS["coding.code"], { body }, options);
+  }
+
+  /**
    * Suggest ICD-10-GM codes
    *
-   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. Codes are drafts until a clinician releases them.
+   * Codes up to 64 diagnosis mentions. Each mention comes back accepted, suggested or rejected. The same as `POST /v1/coding/code` with `system: icd-10-gm`. Codes are drafts until a clinician releases them.
    *
    * `POST /v1/coding/icd10gm`.
    */
@@ -349,6 +360,31 @@ export class Notes extends APIResource {
    */
   create(body: P.CreateNoteRequest, options?: RequestOptions): Promise<P.Note> {
     return this._client.request<P.Note>(OPERATIONS["notes.create"], { body }, options);
+  }
+}
+
+export class ConnectCatalogue extends APIResource {
+
+  /**
+   * List the systems Connect reaches
+   *
+   * Every PVS and KIS in the MediSync Connect catalogue with its status and the status of each verb. No API key needed. 60 requests a minute per address.
+   *
+   * `GET /v1/public/connect/systems`.
+   */
+  list(query?: P.ListPublicConnectSystemsQuery, options?: RequestOptions): Promise<P.PublicConnectSystemList> {
+    return this._client.request<P.PublicConnectSystemList>(OPERATIONS["connectCatalogue.list"], { query }, options);
+  }
+
+  /**
+   * Get one system Connect reaches
+   *
+   * One system of the MediSync Connect catalogue. No API key needed.
+   *
+   * `GET /v1/public/connect/systems/{system_id}`.
+   */
+  get(systemId: string, options?: RequestOptions): Promise<P.PublicConnectSystem> {
+    return this._client.request<P.PublicConnectSystem>(OPERATIONS["connectCatalogue.get"], { path: { system_id: systemId } }, options);
   }
 }
 
@@ -1450,6 +1486,17 @@ export class ConnectBilling extends APIResource {
   }
 
   /**
+   * List the services billed for a patient
+   *
+   * The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous `case_id`; the patient number never leaves the hub. `history_from` and `history_to` give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+   *
+   * `GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history`, scope `connect.billing.read`, verb `billing.read`, answers hold patient data, metered as `connect.read`.
+   */
+  listHistory(connectionId: string, patientId: string, query: C.BillingListHistoryQuery, options?: RequestOptions): Promise<C.BillingHistory> {
+    return this._client.request<C.BillingHistory>(OPERATIONS["connect.billing.listHistory"], { path: { connection_id: connectionId, patient_id: patientId }, query }, options);
+  }
+
+  /**
    * List the items of a billing case
    *
    * `GET /v1/connect/connections/{connection_id}/billing-cases/{case_id}/items`, scope `connect.billing.read`, verb `billing.read`, answers hold patient data, metered as `connect.read`.
@@ -1467,6 +1514,17 @@ export class ConnectBilling extends APIResource {
    */
   planPropose(connectionId: string, body: C.BillingProposePlanRequest, options?: RequestOptions): Promise<C.Plan> {
     return this._client.request<C.Plan>(OPERATIONS["connect.billing.planPropose"], { path: { connection_id: connectionId }, body }, options);
+  }
+
+  /**
+   * Export private invoices as PADneXt 2.13
+   *
+   * Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (`rechnungen`, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. `release` names the SHA-256 over the canonical JSON of `rechnungen` (keys sorted, no whitespace): a changed invoice answers 422 `release_invalid`. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (`echtdaten` 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+   *
+   * `POST /v1/connect/billing/padnext-exports`, scope `connect.billing.write`, answers hold patient data.
+   */
+  exportPadnext(body: C.PadnextExportRequest, options?: RequestOptions): Promise<C.PadnextExport> {
+    return this._client.request<C.PadnextExport>(OPERATIONS["connect.billing.exportPadnext"], { body }, options);
   }
 
   /**
@@ -1556,6 +1614,7 @@ export class MediSyncResources extends MediSyncCore {
   readonly letters: Letters;
   readonly models: Models;
   readonly notes: Notes;
+  readonly connectCatalogue: ConnectCatalogue;
   readonly usage: Usage;
   readonly connect: Connect;
 
@@ -1569,6 +1628,7 @@ export class MediSyncResources extends MediSyncCore {
     this.letters = new Letters(this);
     this.models = new Models(this);
     this.notes = new Notes(this);
+    this.connectCatalogue = new ConnectCatalogue(this);
     this.usage = new Usage(this);
     this.connect = new Connect(this);
   }

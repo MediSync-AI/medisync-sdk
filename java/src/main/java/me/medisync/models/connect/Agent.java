@@ -34,6 +34,9 @@ public final class Agent extends JsonModel {
   @JsonProperty("status")
   private @Nullable String status;
 
+  @JsonProperty("retirable")
+  private @Nullable Boolean retirable;
+
   @JsonProperty("last_seen_at")
   private @Nullable String lastSeenAt;
 
@@ -184,6 +187,22 @@ public final class Agent extends JsonModel {
   /** Sets <code>status</code> and returns this object. */
   public Agent status(String value) {
     setStatus(value);
+    return this;
+  }
+
+  /** True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes. */
+  public @Nullable Boolean getRetirable() {
+    return retirable;
+  }
+
+  /** Sets <code>retirable</code>. */
+  public void setRetirable(@Nullable Boolean value) {
+    this.retirable = value;
+  }
+
+  /** Sets <code>retirable</code> and returns this object. */
+  public Agent retirable(@Nullable Boolean value) {
+    setRetirable(value);
     return this;
   }
 

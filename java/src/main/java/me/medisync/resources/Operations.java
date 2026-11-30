@@ -106,6 +106,14 @@ public final class Operations {
           .response("json")
           .build();
 
+  /** <code>POST /v1/coding/code</code> */
+  public static final OperationMeta CODING_CODE =
+      OperationMeta.builder("coding.code", "platform", "code", "POST", "/v1/coding/code")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .build();
+
   /** <code>GET /v1/coding/codes/{code}</code> */
   public static final OperationMeta CODING_CODES_GET =
       OperationMeta.builder("coding.codes.get", "platform", "getCode", "GET", "/v1/coding/codes/{code}")
@@ -182,6 +190,19 @@ public final class Operations {
   /** <code>GET /v1/openapi.json</code> */
   public static final OperationMeta SPECS_OPENAPI =
       OperationMeta.builder("specs.openapi", "platform", "getOpenApi", "GET", "/v1/openapi.json")
+          .response("json")
+          .build();
+
+  /** <code>GET /v1/public/connect/systems</code> */
+  public static final OperationMeta CONNECT_CATALOGUE_LIST =
+      OperationMeta.builder("connectCatalogue.list", "platform", "listPublicConnectSystems", "GET", "/v1/public/connect/systems")
+          .query(true)
+          .response("json")
+          .build();
+
+  /** <code>GET /v1/public/connect/systems/{system_id}</code> */
+  public static final OperationMeta CONNECT_CATALOGUE_GET =
+      OperationMeta.builder("connectCatalogue.get", "platform", "getPublicConnectSystem", "GET", "/v1/public/connect/systems/{system_id}")
           .response("json")
           .build();
 
@@ -1201,6 +1222,18 @@ public final class Operations {
           .x("usage", "billing_read")
           .build();
 
+  /** <code>GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history</code> */
+  public static final OperationMeta CONNECT_BILLING_LIST_HISTORY =
+      OperationMeta.builder("connect.billing.listHistory", "connect", "billing.listHistory", "GET", "/v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history")
+          .query(true)
+          .response("json")
+          .x("scope", "connect.billing.read")
+          .x("verb", "billing.read")
+          .x("phi", "true")
+          .x("metered", "connect.read")
+          .x("usage", "billing_read")
+          .build();
+
   /** <code>GET /v1/connect/connections/{connection_id}/billing-cases/{case_id}/items</code> */
   public static final OperationMeta CONNECT_BILLING_LIST_ITEMS =
       OperationMeta.builder("connect.billing.listItems", "connect", "billing.listItems", "GET", "/v1/connect/connections/{connection_id}/billing-cases/{case_id}/items")
@@ -1223,7 +1256,18 @@ public final class Operations {
           .x("scope", "connect.transfer")
           .x("verb", "billing.propose")
           .x("phi", "true")
-          .x("usage", "plan")
+          .x("usage", "billing_propose")
+          .build();
+
+  /** <code>POST /v1/connect/billing/padnext-exports</code> */
+  public static final OperationMeta CONNECT_BILLING_EXPORT_PADNEXT =
+      OperationMeta.builder("connect.billing.exportPadnext", "connect", "billing.exportPadnext", "POST", "/v1/connect/billing/padnext-exports")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .x("scope", "connect.billing.write")
+          .x("phi", "true")
+          .x("usage", "padnext_export")
           .build();
 
   /** <code>GET /v1/connect/connections/{connection_id}/billing-exports</code> */
@@ -1256,6 +1300,7 @@ public final class Operations {
     all.put("coding.billing.specialties", CODING_BILLING_SPECIALTIES);
     all.put("coding.billing.suggest", CODING_BILLING_SUGGEST);
     all.put("coding.catalogue", CODING_CATALOGUE);
+    all.put("coding.code", CODING_CODE);
     all.put("coding.codes.get", CODING_CODES_GET);
     all.put("coding.codes.refine", CODING_CODES_REFINE);
     all.put("coding.icd10gm", CODING_ICD10GM);
@@ -1267,6 +1312,8 @@ public final class Operations {
     all.put("models.list", MODELS_LIST);
     all.put("notes.create", NOTES_CREATE);
     all.put("specs.openapi", SPECS_OPENAPI);
+    all.put("connectCatalogue.list", CONNECT_CATALOGUE_LIST);
+    all.put("connectCatalogue.get", CONNECT_CATALOGUE_GET);
     all.put("usage.get", USAGE_GET);
     all.put("audio.stream.open", AUDIO_STREAM_OPEN);
     all.put("connect.systems.list", CONNECT_SYSTEMS_LIST);
@@ -1366,8 +1413,10 @@ public final class Operations {
     all.put("connect.referrals.planOrder", CONNECT_REFERRALS_PLAN_ORDER);
     all.put("connect.referrals.get", CONNECT_REFERRALS_GET);
     all.put("connect.billing.listCases", CONNECT_BILLING_LIST_CASES);
+    all.put("connect.billing.listHistory", CONNECT_BILLING_LIST_HISTORY);
     all.put("connect.billing.listItems", CONNECT_BILLING_LIST_ITEMS);
     all.put("connect.billing.planPropose", CONNECT_BILLING_PLAN_PROPOSE);
+    all.put("connect.billing.exportPadnext", CONNECT_BILLING_EXPORT_PADNEXT);
     all.put("connect.billing.listExports", CONNECT_BILLING_LIST_EXPORTS);
     ALL = Collections.unmodifiableMap(all);
   }

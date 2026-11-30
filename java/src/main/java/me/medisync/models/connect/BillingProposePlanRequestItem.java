@@ -2,6 +2,7 @@
 package me.medisync.models.connect;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 import me.medisync.core.JsonModel;
 import org.jspecify.annotations.Nullable;
 
@@ -25,10 +26,28 @@ public final class BillingProposePlanRequestItem extends JsonModel {
   @JsonProperty("tariff")
   private @Nullable String tariff;
 
+  @JsonProperty("catalogue")
+  private @Nullable BillingProposePlanRequestItemCatalogue catalogue;
+
+  @JsonProperty("performed_at")
+  private @Nullable String performedAt;
+
+  @JsonProperty("reason_text")
+  private @Nullable String reasonText;
+
+  @JsonProperty("kvdt_fields")
+  private @Nullable List<BillingProposePlanRequestItemKvdtField> kvdtFields;
+
+  @JsonProperty("evidence")
+  private @Nullable List<Object> evidence;
+
+  @JsonProperty("suggestion_ref")
+  private @Nullable BillingProposePlanRequestItemSuggestionRef suggestionRef;
+
   /** An empty object. */
   public BillingProposePlanRequestItem() {}
 
-  /** The <code>code</code> field. */
+  /** The cloud sets <code>display</code> to the official title of the code (EBM with the KV region of <code>catalogue.kv</code> or the site's BSNR first, GOÄ, UV-GOÄ) and <code>catalogue.version</code> to the version of its title file. A <code>display</code> sent here is dropped. */
   public ReviewedCode getCode() {
     return code;
   }
@@ -121,6 +140,102 @@ public final class BillingProposePlanRequestItem extends JsonModel {
   /** Sets <code>tariff</code> and returns this object. */
   public BillingProposePlanRequestItem tariff(@Nullable String value) {
     setTariff(value);
+    return this;
+  }
+
+  /** The catalogue the code was taken from, as the MediSync coding service names it. */
+  public @Nullable BillingProposePlanRequestItemCatalogue getCatalogue() {
+    return catalogue;
+  }
+
+  /** Sets <code>catalogue</code>. */
+  public void setCatalogue(@Nullable BillingProposePlanRequestItemCatalogue value) {
+    this.catalogue = value;
+  }
+
+  /** Sets <code>catalogue</code> and returns this object. */
+  public BillingProposePlanRequestItem catalogue(@Nullable BillingProposePlanRequestItemCatalogue value) {
+    setCatalogue(value);
+    return this;
+  }
+
+  /** Date and time of the service. When <code>date</code> is sent too, the date part must equal it. */
+  public @Nullable String getPerformedAt() {
+    return performedAt;
+  }
+
+  /** Sets <code>performed_at</code>. */
+  public void setPerformedAt(@Nullable String value) {
+    this.performedAt = value;
+  }
+
+  /** Sets <code>performed_at</code> and returns this object. */
+  public BillingProposePlanRequestItem performedAt(@Nullable String value) {
+    setPerformedAt(value);
+    return this;
+  }
+
+  /** Free Begründung of the line (KVDT 5009, GOÄ text). <code>justification</code> stays the reason for the factor. */
+  public @Nullable String getReasonText() {
+    return reasonText;
+  }
+
+  /** Sets <code>reason_text</code>. */
+  public void setReasonText(@Nullable String value) {
+    this.reasonText = value;
+  }
+
+  /** Sets <code>reason_text</code> and returns this object. */
+  public BillingProposePlanRequestItem reasonText(@Nullable String value) {
+    setReasonText(value);
+    return this;
+  }
+
+  /** KVDT extra fields of an EBM line. Connect never creates a KVDT file: the PVS takes the fields with the service. */
+  public @Nullable List<BillingProposePlanRequestItemKvdtField> getKvdtFields() {
+    return kvdtFields;
+  }
+
+  /** Sets <code>kvdt_fields</code>. */
+  public void setKvdtFields(@Nullable List<BillingProposePlanRequestItemKvdtField> value) {
+    this.kvdtFields = value;
+  }
+
+  /** Sets <code>kvdt_fields</code> and returns this object. */
+  public BillingProposePlanRequestItem kvdtFields(@Nullable List<BillingProposePlanRequestItemKvdtField> value) {
+    setKvdtFields(value);
+    return this;
+  }
+
+  /** What the code rests on, as references. No quote travels. Connect keeps them with the released plan and never writes them into a PVS or KIS. */
+  public @Nullable List<Object> getEvidence() {
+    return evidence;
+  }
+
+  /** Sets <code>evidence</code>. */
+  public void setEvidence(@Nullable List<Object> value) {
+    this.evidence = value;
+  }
+
+  /** Sets <code>evidence</code> and returns this object. */
+  public BillingProposePlanRequestItem evidence(@Nullable List<Object> value) {
+    setEvidence(value);
+    return this;
+  }
+
+  /** The suggestion of the coding service that a person accepted. Never written into a PVS or KIS. */
+  public @Nullable BillingProposePlanRequestItemSuggestionRef getSuggestionRef() {
+    return suggestionRef;
+  }
+
+  /** Sets <code>suggestion_ref</code>. */
+  public void setSuggestionRef(@Nullable BillingProposePlanRequestItemSuggestionRef value) {
+    this.suggestionRef = value;
+  }
+
+  /** Sets <code>suggestion_ref</code> and returns this object. */
+  public BillingProposePlanRequestItem suggestionRef(@Nullable BillingProposePlanRequestItemSuggestionRef value) {
+    setSuggestionRef(value);
     return this;
   }
 }

@@ -11,6 +11,10 @@ import me.medisync.models.BillingCheckRequestHistory;
 import me.medisync.models.BillingCheckRequestItem;
 import me.medisync.models.BillingCheckResult;
 import me.medisync.models.BillingCodeDetail;
+import me.medisync.models.CodingCodeRequest;
+import me.medisync.models.CodingCodeRequestContact;
+import me.medisync.models.CodingCodeRequestMention;
+import me.medisync.models.CodingCodeResult;
 import me.medisync.models.BillingSearchRequest;
 import me.medisync.models.BillingSpecialties;
 import me.medisync.models.BillingSuggestRequest;
@@ -103,6 +107,38 @@ class BillingTest {
       assertEquals("/v1/coding/billing/suggest", seen.path);
       assertEquals(
           Json.MAPPER.readTree("{\"payer\":\"gkv\",\"kv\":\"52\",\"transcript\":\"" + SPOKEN + "\",\"session_id\":\"s_1\"}"),
+          Json.MAPPER.readTree(seen.body));
+    }
+  }
+
+  @Test
+  void codePostsTheMentionsAndReadsAResultPerMention() throws Exception {
+    try (LocalServer server = new LocalServer()) {
+      server.json(200, "{\"results\":["
+          + "{\"mention_id\":\"m1\",\"status\":\"accepted\",\"code\":\"03330\",\"title\":\"Spirographische Untersuchung\",\"score\":0.95,\"quantity\":1,"
+          + "\"factor\":null,\"points\":53,\"amount_eur\":6.9,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"ok\",\"checks\":[],\"reason\":null,\"alternatives\":[]},"
+          + "{\"mention_id\":\"m2\",\"status\":\"rejected\",\"code\":null,\"title\":null,\"score\":null,\"quantity\":null,\"factor\":null,\"points\":null,"
+          + "\"amount_eur\":null,\"amount_basis\":null,\"rule_status\":null,\"checks\":[],\"reason\":\"included_in_base_fee\",\"alternatives\":[]}],"
+          + "\"added\":[{\"mention_id\":null,\"basis\":\"base_fee\",\"status\":\"suggested\",\"code\":\"03004\",\"title\":\"ab Beginn des 55. bis zum vollendeten 75. Lebensjahr\","
+          + "\"score\":0.8,\"quantity\":1,\"factor\":null,\"points\":148,\"amount_eur\":19.27,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"check_in_pvs\",\"checks\":[]}],"
+          + "\"check\":{\"status\":\"check_in_pvs\",\"conflicts\":[],\"missing_context\":[],\"check_in_pvs\":[]},"
+          + "\"catalogue\":{\"system\":\"ebm\",\"version\":\"2027Q1\",\"kv\":\"52\",\"manifest\":\"sha256:abc\"},\"took_ms\":412.6}");
+      CodingCodeResult res = client(server).coding().code(new CodingCodeRequest()
+          .system("ebm")
+          .kv("52")
+          .contact(new CodingCodeRequestContact().mode("in_person").time("10:30"))
+          .mentions(Arrays.asList(
+              new CodingCodeRequestMention().id("m1").text("Spirometrie").kind("spirometry"),
+              new CodingCodeRequestMention().id("m2").text("Ruhe-EKG").kind("ecg"))));
+      assertEquals("accepted", res.getResults().get(0).getStatus());
+      assertEquals("included_in_base_fee", res.getResults().get(1).getReason());
+      assertEquals("base_fee", res.getAdded().get(0).getBasis());
+      assertEquals("check_in_pvs", res.getCheck().getStatus());
+      LocalServer.Seen seen = server.seen.get(0);
+      assertEquals("/v1/coding/code", seen.path);
+      assertEquals(
+          Json.MAPPER.readTree("{\"system\":\"ebm\",\"kv\":\"52\",\"contact\":{\"mode\":\"in_person\",\"time\":\"10:30\"},"
+              + "\"mentions\":[{\"id\":\"m1\",\"text\":\"Spirometrie\",\"kind\":\"spirometry\"},{\"id\":\"m2\",\"text\":\"Ruhe-EKG\",\"kind\":\"ecg\"}]}"),
           Json.MAPPER.readTree(seen.body));
     }
   }

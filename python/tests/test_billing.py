@@ -133,3 +133,111 @@ async def test_async_suggest() -> None:
     res = await client.coding.billing.suggest(transcript=SPOKEN)
     assert res.suggestions[0].code == "03230"
     assert calls[0].method == "POST"
+
+
+CODED = {
+    "results": [
+        {
+            "mention_id": "m1",
+            "status": "accepted",
+            "code": "03330",
+            "title": "Spirographische Untersuchung",
+            "score": 0.95,
+            "quantity": 1,
+            "factor": None,
+            "points": 53,
+            "amount_eur": 6.9,
+            "amount_basis": "ebm_orientation_value",
+            "rule_status": "ok",
+            "checks": [],
+            "reason": None,
+            "other_mention_id": None,
+            "alternatives": [],
+        },
+        {
+            "mention_id": "m2",
+            "status": "rejected",
+            "code": None,
+            "title": None,
+            "score": None,
+            "quantity": None,
+            "factor": None,
+            "points": None,
+            "amount_eur": None,
+            "amount_basis": None,
+            "rule_status": None,
+            "checks": [],
+            "reason": "included_in_base_fee",
+            "other_mention_id": None,
+            "alternatives": [],
+        },
+        {
+            "mention_id": "m3",
+            "status": "rejected",
+            "code": None,
+            "title": None,
+            "score": None,
+            "quantity": None,
+            "factor": None,
+            "points": None,
+            "amount_eur": None,
+            "amount_basis": None,
+            "rule_status": None,
+            "checks": [],
+            "reason": "same_code_as",
+            "other_mention_id": "m1",
+            "alternatives": [],
+        },
+    ],
+    "added": [
+        {
+            "mention_id": None,
+            "basis": "base_fee",
+            "status": "suggested",
+            "code": "03004",
+            "title": "ab Beginn des 55. bis zum vollendeten 75. Lebensjahr",
+            "score": 0.8,
+            "quantity": 1,
+            "factor": None,
+            "points": 148,
+            "amount_eur": 19.27,
+            "amount_basis": "ebm_orientation_value",
+            "rule_status": "check_in_pvs",
+            "checks": [],
+        }
+    ],
+    "check": {"status": "check_in_pvs", "conflicts": [], "missing_context": [], "check_in_pvs": []},
+    "catalogue": {"system": "ebm", "version": "2027Q1", "kv": "52", "manifest": "sha256:abc"},
+    "took_ms": 412.6,
+}
+
+
+def test_code_posts_the_mentions_and_reads_a_result_per_mention() -> None:
+    client, calls, _ = mock_api([json_answer(200, CODED)])
+    mentions = [
+        {"id": "m1", "text": "Spirometrie", "kind": "spirometry"},
+        {"id": "m2", "text": "Ruhe-EKG", "kind": "ecg"},
+    ]
+    res = client.coding.code(system="ebm", kv="52", specialty="010", contact={"mode": "in_person", "time": "10:30"}, mentions=mentions)
+    assert res.results[0].status == "accepted"
+    assert res.results[1].reason == "included_in_base_fee"
+    assert (res.results[2].reason, res.results[2].other_mention_id) == ("same_code_as", "m1")
+    assert res.added[0].basis == "base_fee"
+    assert res.check.status == "check_in_pvs"
+    assert calls[0].method == "POST"
+    assert str(calls[0].url) == "https://api.example.test/v1/coding/code"
+    assert json.loads(calls[0].content) == {
+        "system": "ebm",
+        "kv": "52",
+        "specialty": "010",
+        "contact": {"mode": "in_person", "time": "10:30"},
+        "mentions": mentions,
+    }
+    assert calls[0].headers.get("idempotency-key")
+
+
+async def test_async_code() -> None:
+    client, calls, _ = mock_async_api([json_answer(200, CODED)])
+    res = await client.coding.code(system="goae", mentions=[{"id": "m1", "text": "Hausbesuch", "kind": "home_visit"}])
+    assert res.results[0].code == "03330"
+    assert calls[0].method == "POST"

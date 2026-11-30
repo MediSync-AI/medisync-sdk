@@ -225,11 +225,41 @@ __all__ = [
     "BillingCaseList",
     "BillingCase",
     "BillingListCasesQuery",
+    "BillingHistory",
+    "BillingHistoryCovered",
+    "BillingHistoryData",
+    "BillingHistoryDataCode",
+    "BillingListHistoryQuery",
     "BillingItemList",
     "BillingItem",
     "BillingListItemsQuery",
     "BillingProposePlanRequest",
     "BillingProposePlanRequestItem",
+    "BillingProposePlanRequestItemCatalogue",
+    "BillingProposePlanRequestItemKvdtField",
+    "BillingEvidence1",
+    "BillingEvidence2",
+    "BillingEvidence3",
+    "BillingEvidence4",
+    "BillingEvidence",
+    "BillingProposePlanRequestItemSuggestionRef",
+    "PadnextExportRequest",
+    "PadnextExportRequestAgency",
+    "PadnextExportRequestRechnungsersteller",
+    "PadnextAddress",
+    "PadnextExportRequestLeistungserbringer",
+    "PadnextExportRequestRechnungen",
+    "PadnextExportRequestRechnungenBehandelter",
+    "PadnextExportRequestRechnungenUnfall",
+    "PadnextExportRequestRechnungenUnfallArbeitgeber",
+    "PadnextExportRequestRechnungenDiagnosen",
+    "PadnextPosition",
+    "PadnextPositionCode",
+    "PadnextExportRequestRelease",
+    "PadnextExportRequestReleaseReleasedBy",
+    "PadnextExport",
+    "PadnextFile",
+    "PadnextExportTotal",
     "BillingExportList",
     "BillingExport",
     "BillingExportAggregate",
@@ -491,6 +521,9 @@ class Agent(BaseModel):
     version: str
     rpc_version: Optional[int] = None
     status: Union[Literal["online", "offline", "revoked"], str]
+    retirable: Optional[bool] = None
+    """True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes.
+    """
     last_seen_at: Optional[str] = None
     """The last time the agent showed it is there: its hello, a pong or a frame while online (at most about a minute old then), its goodbye or the lost socket when offline. Null: never connected.
     """
@@ -1950,7 +1983,9 @@ class DocumentSection(BaseModel):
 
 
 class ReviewedCode(BaseModel):
-    system: Union[Literal["icd-10-gm", "ops", "goae", "ebm"], str]
+    system: Union[Literal["icd-10-gm", "ops", "goae", "ebm", "uv-goae"], str]
+    """`uv-goae`: UV-GOÄ, services for the statutory accident insurance. Only in `billing.propose`.
+    """
     code: str
     display: Optional[str] = None
     certainty: Optional[Union[Literal["G", "V", "A", "Z"], str]] = None
@@ -2273,6 +2308,9 @@ class AppointmentsListSlotsQuery(BaseModel):
     appointment_type: Optional[str] = None
     """Only the slots that take this appointment type, one value of `appointment_types` of a slot (DURIA: the id of the Terminart; ISiK: the code of the service type). A slot without `appointment_types` is kept: its system does not type its slots.
     """
+    minutes: Optional[int] = None
+    """The length of the appointment in minutes. A system that cuts slots from the practice's hours (MEDICAL OFFICE) offers slots of this length on its usual grid, so a booking blocks the whole appointment. Other systems keep the length of their own slots; read `start` and `end`.
+    """
     cursor: Optional[str] = None
     """`next_cursor` of the previous page."""
     limit: Optional[int] = None
@@ -2412,6 +2450,50 @@ class BillingListCasesQuery(BaseModel):
     """Page size."""
 
 
+class BillingHistory(BaseModel):
+    history_from: Optional[str]
+    """First day of the newest span the files cover without a gap, clipped to `from`. Null when no file covers any day.
+    """
+    history_to: Optional[str]
+    """Last day of that span, clipped to `to`."""
+    covered: List[BillingHistoryCovered]
+    """Every span the files cover, oldest first."""
+    sources: List[Union[Literal["kvdt", "bdt"], str]]
+    data: List[BillingHistoryData]
+
+
+class BillingHistoryCovered(BaseModel):
+    from_: str = Field(alias="from")
+    to: str
+
+
+class BillingHistoryData(BaseModel):
+    date: str
+    """Leistungstag (KVDT 5000)."""
+    code: BillingHistoryDataCode
+    quantity: int
+    """How often the GOP was billed that day in the case (5005 Multiplikator, else 1)."""
+    case_id: str
+    """Pseudonym of the case: the same case gets the same id at every read and in `billing.listExports` findings. Use it with `billing.listItems`.
+    """
+    quarter: str
+
+
+class BillingHistoryDataCode(BaseModel):
+    system: Union[Literal["ebm"], str]
+    code: str
+    """GOP (KVDT 5001)."""
+
+
+class BillingListHistoryQuery(BaseModel):
+    member_id: str
+    """The member the request runs for. Context and reads go only to this member."""
+    from_: Optional[str] = Field(default=None, alias="from")
+    """First day, inclusive (YYYY-MM-DD)."""
+    to: Optional[str] = None
+    """Last day, inclusive (YYYY-MM-DD)."""
+
+
 class BillingItemList(BaseModel):
     simulated: Optional[bool] = None
     """Present and true when the simulated hub of a test site gave this answer. No real system was reached.
@@ -2451,6 +2533,8 @@ class BillingProposePlanRequest(BaseModel):
 
 class BillingProposePlanRequestItem(BaseModel):
     code: ReviewedCode
+    """The cloud sets `display` to the official title of the code (EBM with the KV region of `catalogue.kv` or the site's BSNR first, GOÄ, UV-GOÄ) and `catalogue.version` to the version of its title file. A `display` sent here is dropped.
+    """
     quantity: Optional[int] = None
     """Default 1. SAP IS-H takes 1 to 99."""
     date: Optional[str] = None
@@ -2463,6 +2547,231 @@ class BillingProposePlanRequestItem(BaseModel):
     tariff: Optional[str] = None
     """The service catalogue of the code in the target system (SAP IS-H `INHS_SRVCAT`, `TARID`). Default: the catalogue of the connection's settings.
     """
+    catalogue: Optional[BillingProposePlanRequestItemCatalogue] = None
+    """The catalogue the code was taken from, as the MediSync coding service names it."""
+    performed_at: Optional[str] = None
+    """Date and time of the service. When `date` is sent too, the date part must equal it."""
+    reason_text: Optional[str] = None
+    """Free Begründung of the line (KVDT 5009, GOÄ text). `justification` stays the reason for the factor.
+    """
+    kvdt_fields: Optional[List[BillingProposePlanRequestItemKvdtField]] = None
+    """KVDT extra fields of an EBM line. Connect never creates a KVDT file: the PVS takes the fields with the service.
+    """
+    evidence: Optional[List[BillingEvidence]] = None
+    """What the code rests on, as references. No quote travels. Connect keeps them with the released plan and never writes them into a PVS or KIS.
+    """
+    suggestion_ref: Optional[BillingProposePlanRequestItemSuggestionRef] = None
+    """The suggestion of the coding service that a person accepted. Never written into a PVS or KIS.
+    """
+
+
+class BillingProposePlanRequestItemCatalogue(BaseModel):
+    """The catalogue the code was taken from, as the MediSync coding service names it."""
+    version: str
+    """EBM quarter (`2027Q1`), GOÄ or UV-GOÄ edition, OPS year."""
+    kv: Optional[str] = None
+    """Two-digit KV of the practice's BSNR. EBM only."""
+    manifest: Optional[str] = None
+    """Hash of the catalogue file, so the code can be traced a year later."""
+
+
+class BillingProposePlanRequestItemKvdtField(BaseModel):
+    field: Union[Literal["5005", "5009", "5010", "5012", "5015", "5034", "5035"], str]
+    """5005 Multiplikator, 5009 freier Begründungstext, 5010 Chargennummer, 5012 Sachkosten in Cent, 5015 Organ, 5034 OP-Datum, 5035 OP-Schlüssel.
+    """
+    value: str
+
+
+class BillingEvidence1(BaseModel):
+    kind: Union[Literal["transcript_span", "note_span"], str]
+    session_id: str
+    char_start: int
+    char_end: int
+    """Above `char_start`."""
+
+
+class BillingEvidence2(BaseModel):
+    kind: Union[Literal["measured_duration"], str]
+    session_id: str
+
+
+class BillingEvidence3(BaseModel):
+    kind: Union[Literal["document"], str]
+    document_id: str
+
+
+class BillingEvidence4(BaseModel):
+    kind: Union[Literal["pvs_record"], str]
+    record_id: str
+    """A diagnosis or a service of the PVS or KIS."""
+
+
+class BillingProposePlanRequestItemSuggestionRef(BaseModel):
+    """The suggestion of the coding service that a person accepted. Never written into a PVS or KIS.
+    """
+    service: Union[Literal["coding"], str]
+    suggestion_id: str
+    manifest: str
+
+
+class PadnextExportRequest(BaseModel):
+    site_id: str
+    created_at: str
+    """German wall clock of the delivery."""
+    transfer_nr: int
+    """Counted per practice and agency by the caller."""
+    agency: PadnextExportRequestAgency
+    rechnungsersteller: PadnextExportRequestRechnungsersteller
+    leistungserbringer: List[PadnextExportRequestLeistungserbringer]
+    rechnungen: List[PadnextExportRequestRechnungen]
+    release: PadnextExportRequestRelease
+
+
+class PadnextExportRequestAgency(BaseModel):
+    name: str
+    kundennr: str
+    rzid: Optional[str] = None
+    iknr: Optional[str] = None
+
+
+class PadnextExportRequestRechnungsersteller(BaseModel):
+    name: str
+    kundennr: str
+    """The practice's customer number at the agency."""
+    anschrift: PadnextAddress
+    iknr: Optional[str] = None
+    ustidnr: Optional[str] = None
+
+
+class PadnextAddress(BaseModel):
+    strasse: str
+    hausnr: Optional[str] = None
+    plz: str
+    ort: str
+    land: Optional[str] = None
+    """Default D."""
+    zusatz: Optional[str] = None
+
+
+class PadnextExportRequestLeistungserbringer(BaseModel):
+    id: str
+    anrede: Optional[Union[Literal["Herr", "Frau", "Ohne Anrede"], str]] = None
+    titel: Optional[str] = None
+    vorname: str
+    name: str
+    lanr: Optional[str] = None
+    bsnr: Optional[str] = None
+
+
+class PadnextExportRequestRechnungen(BaseModel):
+    id: str
+    empfaenger: Dict[str, Any]
+    """`person` (patient or payer) or `organisation` (a BG)."""
+    behandelter: PadnextExportRequestRechnungenBehandelter
+    behandlungsart: Union[Literal["0", "1", "2", "3", "4", "5"], str]
+    """0 ambulant."""
+    vertragsart: str
+    """01 Privat, 40/41 BG, 65 Kostenerstattung, 85 Basistarif, 86 Standardtarif."""
+    unfall: Optional[PadnextExportRequestRechnungenUnfall] = None
+    """Required for vertragsart 40 and 41."""
+    leistungserbringer_id: Optional[str] = None
+    diagnosen: List[PadnextExportRequestRechnungenDiagnosen]
+    positionen: List[PadnextPosition]
+
+
+class PadnextExportRequestRechnungenBehandelter(BaseModel):
+    anrede: Optional[Union[Literal["Herr", "Frau", "Ohne Anrede"], str]] = None
+    titel: Optional[str] = None
+    vorname: str
+    name: str
+    gebdatum: str
+    geschlecht: Union[Literal["m", "w", "u", "d", "x"], str]
+    kvnr: Optional[str] = None
+
+
+class PadnextExportRequestRechnungenUnfall(BaseModel):
+    """Required for vertragsart 40 and 41."""
+    tag: str
+    aktenzeichen: Optional[str] = None
+    hergang: Optional[str] = None
+    personalunfall: bool
+    arbeitgeber: PadnextExportRequestRechnungenUnfallArbeitgeber
+
+
+class PadnextExportRequestRechnungenUnfallArbeitgeber(BaseModel):
+    name: str
+    anschrift: PadnextAddress
+
+
+class PadnextExportRequestRechnungenDiagnosen(BaseModel):
+    text: str
+    code: Optional[str] = None
+    """ICD-10-GM."""
+    sicherheit: Optional[Union[Literal["G", "V", "A", "Z"], str]] = None
+    datum: Optional[str] = None
+
+
+class PadnextPosition(BaseModel):
+    """One GOÄ or UV-GOÄ line. GOÄ needs `faktor` and `punktzahl` (or an `einzelbetrag`); UV-GOÄ needs `einzelbetrag` and no factor.
+    """
+    code: PadnextPositionCode
+    goversion: Optional[str] = None
+    analog: Optional[str] = None
+    """Number of the equivalent service of an analog line."""
+    datum: str
+    uhrzeit: Optional[str] = None
+    anzahl: int
+    text: str
+    """Legend text of the service, from the catalogue."""
+    faktor: Optional[float] = None
+    punktzahl: Optional[int] = None
+    punktwert: Optional[float] = None
+    """In euro. Default 0.0582873 (GOÄ § 5)."""
+    einzelbetrag: Optional[float] = None
+    begruendung: Optional[str] = None
+    """Required above factor 2.3 (GOÄ § 12 (3))."""
+    leistungserbringer_id: Optional[str] = None
+
+
+class PadnextPositionCode(BaseModel):
+    system: Union[Literal["goae", "uv-goae"], str]
+    code: str
+    """Ziffer; an analog line starts with A."""
+    reviewed: Literal[True]
+
+
+class PadnextExportRequestRelease(BaseModel):
+    released_by: PadnextExportRequestReleaseReleasedBy
+    role: Union[Literal["doctor", "billing"], str]
+    released_at: str
+    document_hash: str
+    """SHA-256 over the canonical JSON of `rechnungen`."""
+
+
+class PadnextExportRequestReleaseReleasedBy(BaseModel):
+    member_id: str
+    display_name: Optional[str] = None
+
+
+class PadnextExport(BaseModel):
+    id: str
+    echtdaten: bool
+    """False: a test delivery."""
+    encrypted: bool
+    archive: PadnextFile
+    nutzdaten: PadnextFile
+    auftrag: PadnextFile
+    totals: List[PadnextExportTotal]
+
+
+class PadnextFile(BaseModel):
+    name: str
+    content_base64: str
+
+
+class PadnextExportTotal(BaseModel):
+    rechnung_id: str
+    gesamtbetrag: str
 
 
 class BillingExportList(BaseModel):
@@ -2581,6 +2890,9 @@ EventType = Union[Literal["entry.filed", "entry.rejected", "entry.in_doubt", "do
 LicenceType = Union[Literal["included", "per_user", "per_site"], str]
 """`included`: no partner charge. `per_user`: per active user per month. `per_site`: per site per month.
 """
+
+BillingEvidence = Union[BillingEvidence1, BillingEvidence2, BillingEvidence3, BillingEvidence4]
+"""A reference to what a billing code rests on."""
 
 ErrorType = Union[Literal["invalid_request_error", "authentication_error", "permission_error", "capability_error", "licence_error", "not_found_error", "conflict_error", "rate_limit_error", "api_error", "target_error"], str]
 """Error group. Stable like `code`."""
@@ -2792,11 +3104,40 @@ Referral.model_rebuild()
 BillingCaseList.model_rebuild()
 BillingCase.model_rebuild()
 BillingListCasesQuery.model_rebuild()
+BillingHistory.model_rebuild()
+BillingHistoryCovered.model_rebuild()
+BillingHistoryData.model_rebuild()
+BillingHistoryDataCode.model_rebuild()
+BillingListHistoryQuery.model_rebuild()
 BillingItemList.model_rebuild()
 BillingItem.model_rebuild()
 BillingListItemsQuery.model_rebuild()
 BillingProposePlanRequest.model_rebuild()
 BillingProposePlanRequestItem.model_rebuild()
+BillingProposePlanRequestItemCatalogue.model_rebuild()
+BillingProposePlanRequestItemKvdtField.model_rebuild()
+BillingEvidence1.model_rebuild()
+BillingEvidence2.model_rebuild()
+BillingEvidence3.model_rebuild()
+BillingEvidence4.model_rebuild()
+BillingProposePlanRequestItemSuggestionRef.model_rebuild()
+PadnextExportRequest.model_rebuild()
+PadnextExportRequestAgency.model_rebuild()
+PadnextExportRequestRechnungsersteller.model_rebuild()
+PadnextAddress.model_rebuild()
+PadnextExportRequestLeistungserbringer.model_rebuild()
+PadnextExportRequestRechnungen.model_rebuild()
+PadnextExportRequestRechnungenBehandelter.model_rebuild()
+PadnextExportRequestRechnungenUnfall.model_rebuild()
+PadnextExportRequestRechnungenUnfallArbeitgeber.model_rebuild()
+PadnextExportRequestRechnungenDiagnosen.model_rebuild()
+PadnextPosition.model_rebuild()
+PadnextPositionCode.model_rebuild()
+PadnextExportRequestRelease.model_rebuild()
+PadnextExportRequestReleaseReleasedBy.model_rebuild()
+PadnextExport.model_rebuild()
+PadnextFile.model_rebuild()
+PadnextExportTotal.model_rebuild()
 BillingExportList.model_rebuild()
 BillingExport.model_rebuild()
 BillingExportAggregate.model_rebuild()

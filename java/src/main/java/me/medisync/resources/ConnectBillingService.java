@@ -8,12 +8,16 @@ import me.medisync.models.connect.BillingCase;
 import me.medisync.models.connect.BillingCaseList;
 import me.medisync.models.connect.BillingExport;
 import me.medisync.models.connect.BillingExportList;
+import me.medisync.models.connect.BillingHistory;
 import me.medisync.models.connect.BillingItem;
 import me.medisync.models.connect.BillingItemList;
 import me.medisync.models.connect.BillingListCasesQuery;
 import me.medisync.models.connect.BillingListExportsQuery;
+import me.medisync.models.connect.BillingListHistoryQuery;
 import me.medisync.models.connect.BillingListItemsQuery;
 import me.medisync.models.connect.BillingProposePlanRequest;
+import me.medisync.models.connect.PadnextExport;
+import me.medisync.models.connect.PadnextExportRequest;
 import me.medisync.models.connect.Plan;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +45,28 @@ public final class ConnectBillingService {
    */
   public Page<BillingCase, BillingCaseList> listCases(String connectionId, String patientId, BillingListCasesQuery query, RequestOptions options) {
     return ClientCore.join(async.listCases(connectionId, patientId, query, options));
+  }
+
+  /**
+   * List the services billed for a patient
+   * <p>
+   * The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous <code>case_id</code>; the patient number never leaves the hub. <code>history_from</code> and <code>history_to</code> give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+   * <p>
+   * <code>GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history</code>, scope <code>connect.billing.read</code>, verb <code>billing.read</code>, answers hold patient data, metered as <code>connect.read</code>.
+   */
+  public BillingHistory listHistory(String connectionId, String patientId, BillingListHistoryQuery query) {
+    return listHistory(connectionId, patientId, query, RequestOptions.none());
+  }
+
+  /**
+   * List the services billed for a patient
+   * <p>
+   * The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous <code>case_id</code>; the patient number never leaves the hub. <code>history_from</code> and <code>history_to</code> give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+   * <p>
+   * <code>GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history</code>, scope <code>connect.billing.read</code>, verb <code>billing.read</code>, answers hold patient data, metered as <code>connect.read</code>.
+   */
+  public BillingHistory listHistory(String connectionId, String patientId, BillingListHistoryQuery query, RequestOptions options) {
+    return ClientCore.join(async.listHistory(connectionId, patientId, query, options));
   }
 
   /**
@@ -81,6 +107,28 @@ public final class ConnectBillingService {
    */
   public Plan planPropose(String connectionId, BillingProposePlanRequest body, RequestOptions options) {
     return ClientCore.join(async.planPropose(connectionId, body, options));
+  }
+
+  /**
+   * Export private invoices as PADneXt 2.13
+   * <p>
+   * Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (<code>rechnungen</code>, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. <code>release</code> names the SHA-256 over the canonical JSON of <code>rechnungen</code> (keys sorted, no whitespace): a changed invoice answers 422 <code>release_invalid</code>. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (<code>echtdaten</code> 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+   * <p>
+   * <code>POST /v1/connect/billing/padnext-exports</code>, scope <code>connect.billing.write</code>, answers hold patient data.
+   */
+  public PadnextExport exportPadnext(PadnextExportRequest body) {
+    return exportPadnext(body, RequestOptions.none());
+  }
+
+  /**
+   * Export private invoices as PADneXt 2.13
+   * <p>
+   * Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (<code>rechnungen</code>, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. <code>release</code> names the SHA-256 over the canonical JSON of <code>rechnungen</code> (keys sorted, no whitespace): a changed invoice answers 422 <code>release_invalid</code>. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (<code>echtdaten</code> 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+   * <p>
+   * <code>POST /v1/connect/billing/padnext-exports</code>, scope <code>connect.billing.write</code>, answers hold patient data.
+   */
+  public PadnextExport exportPadnext(PadnextExportRequest body, RequestOptions options) {
+    return ClientCore.join(async.exportPadnext(body, options));
   }
 
   /**

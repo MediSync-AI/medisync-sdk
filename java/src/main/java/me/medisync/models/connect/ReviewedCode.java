@@ -28,7 +28,7 @@ public final class ReviewedCode extends JsonModel {
   /** An empty object. */
   public ReviewedCode() {}
 
-  /** The <code>system</code> field. */
+  /** <code>uv-goae</code>: UV-GOÄ, services for the statutory accident insurance. Only in <code>billing.propose</code>. */
   public String getSystem() {
     return system;
   }

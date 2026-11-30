@@ -243,6 +243,8 @@ export interface Agent {
   version: string;
   rpc_version?: number;
   status: "online" | "offline" | "revoked" | (string & {});
+  /** True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes. */
+  retirable?: boolean;
   /** The last time the agent showed it is there: its hello, a pong or a frame while online (at most about a minute old then), its goodbye or the lost socket when offline. Null: never connected. */
   last_seen_at?: string | null;
   created_at: string;
@@ -1606,7 +1608,8 @@ export interface DocumentSection {
 }
 
 export interface ReviewedCode {
-  system: "icd-10-gm" | "ops" | "goae" | "ebm" | (string & {});
+  /** `uv-goae`: UV-GOÄ, services for the statutory accident insurance. Only in `billing.propose`. */
+  system: "icd-10-gm" | "ops" | "goae" | "ebm" | "uv-goae" | (string & {});
   code: string;
   display?: string;
   /** ICD Diagnosesicherheit. */
@@ -1909,6 +1912,8 @@ export interface AppointmentsListSlotsQuery {
   practitioner?: string;
   /** Only the slots that take this appointment type, one value of `appointment_types` of a slot (DURIA: the id of the Terminart; ISiK: the code of the service type). A slot without `appointment_types` is kept: its system does not type its slots. */
   appointment_type?: string;
+  /** The length of the appointment in minutes. A system that cuts slots from the practice's hours (MEDICAL OFFICE) offers slots of this length on its usual grid, so a booking blocks the whole appointment. Other systems keep the length of their own slots; read `start` and `end`. */
+  minutes?: number;
   /** `next_cursor` of the previous page. */
   cursor?: string;
   /** Page size. */
@@ -2034,6 +2039,48 @@ export interface BillingListCasesQuery {
   limit?: number;
 }
 
+export interface BillingHistory {
+  /** First day of the newest span the files cover without a gap, clipped to `from`. Null when no file covers any day. */
+  history_from: string | null;
+  /** Last day of that span, clipped to `to`. */
+  history_to: string | null;
+  /** Every span the files cover, oldest first. */
+  covered: BillingHistoryCovered[];
+  sources: Array<"kvdt" | "bdt" | (string & {})>;
+  data: BillingHistoryData[];
+}
+
+export interface BillingHistoryCovered {
+  from: string;
+  to: string;
+}
+
+export interface BillingHistoryData {
+  /** Leistungstag (KVDT 5000). */
+  date: string;
+  code: BillingHistoryDataCode;
+  /** How often the GOP was billed that day in the case (5005 Multiplikator, else 1). */
+  quantity: number;
+  /** Pseudonym of the case: the same case gets the same id at every read and in `billing.listExports` findings. Use it with `billing.listItems`. */
+  case_id: string;
+  quarter: string;
+}
+
+export interface BillingHistoryDataCode {
+  system: "ebm" | (string & {});
+  /** GOP (KVDT 5001). */
+  code: string;
+}
+
+export interface BillingListHistoryQuery {
+  /** The member the request runs for. Context and reads go only to this member. */
+  member_id: string;
+  /** First day, inclusive (YYYY-MM-DD). */
+  from?: string;
+  /** Last day, inclusive (YYYY-MM-DD). */
+  to?: string;
+}
+
 export interface BillingItemList {
   /** Present and true when the simulated hub of a test site gave this answer. No real system was reached. */
   simulated?: boolean;
@@ -2070,6 +2117,7 @@ export interface BillingProposePlanRequest {
 }
 
 export interface BillingProposePlanRequestItem {
+  /** The cloud sets `display` to the official title of the code (EBM with the KV region of `catalogue.kv` or the site's BSNR first, GOÄ, UV-GOÄ) and `catalogue.version` to the version of its title file. A `display` sent here is dropped. */
   code: ReviewedCode;
   /** Default 1. SAP IS-H takes 1 to 99. */
   quantity?: number;
@@ -2081,6 +2129,227 @@ export interface BillingProposePlanRequestItem {
   justification?: string;
   /** The service catalogue of the code in the target system (SAP IS-H `INHS_SRVCAT`, `TARID`). Default: the catalogue of the connection's settings. */
   tariff?: string;
+  /** The catalogue the code was taken from, as the MediSync coding service names it. */
+  catalogue?: BillingProposePlanRequestItemCatalogue;
+  /** Date and time of the service. When `date` is sent too, the date part must equal it. */
+  performed_at?: string;
+  /** Free Begründung of the line (KVDT 5009, GOÄ text). `justification` stays the reason for the factor. */
+  reason_text?: string;
+  /** KVDT extra fields of an EBM line. Connect never creates a KVDT file: the PVS takes the fields with the service. */
+  kvdt_fields?: BillingProposePlanRequestItemKvdtField[];
+  /** What the code rests on, as references. No quote travels. Connect keeps them with the released plan and never writes them into a PVS or KIS. */
+  evidence?: BillingEvidence[];
+  /** The suggestion of the coding service that a person accepted. Never written into a PVS or KIS. */
+  suggestion_ref?: BillingProposePlanRequestItemSuggestionRef;
+}
+
+/** The catalogue the code was taken from, as the MediSync coding service names it. */
+export interface BillingProposePlanRequestItemCatalogue {
+  /** EBM quarter (`2027Q1`), GOÄ or UV-GOÄ edition, OPS year. */
+  version: string;
+  /** Two-digit KV of the practice's BSNR. EBM only. */
+  kv?: string;
+  /** Hash of the catalogue file, so the code can be traced a year later. */
+  manifest?: string;
+}
+
+export interface BillingProposePlanRequestItemKvdtField {
+  /** 5005 Multiplikator, 5009 freier Begründungstext, 5010 Chargennummer, 5012 Sachkosten in Cent, 5015 Organ, 5034 OP-Datum, 5035 OP-Schlüssel. */
+  field: "5005" | "5009" | "5010" | "5012" | "5015" | "5034" | "5035" | (string & {});
+  value: string;
+}
+
+export interface BillingEvidence1 {
+  kind: "transcript_span" | "note_span" | (string & {});
+  session_id: string;
+  char_start: number;
+  /** Above `char_start`. */
+  char_end: number;
+}
+
+export interface BillingEvidence2 {
+  kind: "measured_duration" | (string & {});
+  session_id: string;
+}
+
+export interface BillingEvidence3 {
+  kind: "document" | (string & {});
+  document_id: string;
+}
+
+export interface BillingEvidence4 {
+  kind: "pvs_record" | (string & {});
+  /** A diagnosis or a service of the PVS or KIS. */
+  record_id: string;
+}
+
+/** A reference to what a billing code rests on. */
+export type BillingEvidence = BillingEvidence1 | BillingEvidence2 | BillingEvidence3 | BillingEvidence4;
+
+/** The suggestion of the coding service that a person accepted. Never written into a PVS or KIS. */
+export interface BillingProposePlanRequestItemSuggestionRef {
+  service: "coding" | (string & {});
+  suggestion_id: string;
+  manifest: string;
+}
+
+export interface PadnextExportRequest {
+  site_id: string;
+  /** German wall clock of the delivery. */
+  created_at: string;
+  /** Counted per practice and agency by the caller. */
+  transfer_nr: number;
+  agency: PadnextExportRequestAgency;
+  rechnungsersteller: PadnextExportRequestRechnungsersteller;
+  leistungserbringer: PadnextExportRequestLeistungserbringer[];
+  rechnungen: PadnextExportRequestRechnungen[];
+  release: PadnextExportRequestRelease;
+}
+
+export interface PadnextExportRequestAgency {
+  name: string;
+  kundennr: string;
+  rzid?: string;
+  iknr?: string;
+}
+
+export interface PadnextExportRequestRechnungsersteller {
+  name: string;
+  /** The practice's customer number at the agency. */
+  kundennr: string;
+  anschrift: PadnextAddress;
+  iknr?: string;
+  ustidnr?: string;
+}
+
+export interface PadnextAddress {
+  strasse: string;
+  hausnr?: string;
+  plz: string;
+  ort: string;
+  /** Default D. */
+  land?: string;
+  zusatz?: string;
+}
+
+export interface PadnextExportRequestLeistungserbringer {
+  id: string;
+  anrede?: "Herr" | "Frau" | "Ohne Anrede" | (string & {});
+  titel?: string;
+  vorname: string;
+  name: string;
+  lanr?: string;
+  bsnr?: string;
+}
+
+export interface PadnextExportRequestRechnungen {
+  id: string;
+  /** `person` (patient or payer) or `organisation` (a BG). */
+  empfaenger: Record<string, unknown>;
+  behandelter: PadnextExportRequestRechnungenBehandelter;
+  /** 0 ambulant. */
+  behandlungsart: "0" | "1" | "2" | "3" | "4" | "5" | (string & {});
+  /** 01 Privat, 40/41 BG, 65 Kostenerstattung, 85 Basistarif, 86 Standardtarif. */
+  vertragsart: string;
+  /** Required for vertragsart 40 and 41. */
+  unfall?: PadnextExportRequestRechnungenUnfall;
+  leistungserbringer_id?: string;
+  diagnosen: PadnextExportRequestRechnungenDiagnosen[];
+  positionen: PadnextPosition[];
+}
+
+export interface PadnextExportRequestRechnungenBehandelter {
+  anrede?: "Herr" | "Frau" | "Ohne Anrede" | (string & {});
+  titel?: string;
+  vorname: string;
+  name: string;
+  gebdatum: string;
+  geschlecht: "m" | "w" | "u" | "d" | "x" | (string & {});
+  kvnr?: string;
+}
+
+/** Required for vertragsart 40 and 41. */
+export interface PadnextExportRequestRechnungenUnfall {
+  tag: string;
+  aktenzeichen?: string;
+  hergang?: string;
+  personalunfall: boolean;
+  arbeitgeber: PadnextExportRequestRechnungenUnfallArbeitgeber;
+}
+
+export interface PadnextExportRequestRechnungenUnfallArbeitgeber {
+  name: string;
+  anschrift: PadnextAddress;
+}
+
+export interface PadnextExportRequestRechnungenDiagnosen {
+  text: string;
+  /** ICD-10-GM. */
+  code?: string;
+  sicherheit?: "G" | "V" | "A" | "Z" | (string & {});
+  datum?: string;
+}
+
+/** One GOÄ or UV-GOÄ line. GOÄ needs `faktor` and `punktzahl` (or an `einzelbetrag`); UV-GOÄ needs `einzelbetrag` and no factor. */
+export interface PadnextPosition {
+  code: PadnextPositionCode;
+  goversion?: string;
+  /** Number of the equivalent service of an analog line. */
+  analog?: string;
+  datum: string;
+  uhrzeit?: string;
+  anzahl: number;
+  /** Legend text of the service, from the catalogue. */
+  text: string;
+  faktor?: number;
+  punktzahl?: number;
+  /** In euro. Default 0.0582873 (GOÄ § 5). */
+  punktwert?: number;
+  einzelbetrag?: number;
+  /** Required above factor 2.3 (GOÄ § 12 (3)). */
+  begruendung?: string;
+  leistungserbringer_id?: string;
+}
+
+export interface PadnextPositionCode {
+  system: "goae" | "uv-goae" | (string & {});
+  /** Ziffer; an analog line starts with A. */
+  code: string;
+  reviewed: true;
+}
+
+export interface PadnextExportRequestRelease {
+  released_by: PadnextExportRequestReleaseReleasedBy;
+  role: "doctor" | "billing" | (string & {});
+  released_at: string;
+  /** SHA-256 over the canonical JSON of `rechnungen`. */
+  document_hash: string;
+}
+
+export interface PadnextExportRequestReleaseReleasedBy {
+  member_id: string;
+  display_name?: string;
+}
+
+export interface PadnextExport {
+  id: string;
+  /** False: a test delivery. */
+  echtdaten: boolean;
+  encrypted: boolean;
+  archive: PadnextFile;
+  nutzdaten: PadnextFile;
+  auftrag: PadnextFile;
+  totals: PadnextExportTotal[];
+}
+
+export interface PadnextFile {
+  name: string;
+  content_base64: string;
+}
+
+export interface PadnextExportTotal {
+  rechnung_id: string;
+  gesamtbetrag: string;
 }
 
 export interface BillingExportList {

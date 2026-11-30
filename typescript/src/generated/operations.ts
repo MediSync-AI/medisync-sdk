@@ -19,6 +19,7 @@ export type OperationName =
   | "coding.billing.specialties"
   | "coding.billing.suggest"
   | "coding.catalogue"
+  | "coding.code"
   | "coding.codes.get"
   | "coding.codes.refine"
   | "coding.icd10gm"
@@ -30,6 +31,8 @@ export type OperationName =
   | "models.list"
   | "notes.create"
   | "specs.openapi"
+  | "connectCatalogue.list"
+  | "connectCatalogue.get"
   | "usage.get"
   | "audio.stream.open"
   | "connect.systems.list"
@@ -129,8 +132,10 @@ export type OperationName =
   | "connect.referrals.planOrder"
   | "connect.referrals.get"
   | "connect.billing.listCases"
+  | "connect.billing.listHistory"
   | "connect.billing.listItems"
   | "connect.billing.planPropose"
+  | "connect.billing.exportPadnext"
   | "connect.billing.listExports";
 
 export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
@@ -147,6 +152,7 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "coding.billing.specialties": {"api":"platform","operationId":"listBillingSpecialties","method":"GET","path":"/v1/coding/billing/specialties","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.suggest": {"api":"platform","operationId":"suggestBillingCodes","method":"POST","path":"/v1/coding/billing/suggest","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.catalogue": {"api":"platform","operationId":"getCatalogue","method":"GET","path":"/v1/coding/catalogue","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
+  "coding.code": {"api":"platform","operationId":"code","method":"POST","path":"/v1/coding/code","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.codes.get": {"api":"platform","operationId":"getCode","method":"GET","path":"/v1/coding/codes/{code}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "coding.codes.refine": {"api":"platform","operationId":"refineCode","method":"GET","path":"/v1/coding/codes/{code}/refine","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.icd10gm": {"api":"platform","operationId":"codeIcd10gm","method":"POST","path":"/v1/coding/icd10gm","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
@@ -158,6 +164,8 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "models.list": {"api":"platform","operationId":"listModels","method":"GET","path":"/v1/models","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "notes.create": {"api":"platform","operationId":"createNote","method":"POST","path":"/v1/notes","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "specs.openapi": {"api":"platform","operationId":"getOpenApi","method":"GET","path":"/v1/openapi.json","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
+  "connectCatalogue.list": {"api":"platform","operationId":"listPublicConnectSystems","method":"GET","path":"/v1/public/connect/systems","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
+  "connectCatalogue.get": {"api":"platform","operationId":"getPublicConnectSystem","method":"GET","path":"/v1/public/connect/systems/{system_id}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "usage.get": {"api":"platform","operationId":"getUsage","method":"GET","path":"/v1/usage","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "audio.stream.open": {"api":"platform","operationId":"openStream","method":"GET","path":"/v1/audio/stream","body":null,"query":false,"response":"empty","idempotency":"none","paginated":false},
   "connect.systems.list": {"api":"connect","operationId":"systems.list","method":"GET","path":"/v1/connect/systems","body":null,"query":true,"response":"json","idempotency":"none","paginated":true,"scope":"connect.read","usage":"catalogue","public":true},
@@ -257,8 +265,10 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "connect.referrals.planOrder": {"api":"connect","operationId":"referrals.planOrder","method":"POST","path":"/v1/connect/connections/{connection_id}/plans/referral-order","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false,"scope":"connect.transfer","verb":"referral.order","phi":true,"usage":"plan"},
   "connect.referrals.get": {"api":"connect","operationId":"referrals.get","method":"GET","path":"/v1/connect/connections/{connection_id}/referrals/{referral_id}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false,"scope":"connect.read","verb":"referral.status","phi":true,"metered":"connect.read","usage":"read"},
   "connect.billing.listCases": {"api":"connect","operationId":"billing.listCases","method":"GET","path":"/v1/connect/connections/{connection_id}/patients/{patient_id}/billing-cases","body":null,"query":true,"response":"json","idempotency":"none","paginated":true,"scope":"connect.billing.read","verb":"billing.cases","phi":true,"metered":"connect.read","usage":"billing_read"},
+  "connect.billing.listHistory": {"api":"connect","operationId":"billing.listHistory","method":"GET","path":"/v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history","body":null,"query":true,"response":"json","idempotency":"none","paginated":false,"scope":"connect.billing.read","verb":"billing.read","phi":true,"metered":"connect.read","usage":"billing_read"},
   "connect.billing.listItems": {"api":"connect","operationId":"billing.listItems","method":"GET","path":"/v1/connect/connections/{connection_id}/billing-cases/{case_id}/items","body":null,"query":true,"response":"json","idempotency":"none","paginated":true,"scope":"connect.billing.read","verb":"billing.read","phi":true,"metered":"connect.read","usage":"billing_read"},
-  "connect.billing.planPropose": {"api":"connect","operationId":"billing.planPropose","method":"POST","path":"/v1/connect/connections/{connection_id}/plans/billing-propose","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false,"scope":"connect.transfer","verb":"billing.propose","phi":true,"usage":"plan"},
+  "connect.billing.planPropose": {"api":"connect","operationId":"billing.planPropose","method":"POST","path":"/v1/connect/connections/{connection_id}/plans/billing-propose","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false,"scope":"connect.transfer","verb":"billing.propose","phi":true,"usage":"billing_propose"},
+  "connect.billing.exportPadnext": {"api":"connect","operationId":"billing.exportPadnext","method":"POST","path":"/v1/connect/billing/padnext-exports","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false,"scope":"connect.billing.write","phi":true,"usage":"padnext_export"},
   "connect.billing.listExports": {"api":"connect","operationId":"billing.listExports","method":"GET","path":"/v1/connect/connections/{connection_id}/billing-exports","body":null,"query":true,"response":"json","idempotency":"none","paginated":true,"scope":"connect.billing.read","verb":"billing.export.read","metered":"connect.read","usage":"billing_read"},
 };
 

@@ -99,4 +99,38 @@ public class BillingTests
         Assert.Equal("https://api.example.test/v1/coding/billing/suggest", handler.Seen[0].Request.RequestUri!.AbsoluteUri);
         SameJson("{\"payer\":\"gkv\",\"kv\":\"52\",\"transcript\":\"" + Spoken + "\",\"session_id\":\"s_1\"}", handler.Seen[0].Body);
     }
+
+    [Fact]
+    public async Task CodePostsTheMentionsAndReadsAResultPerMention()
+    {
+        var handler = new FakeHandler().Json(200, "{\"results\":["
+            + "{\"mention_id\":\"m1\",\"status\":\"accepted\",\"code\":\"03330\",\"title\":\"Spirographische Untersuchung\",\"score\":0.95,\"quantity\":1,"
+            + "\"factor\":null,\"points\":53,\"amount_eur\":6.9,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"ok\",\"checks\":[],\"reason\":null,\"alternatives\":[]},"
+            + "{\"mention_id\":\"m2\",\"status\":\"rejected\",\"code\":null,\"title\":null,\"score\":null,\"quantity\":null,\"factor\":null,\"points\":null,"
+            + "\"amount_eur\":null,\"amount_basis\":null,\"rule_status\":null,\"checks\":[],\"reason\":\"included_in_base_fee\",\"alternatives\":[]}],"
+            + "\"added\":[{\"mention_id\":null,\"basis\":\"base_fee\",\"status\":\"suggested\",\"code\":\"03004\",\"title\":\"ab Beginn des 55. bis zum vollendeten 75. Lebensjahr\","
+            + "\"score\":0.8,\"quantity\":1,\"factor\":null,\"points\":148,\"amount_eur\":19.27,\"amount_basis\":\"ebm_orientation_value\",\"rule_status\":\"check_in_pvs\",\"checks\":[]}],"
+            + "\"check\":{\"status\":\"check_in_pvs\",\"conflicts\":[],\"missing_context\":[],\"check_in_pvs\":[]},"
+            + "\"catalogue\":{\"system\":\"ebm\",\"version\":\"2027Q1\",\"kv\":\"52\",\"manifest\":\"sha256:abc\"},\"took_ms\":412.6}");
+        var res = await Client(handler).Coding.CodeAsync(new CodingCodeRequest
+        {
+            System = "ebm",
+            Kv = "52",
+            Contact = new CodingCodeRequestContact { Mode = "in_person", Time = "10:30" },
+            Mentions = new List<CodingCodeRequestMention>
+            {
+                new() { Id = "m1", Text = "Spirometrie", Kind = "spirometry" },
+                new() { Id = "m2", Text = "Ruhe-EKG", Kind = "ecg" },
+            },
+        });
+        Assert.Equal("accepted", res.Results[0].Status);
+        Assert.Equal("included_in_base_fee", res.Results[1].Reason);
+        Assert.Equal("base_fee", res.Added[0].Basis);
+        Assert.Equal("check_in_pvs", res.Check.Status);
+        Assert.Equal(HttpMethod.Post, handler.Seen[0].Request.Method);
+        Assert.Equal("https://api.example.test/v1/coding/code", handler.Seen[0].Request.RequestUri!.AbsoluteUri);
+        SameJson("{\"system\":\"ebm\",\"kv\":\"52\",\"contact\":{\"mode\":\"in_person\",\"time\":\"10:30\"},"
+            + "\"mentions\":[{\"id\":\"m1\",\"text\":\"Spirometrie\",\"kind\":\"spirometry\"},{\"id\":\"m2\",\"text\":\"Ruhe-EKG\",\"kind\":\"ecg\"}]}",
+            handler.Seen[0].Body);
+    }
 }

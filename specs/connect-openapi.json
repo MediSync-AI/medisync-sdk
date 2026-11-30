@@ -7569,6 +7569,17 @@
 						}
 					},
 					{
+						"name": "minutes",
+						"in": "query",
+						"required": false,
+						"description": "The length of the appointment in minutes. A system that cuts slots from the practice's hours (MEDICAL OFFICE) offers slots of this length on its usual grid, so a booking blocks the whole appointment. Other systems keep the length of their own slots; read `start` and `end`.",
+						"schema": {
+							"type": "integer",
+							"minimum": 5,
+							"maximum": 240
+						}
+					},
+					{
 						"$ref": "#/components/parameters/Cursor"
 					},
 					{
@@ -8172,6 +8183,81 @@
 				"x-medisync-metered": "connect.read"
 			}
 		},
+		"/v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history": {
+			"get": {
+				"operationId": "billing.listHistory",
+				"summary": "List the services billed for a patient",
+				"description": "The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous `case_id`; the patient number never leaves the hub. `history_from` and `history_to` give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.",
+				"tags": ["billing"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ConnectionId"
+					},
+					{
+						"$ref": "#/components/parameters/PatientId"
+					},
+					{
+						"$ref": "#/components/parameters/MemberQuery"
+					},
+					{
+						"$ref": "#/components/parameters/From"
+					},
+					{
+						"$ref": "#/components/parameters/To"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingHistory"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/BadRequest"
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthenticated"
+					},
+					"403": {
+						"$ref": "#/components/responses/Forbidden"
+					},
+					"404": {
+						"$ref": "#/components/responses/NotFound"
+					},
+					"422": {
+						"$ref": "#/components/responses/Unprocessable"
+					},
+					"429": {
+						"$ref": "#/components/responses/RateLimited"
+					},
+					"500": {
+						"$ref": "#/components/responses/InternalError"
+					},
+					"501": {
+						"$ref": "#/components/responses/NotImplemented"
+					},
+					"502": {
+						"$ref": "#/components/responses/BadGateway"
+					},
+					"503": {
+						"$ref": "#/components/responses/Unavailable"
+					},
+					"504": {
+						"$ref": "#/components/responses/GatewayTimeout"
+					}
+				},
+				"x-medisync-scope": "connect.billing.read",
+				"x-medisync-usage": "billing_read",
+				"x-medisync-verb": "billing.read",
+				"x-medisync-phi": true,
+				"x-medisync-metered": "connect.read"
+			}
+		},
 		"/v1/connect/connections/{connection_id}/billing-cases/{case_id}/items": {
 			"get": {
 				"operationId": "billing.listItems",
@@ -8355,8 +8441,76 @@
 					}
 				},
 				"x-medisync-scope": "connect.transfer",
-				"x-medisync-usage": "plan",
+				"x-medisync-usage": "billing_propose",
 				"x-medisync-verb": "billing.propose",
+				"x-medisync-phi": true
+			}
+		},
+		"/v1/connect/billing/padnext-exports": {
+			"post": {
+				"operationId": "billing.exportPadnext",
+				"summary": "Export private invoices as PADneXt 2.13",
+				"description": "Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (`rechnungen`, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. `release` names the SHA-256 over the canonical JSON of `rechnungen` (keys sorted, no whitespace): a changed invoice answers 422 `release_invalid`. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (`echtdaten` 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.",
+				"tags": ["billing"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/IdempotencyKey"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/PadnextExportRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "The delivery.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PadnextExport"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/BadRequest"
+					},
+					"401": {
+						"$ref": "#/components/responses/Unauthenticated"
+					},
+					"403": {
+						"$ref": "#/components/responses/Forbidden"
+					},
+					"404": {
+						"$ref": "#/components/responses/NotFound"
+					},
+					"413": {
+						"$ref": "#/components/responses/PayloadTooLarge"
+					},
+					"422": {
+						"$ref": "#/components/responses/Unprocessable"
+					},
+					"429": {
+						"$ref": "#/components/responses/RateLimited"
+					},
+					"500": {
+						"$ref": "#/components/responses/InternalError"
+					},
+					"501": {
+						"$ref": "#/components/responses/NotImplemented"
+					},
+					"504": {
+						"$ref": "#/components/responses/GatewayTimeout"
+					}
+				},
+				"x-medisync-scope": "connect.billing.write",
+				"x-medisync-usage": "padnext_export",
 				"x-medisync-phi": true
 			}
 		},
@@ -8478,7 +8632,8 @@
 							"connect.read": "The Connect scope connect.read.",
 							"connect.setup": "The Connect scope connect.setup.",
 							"connect.transfer": "The Connect scope connect.transfer.",
-							"connect.billing.read": "The Connect scope connect.billing.read."
+							"connect.billing.read": "The Connect scope connect.billing.read.",
+							"connect.billing.write": "The Connect scope connect.billing.write."
 						}
 					}
 				}
@@ -8514,6 +8669,17 @@
 					"type": "string"
 				},
 				"example": "mem_9Ks3Jd7TyA"
+			},
+			"McpClientId": {
+				"name": "client_id",
+				"in": "path",
+				"required": true,
+				"description": "Id of an AI client of the local MCP interface.",
+				"schema": {
+					"type": "string",
+					"pattern": "^mcp_[A-Za-z0-9]{1,64}$"
+				},
+				"example": "mcp_4f0c2a91d3b7e65a1c08"
 			},
 			"AgentId": {
 				"name": "agent_id",
@@ -10129,6 +10295,10 @@
 					"status": {
 						"type": "string",
 						"enum": ["online", "offline", "revoked"]
+					},
+					"retirable": {
+						"type": "boolean",
+						"description": "True when the hub can be removed from the site now: it is approved, not revoked, and has not been seen for 15 minutes."
 					},
 					"last_seen_at": {
 						"description": "The last time the agent showed it is there: its hello, a pong or a frame while online (at most about a minute old then), its goodbye or the lost socket when offline. Null: never connected.",
@@ -12387,7 +12557,8 @@
 				"properties": {
 					"system": {
 						"type": "string",
-						"enum": ["icd-10-gm", "ops", "goae", "ebm"]
+						"enum": ["icd-10-gm", "ops", "goae", "ebm", "uv-goae"],
+						"description": "`uv-goae`: UV-GOÄ, services for the statutory accident insurance. Only in `billing.propose`."
 					},
 					"code": {
 						"type": "string"
@@ -12983,7 +13154,8 @@
 							"required": ["code"],
 							"properties": {
 								"code": {
-									"$ref": "#/components/schemas/ReviewedCode"
+									"$ref": "#/components/schemas/ReviewedCode",
+									"description": "The cloud sets `display` to the official title of the code (EBM with the KV region of `catalogue.kv` or the site's BSNR first, GOÄ, UV-GOÄ) and `catalogue.version` to the version of its title file. A `display` sent here is dropped."
 								},
 								"quantity": {
 									"type": "integer",
@@ -13010,11 +13182,175 @@
 									"minLength": 1,
 									"maxLength": 10,
 									"description": "The service catalogue of the code in the target system (SAP IS-H `INHS_SRVCAT`, `TARID`). Default: the catalogue of the connection's settings."
+								},
+								"catalogue": {
+									"type": "object",
+									"additionalProperties": false,
+									"required": ["version"],
+									"description": "The catalogue the code was taken from, as the MediSync coding service names it.",
+									"properties": {
+										"version": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 16,
+											"description": "EBM quarter (`2027Q1`), GOÄ or UV-GOÄ edition, OPS year."
+										},
+										"kv": {
+											"type": "string",
+											"pattern": "^[0-9]{2}$",
+											"description": "Two-digit KV of the practice's BSNR. EBM only."
+										},
+										"manifest": {
+											"type": "string",
+											"pattern": "^sha256:[0-9a-fA-F]{64}$",
+											"description": "Hash of the catalogue file, so the code can be traced a year later."
+										}
+									}
+								},
+								"performed_at": {
+									"type": "string",
+									"format": "date-time",
+									"description": "Date and time of the service. When `date` is sent too, the date part must equal it."
+								},
+								"reason_text": {
+									"type": "string",
+									"maxLength": 2000,
+									"description": "Free Begründung of the line (KVDT 5009, GOÄ text). `justification` stays the reason for the factor."
+								},
+								"kvdt_fields": {
+									"type": "array",
+									"maxItems": 20,
+									"description": "KVDT extra fields of an EBM line. Connect never creates a KVDT file: the PVS takes the fields with the service.",
+									"items": {
+										"type": "object",
+										"additionalProperties": false,
+										"required": ["field", "value"],
+										"properties": {
+											"field": {
+												"type": "string",
+												"enum": ["5005", "5009", "5010", "5012", "5015", "5034", "5035"],
+												"description": "5005 Multiplikator, 5009 freier Begründungstext, 5010 Chargennummer, 5012 Sachkosten in Cent, 5015 Organ, 5034 OP-Datum, 5035 OP-Schlüssel."
+											},
+											"value": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 60
+											}
+										}
+									}
+								},
+								"evidence": {
+									"type": "array",
+									"maxItems": 50,
+									"description": "What the code rests on, as references. No quote travels. Connect keeps them with the released plan and never writes them into a PVS or KIS.",
+									"items": {
+										"$ref": "#/components/schemas/BillingEvidence"
+									}
+								},
+								"suggestion_ref": {
+									"type": "object",
+									"additionalProperties": false,
+									"required": ["service", "suggestion_id", "manifest"],
+									"description": "The suggestion of the coding service that a person accepted. Never written into a PVS or KIS.",
+									"properties": {
+										"service": {
+											"type": "string",
+											"enum": ["coding"]
+										},
+										"suggestion_id": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 64
+										},
+										"manifest": {
+											"type": "string",
+											"pattern": "^sha256:[0-9a-fA-F]{64}$"
+										}
+									}
 								}
 							}
 						}
 					}
 				}
+			},
+			"BillingEvidence": {
+				"description": "A reference to what a billing code rests on.",
+				"oneOf": [
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["kind", "session_id", "char_start", "char_end"],
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": ["transcript_span", "note_span"]
+							},
+							"session_id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64
+							},
+							"char_start": {
+								"type": "integer",
+								"minimum": 0
+							},
+							"char_end": {
+								"type": "integer",
+								"minimum": 1,
+								"description": "Above `char_start`."
+							}
+						}
+					},
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["kind", "session_id"],
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": ["measured_duration"]
+							},
+							"session_id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64
+							}
+						}
+					},
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["kind", "document_id"],
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": ["document"]
+							},
+							"document_id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64
+							}
+						}
+					},
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["kind", "record_id"],
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": ["pvs_record"]
+							},
+							"record_id": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64,
+								"description": "A diagnosis or a service of the PVS or KIS."
+							}
+						}
+					}
+				]
 			},
 			"ReleaseInput": {
 				"type": "object",
@@ -14433,6 +14769,567 @@
 					}
 				}
 			},
+			"PadnextAddress": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["strasse", "plz", "ort"],
+				"properties": {
+					"strasse": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 46
+					},
+					"hausnr": {
+						"type": "string",
+						"maxLength": 9
+					},
+					"plz": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 10
+					},
+					"ort": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 40
+					},
+					"land": {
+						"type": "string",
+						"maxLength": 3,
+						"description": "Default D."
+					},
+					"zusatz": {
+						"type": "string",
+						"maxLength": 40
+					}
+				}
+			},
+			"PadnextPosition": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["code", "datum", "anzahl", "text"],
+				"description": "One GOÄ or UV-GOÄ line. GOÄ needs `faktor` and `punktzahl` (or an `einzelbetrag`); UV-GOÄ needs `einzelbetrag` and no factor.",
+				"properties": {
+					"code": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["system", "code", "reviewed"],
+						"properties": {
+							"system": {
+								"type": "string",
+								"enum": ["goae", "uv-goae"]
+							},
+							"code": {
+								"type": "string",
+								"pattern": "^[A-Za-z0-9]{1,8}$",
+								"description": "Ziffer; an analog line starts with A."
+							},
+							"reviewed": {
+								"const": true
+							}
+						}
+					},
+					"goversion": {
+						"type": "string",
+						"maxLength": 10
+					},
+					"analog": {
+						"type": "string",
+						"maxLength": 8,
+						"description": "Number of the equivalent service of an analog line."
+					},
+					"datum": {
+						"type": "string",
+						"format": "date"
+					},
+					"uhrzeit": {
+						"type": "string",
+						"pattern": "^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$"
+					},
+					"anzahl": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 999
+					},
+					"text": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4000,
+						"description": "Legend text of the service, from the catalogue."
+					},
+					"faktor": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 99.99
+					},
+					"punktzahl": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 99999
+					},
+					"punktwert": {
+						"type": "number",
+						"exclusiveMinimum": 0,
+						"maximum": 1,
+						"description": "In euro. Default 0.0582873 (GOÄ § 5)."
+					},
+					"einzelbetrag": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 99999.99
+					},
+					"begruendung": {
+						"type": "string",
+						"maxLength": 4000,
+						"description": "Required above factor 2.3 (GOÄ § 12 (3))."
+					},
+					"leistungserbringer_id": {
+						"type": "string",
+						"maxLength": 20
+					}
+				}
+			},
+			"PadnextExportRequest": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"site_id",
+					"created_at",
+					"transfer_nr",
+					"agency",
+					"rechnungsersteller",
+					"leistungserbringer",
+					"rechnungen",
+					"release"
+				],
+				"properties": {
+					"site_id": {
+						"type": "string",
+						"pattern": "^ste_[A-Za-z0-9]{1,64}$"
+					},
+					"created_at": {
+						"type": "string",
+						"pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+						"description": "German wall clock of the delivery."
+					},
+					"transfer_nr": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 999999,
+						"description": "Counted per practice and agency by the caller."
+					},
+					"agency": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["name", "kundennr"],
+						"properties": {
+							"name": {
+								"type": "string",
+								"maxLength": 120
+							},
+							"kundennr": {
+								"type": "string",
+								"maxLength": 20
+							},
+							"rzid": {
+								"type": "string",
+								"maxLength": 10
+							},
+							"iknr": {
+								"type": "string",
+								"pattern": "^[0-9]{9}$"
+							}
+						}
+					},
+					"rechnungsersteller": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["name", "kundennr", "anschrift"],
+						"properties": {
+							"name": {
+								"type": "string",
+								"maxLength": 120
+							},
+							"kundennr": {
+								"type": "string",
+								"pattern": "^[0-9]{1,20}$",
+								"description": "The practice's customer number at the agency."
+							},
+							"anschrift": {
+								"$ref": "#/components/schemas/PadnextAddress"
+							},
+							"iknr": {
+								"type": "string",
+								"pattern": "^[0-9]{9}$"
+							},
+							"ustidnr": {
+								"type": "string",
+								"maxLength": 20
+							}
+						}
+					},
+					"leistungserbringer": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 50,
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["id", "vorname", "name"],
+							"properties": {
+								"id": {
+									"type": "string",
+									"maxLength": 20
+								},
+								"anrede": {
+									"type": "string",
+									"enum": ["Herr", "Frau", "Ohne Anrede"]
+								},
+								"titel": {
+									"type": "string",
+									"maxLength": 20
+								},
+								"vorname": {
+									"type": "string",
+									"maxLength": 45
+								},
+								"name": {
+									"type": "string",
+									"maxLength": 45
+								},
+								"lanr": {
+									"type": "string",
+									"pattern": "^[0-9]{9}$"
+								},
+								"bsnr": {
+									"type": "string",
+									"pattern": "^[0-9]{9}$"
+								}
+							}
+						}
+					},
+					"rechnungen": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 500,
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": [
+								"id",
+								"empfaenger",
+								"behandelter",
+								"behandlungsart",
+								"vertragsart",
+								"diagnosen",
+								"positionen"
+							],
+							"properties": {
+								"id": {
+									"type": "string",
+									"maxLength": 30
+								},
+								"empfaenger": {
+									"type": "object",
+									"description": "`person` (patient or payer) or `organisation` (a BG)."
+								},
+								"behandelter": {
+									"type": "object",
+									"required": ["vorname", "name", "gebdatum", "geschlecht"],
+									"properties": {
+										"anrede": {
+											"type": "string",
+											"enum": ["Herr", "Frau", "Ohne Anrede"]
+										},
+										"titel": {
+											"type": "string"
+										},
+										"vorname": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										},
+										"gebdatum": {
+											"type": "string",
+											"format": "date"
+										},
+										"geschlecht": {
+											"type": "string",
+											"enum": ["m", "w", "u", "d", "x"]
+										},
+										"kvnr": {
+											"type": "string",
+											"pattern": "^[A-Z][0-9]{9}$"
+										}
+									}
+								},
+								"behandlungsart": {
+									"type": "string",
+									"enum": ["0", "1", "2", "3", "4", "5"],
+									"description": "0 ambulant."
+								},
+								"vertragsart": {
+									"type": "string",
+									"pattern": "^[0-9]{1,2}$",
+									"description": "01 Privat, 40/41 BG, 65 Kostenerstattung, 85 Basistarif, 86 Standardtarif."
+								},
+								"unfall": {
+									"type": "object",
+									"description": "Required for vertragsart 40 and 41.",
+									"required": ["tag", "personalunfall", "arbeitgeber"],
+									"properties": {
+										"tag": {
+											"type": "string",
+											"format": "date"
+										},
+										"aktenzeichen": {
+											"type": "string"
+										},
+										"hergang": {
+											"type": "string"
+										},
+										"personalunfall": {
+											"type": "boolean"
+										},
+										"arbeitgeber": {
+											"type": "object",
+											"required": ["name", "anschrift"],
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"anschrift": {
+													"$ref": "#/components/schemas/PadnextAddress"
+												}
+											}
+										}
+									}
+								},
+								"leistungserbringer_id": {
+									"type": "string"
+								},
+								"diagnosen": {
+									"type": "array",
+									"minItems": 1,
+									"items": {
+										"type": "object",
+										"required": ["text"],
+										"properties": {
+											"text": {
+												"type": "string"
+											},
+											"code": {
+												"type": "string",
+												"description": "ICD-10-GM."
+											},
+											"sicherheit": {
+												"type": "string",
+												"enum": ["G", "V", "A", "Z"]
+											},
+											"datum": {
+												"type": "string",
+												"format": "date"
+											}
+										}
+									}
+								},
+								"positionen": {
+									"type": "array",
+									"minItems": 1,
+									"maxItems": 500,
+									"items": {
+										"$ref": "#/components/schemas/PadnextPosition"
+									}
+								}
+							}
+						}
+					},
+					"release": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["released_by", "role", "released_at", "document_hash"],
+						"properties": {
+							"released_by": {
+								"type": "object",
+								"required": ["member_id"],
+								"properties": {
+									"member_id": {
+										"type": "string"
+									},
+									"display_name": {
+										"type": "string"
+									}
+								}
+							},
+							"role": {
+								"type": "string",
+								"enum": ["doctor", "billing"]
+							},
+							"released_at": {
+								"type": "string",
+								"format": "date-time"
+							},
+							"document_hash": {
+								"type": "string",
+								"pattern": "^[0-9a-f]{64}$",
+								"description": "SHA-256 over the canonical JSON of `rechnungen`."
+							}
+						}
+					}
+				}
+			},
+			"PadnextExport": {
+				"type": "object",
+				"required": ["id", "echtdaten", "encrypted", "archive", "nutzdaten", "auftrag", "totals"],
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^pdx_[A-Za-z0-9]{16}$"
+					},
+					"echtdaten": {
+						"type": "boolean",
+						"description": "False: a test delivery."
+					},
+					"encrypted": {
+						"type": "boolean"
+					},
+					"archive": {
+						"$ref": "#/components/schemas/PadnextFile"
+					},
+					"nutzdaten": {
+						"$ref": "#/components/schemas/PadnextFile"
+					},
+					"auftrag": {
+						"$ref": "#/components/schemas/PadnextFile"
+					},
+					"totals": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": ["rechnung_id", "gesamtbetrag"],
+							"properties": {
+								"rechnung_id": {
+									"type": "string"
+								},
+								"gesamtbetrag": {
+									"type": "string",
+									"pattern": "^[0-9]+\\.[0-9]{2}$"
+								}
+							}
+						}
+					}
+				}
+			},
+			"PadnextFile": {
+				"type": "object",
+				"required": ["name", "content_base64"],
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"content_base64": {
+						"type": "string"
+					}
+				}
+			},
+			"BillingHistory": {
+				"type": "object",
+				"required": ["history_from", "history_to", "covered", "sources", "data"],
+				"properties": {
+					"history_from": {
+						"oneOf": [
+							{
+								"type": "string",
+								"format": "date"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "First day of the newest span the files cover without a gap, clipped to `from`. Null when no file covers any day."
+					},
+					"history_to": {
+						"oneOf": [
+							{
+								"type": "string",
+								"format": "date"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "Last day of that span, clipped to `to`."
+					},
+					"covered": {
+						"type": "array",
+						"description": "Every span the files cover, oldest first.",
+						"items": {
+							"type": "object",
+							"required": ["from", "to"],
+							"properties": {
+								"from": {
+									"type": "string",
+									"format": "date"
+								},
+								"to": {
+									"type": "string",
+									"format": "date"
+								}
+							}
+						}
+					},
+					"sources": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": ["kvdt", "bdt"]
+						}
+					},
+					"data": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": ["date", "code", "quantity", "case_id", "quarter"],
+							"properties": {
+								"date": {
+									"type": "string",
+									"format": "date",
+									"description": "Leistungstag (KVDT 5000)."
+								},
+								"code": {
+									"type": "object",
+									"required": ["system", "code"],
+									"properties": {
+										"system": {
+											"type": "string",
+											"enum": ["ebm"]
+										},
+										"code": {
+											"type": "string",
+											"description": "GOP (KVDT 5001)."
+										}
+									}
+								},
+								"quantity": {
+									"type": "integer",
+									"minimum": 1,
+									"description": "How often the GOP was billed that day in the case (5005 Multiplikator, else 1)."
+								},
+								"case_id": {
+									"type": "string",
+									"pattern": "^hp_[0-9a-f]{16}$",
+									"description": "Pseudonym of the case: the same case gets the same id at every read and in `billing.listExports` findings. Use it with `billing.listItems`."
+								},
+								"quarter": {
+									"type": "string",
+									"pattern": "^[0-9]{4}-Q[1-4]$"
+								}
+							}
+						}
+					}
+				}
+			},
 			"BillingItem": {
 				"type": "object",
 				"required": ["code", "quantity", "date"],
@@ -14976,6 +15873,90 @@
 					}
 				}
 			},
+			"McpClient": {
+				"type": "object",
+				"description": "An AI client paired with the hub's local MCP interface, as the hub reported it. Never a key.",
+				"required": ["client_id", "name", "kind", "member_id", "groups", "state"],
+				"properties": {
+					"client_id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string",
+						"description": "The name the member typed at pairing."
+					},
+					"kind": {
+						"type": "string",
+						"description": "`claude_desktop` or `custom`; other values may come."
+					},
+					"member_id": {
+						"type": ["string", "null"]
+					},
+					"groups": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"state": {
+						"type": "string",
+						"enum": ["active", "revoked", "expired"]
+					},
+					"expires_at": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					},
+					"revoked_at": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					},
+					"revoke_requested_at": {
+						"type": ["string", "null"],
+						"format": "date-time",
+						"description": "A revocation from the dashboard that the hub has not confirmed yet."
+					},
+					"delivered": {
+						"type": "boolean",
+						"description": "Only in the answer of mcpClients.revoke. False while the hub is offline."
+					},
+					"updated_at": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"McpClientList": {
+				"type": "object",
+				"required": ["data", "next_cursor"],
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/McpClient"
+						}
+					},
+					"next_cursor": {
+						"$ref": "#/components/schemas/Cursor"
+					}
+				}
+			},
+			"McpDisable": {
+				"type": "object",
+				"required": ["site_id", "disabled_at", "delivered"],
+				"properties": {
+					"site_id": {
+						"type": "string"
+					},
+					"disabled_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"delivered": {
+						"type": "boolean",
+						"description": "False while the hub is offline; it turns MCP off at its next connect."
+					}
+				}
+			},
 			"AgentList": {
 				"type": "object",
 				"required": ["data", "next_cursor"],
@@ -15102,6 +16083,96 @@
 						"type": "array",
 						"items": {
 							"$ref": "#/components/schemas/Event"
+						}
+					},
+					"next_cursor": {
+						"$ref": "#/components/schemas/Cursor"
+					}
+				}
+			},
+			"SupportSignal": {
+				"type": "object",
+				"description": "A step the desk setup of a site could not finish inside the PVS. Ids, versions and a short machine text only.",
+				"required": ["id", "site_id", "step", "count", "status", "created_at", "last_at"],
+				"properties": {
+					"id": {
+						"type": "string",
+						"example": "sig_4Rk8Tm2QwZ"
+					},
+					"site_id": {
+						"type": "string"
+					},
+					"site_name": {
+						"type": ["string", "null"]
+					},
+					"dashboard": {
+						"type": ["string", "null"],
+						"description": "The dashboard the site belongs to."
+					},
+					"agent_id": {
+						"type": ["string", "null"],
+						"description": "The hub that sent it."
+					},
+					"step": {
+						"type": "string",
+						"description": "Short id of the step, such as `prep.mo_order`, `release_key`, `mapping`, `test.gdt_dirs`."
+					},
+					"connection_id": {
+						"type": ["string", "null"]
+					},
+					"adapter": {
+						"type": ["string", "null"]
+					},
+					"system": {
+						"type": ["string", "null"],
+						"description": "Name of the system, such as `Medical Office`."
+					},
+					"adapter_version": {
+						"type": ["string", "null"]
+					},
+					"vendor_version": {
+						"type": ["string", "null"]
+					},
+					"hub_version": {
+						"type": ["string", "null"]
+					},
+					"detail": {
+						"type": ["string", "null"],
+						"description": "Short machine text from the desk. Never patient data, never a path."
+					},
+					"count": {
+						"type": "integer",
+						"description": "How often the hub sent it while it was open."
+					},
+					"status": {
+						"type": "string",
+						"enum": ["open", "resolved"]
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"last_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"resolved_at": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					},
+					"resolved_by": {
+						"type": ["string", "null"]
+					}
+				}
+			},
+			"SupportSignalList": {
+				"type": "object",
+				"required": ["data", "next_cursor"],
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SupportSignal"
 						}
 					},
 					"next_cursor": {
