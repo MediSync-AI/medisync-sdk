@@ -75,6 +75,14 @@
     },
     {
       "api": "platform",
+      "operationId": "codeBillingMentions",
+      "typescript": "coding.billing.code",
+      "python": "coding.billing.code",
+      "java": "coding.billing.code",
+      "dotnet": "Coding.Billing.CodeAsync"
+    },
+    {
+      "api": "platform",
       "operationId": "searchBillingCodes",
       "typescript": "coding.billing.search",
       "python": "coding.billing.search",
@@ -192,6 +200,22 @@
       "python": "specs.openapi",
       "java": "specs.openapi",
       "dotnet": "Specs.OpenapiAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "listPublicConnectSystems",
+      "typescript": "connectCatalogue.list",
+      "python": "connect_catalogue.list",
+      "java": "connectCatalogue.list",
+      "dotnet": "ConnectCatalogue.ListAsync"
+    },
+    {
+      "api": "platform",
+      "operationId": "getPublicConnectSystem",
+      "typescript": "connectCatalogue.get",
+      "python": "connect_catalogue.get",
+      "java": "connectCatalogue.get",
+      "dotnet": "ConnectCatalogue.GetAsync"
     },
     {
       "api": "platform",
@@ -987,6 +1011,14 @@
     },
     {
       "api": "connect",
+      "operationId": "billing.listHistory",
+      "typescript": "connect.billing.listHistory",
+      "python": "connect.billing.list_history",
+      "java": "connect.billing.listHistory",
+      "dotnet": "Connect.Billing.ListHistoryAsync"
+    },
+    {
+      "api": "connect",
       "operationId": "billing.listItems",
       "typescript": "connect.billing.listItems",
       "python": "connect.billing.list_items",
@@ -1000,6 +1032,14 @@
       "python": "connect.billing.plan_propose",
       "java": "connect.billing.planPropose",
       "dotnet": "Connect.Billing.PlanProposeAsync"
+    },
+    {
+      "api": "connect",
+      "operationId": "billing.exportPadnext",
+      "typescript": "connect.billing.exportPadnext",
+      "python": "connect.billing.export_padnext",
+      "java": "connect.billing.exportPadnext",
+      "dotnet": "Connect.Billing.ExportPadnextAsync"
     },
     {
       "api": "connect",

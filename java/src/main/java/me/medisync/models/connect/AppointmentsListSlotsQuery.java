@@ -19,6 +19,9 @@ public final class AppointmentsListSlotsQuery extends JsonModel {
   @JsonProperty("appointment_type")
   private @Nullable String appointmentType;
 
+  @JsonProperty("minutes")
+  private @Nullable Long minutes;
+
   @JsonProperty("cursor")
   private @Nullable String cursor;
 
@@ -89,6 +92,22 @@ public final class AppointmentsListSlotsQuery extends JsonModel {
   /** Sets <code>appointment_type</code> and returns this object. */
   public AppointmentsListSlotsQuery appointmentType(@Nullable String value) {
     setAppointmentType(value);
+    return this;
+  }
+
+  /** The length of the appointment in minutes. A system that cuts slots from the practice's hours (MEDICAL OFFICE) offers slots of this length on its usual grid, so a booking blocks the whole appointment. Other systems keep the length of their own slots; read <code>start</code> and <code>end</code>. */
+  public @Nullable Long getMinutes() {
+    return minutes;
+  }
+
+  /** Sets <code>minutes</code>. */
+  public void setMinutes(@Nullable Long value) {
+    this.minutes = value;
+  }
+
+  /** Sets <code>minutes</code> and returns this object. */
+  public AppointmentsListSlotsQuery minutes(@Nullable Long value) {
+    setMinutes(value);
     return this;
   }
 

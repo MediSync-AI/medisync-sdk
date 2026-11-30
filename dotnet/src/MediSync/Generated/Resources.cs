@@ -228,6 +228,18 @@ public sealed class CodingBillingService
         => _core.RequestAsync<P.BillingCheckResult>(Operations.CodingBillingCheck, new RequestArgs().WithBody(body), options, cancellationToken);
 
     /// <summary>
+    /// Code billing services
+    /// <para>
+    /// Codes up to 25 service mentions in EBM, GOÄ or UV-GOÄ. Each mention comes back accepted, suggested or rejected. Codes that follow from the context, such as the base fee, come back in <c>added</c>, and <c>check</c> holds the rule check of all codes together. The doctor confirms every code.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/coding/billing/code</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.BillingCodeResult> CodeAsync(P.BillingCodeRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.BillingCodeResult>(Operations.CodingBillingCode, new RequestArgs().WithBody(body), options, cancellationToken);
+
+    /// <summary>
     /// Search a billing catalogue
     /// <para>
     /// Finds EBM, GOÄ or UV-GOÄ codes by code, term or phrase. POST, so the words stay out of URLs and logs.
@@ -479,6 +491,41 @@ public sealed class NotesService
     /// </summary>
     public Task<P.Note> CreateAsync(P.CreateNoteRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _core.RequestAsync<P.Note>(Operations.NotesCreate, new RequestArgs().WithBody(body), options, cancellationToken);
+}
+
+/// <summary>The <c>connectCatalogue</c> methods.</summary>
+public sealed class ConnectCatalogueService
+{
+    private readonly ClientCore _core;
+
+    internal ConnectCatalogueService(ClientCore core)
+    {
+        _core = core;
+    }
+
+    /// <summary>
+    /// List the systems Connect reaches
+    /// <para>
+    /// Every PVS and KIS in the MediSync Connect catalogue with its status and the status of each verb. No API key needed. 60 requests a minute per address.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/public/connect/systems</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.PublicConnectSystemList> ListAsync(P.ListPublicConnectSystemsQuery? query = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.PublicConnectSystemList>(Operations.ConnectCatalogueList, new RequestArgs().WithQuery(query), options, cancellationToken);
+
+    /// <summary>
+    /// Get one system Connect reaches
+    /// <para>
+    /// One system of the MediSync Connect catalogue. No API key needed.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/public/connect/systems/{system_id}</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.PublicConnectSystem> GetAsync(string systemId, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.PublicConnectSystem>(Operations.ConnectCatalogueGet, new RequestArgs().Path("system_id", systemId), options, cancellationToken);
 }
 
 /// <summary>The <c>usage</c> methods.</summary>
@@ -1884,6 +1931,18 @@ public sealed class ConnectBillingService
         => _core.RequestPage<C.BillingCase, C.BillingCaseList>(Operations.ConnectBillingListCases, new RequestArgs().Path("connection_id", connectionId).Path("patient_id", patientId).WithQuery(query), options, cancellationToken);
 
     /// <summary>
+    /// List the services billed for a patient
+    /// <para>
+    /// The services the practice billed for the patient, per case and per day, read from the files the PVS writes anyway (the plain quarterly KVDT file, and a BDT export where the PVS has one). Each row has a pseudonymous <c>case_id</c>; the patient number never leaves the hub. <c>history_from</c> and <c>history_to</c> give the newest span the files cover without a gap: a rule over a case or a year can use the rows only when the window holds that case or year. MediSync sets the KVDT folder of the connection; the practice does nothing.
+    /// </para>
+    /// <para>
+    /// <c>GET /v1/connect/connections/{connection_id}/patients/{patient_id}/billing-history</c>, scope <c>connect.billing.read</c>, verb <c>billing.read</c>, answers hold patient data, metered as <c>connect.read</c>.
+    /// </para>
+    /// </summary>
+    public Task<C.BillingHistory> ListHistoryAsync(string connectionId, string patientId, C.BillingListHistoryQuery query, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<C.BillingHistory>(Operations.ConnectBillingListHistory, new RequestArgs().Path("connection_id", connectionId).Path("patient_id", patientId).WithQuery(query), options, cancellationToken);
+
+    /// <summary>
     /// List the items of a billing case
     /// <para>
     /// <c>GET /v1/connect/connections/{connection_id}/billing-cases/{case_id}/items</c>, scope <c>connect.billing.read</c>, verb <c>billing.read</c>, answers hold patient data, metered as <c>connect.read</c>.
@@ -1903,6 +1962,18 @@ public sealed class ConnectBillingService
     /// </summary>
     public Task<C.Plan> PlanProposeAsync(string connectionId, C.BillingProposePlanRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _core.RequestAsync<C.Plan>(Operations.ConnectBillingPlanPropose, new RequestArgs().Path("connection_id", connectionId).WithBody(body), options, cancellationToken);
+
+    /// <summary>
+    /// Export private invoices as PADneXt 2.13
+    /// <para>
+    /// Builds a PADneXt 2.13 delivery (ADL) for a private billing agency from GOÄ and UV-GOÄ positions a person released: the Nutzdaten (<c>rechnungen</c>, ISO 8859-15), the Auftrag with the length and SHA-1 of the Nutzdaten, and the archive packed as spec 4.3.3 says. <c>release</c> names the SHA-256 over the canonical JSON of <c>rechnungen</c> (keys sorted, no whitespace): a changed invoice answers 422 <c>release_invalid</c>. Amounts come from the catalogue values sent (Punktzahl, Punktwert, Einzelbetrag): one GOÄ fee is Punktzahl x Punktwert x Faktor, rounded to the cent, times the quantity. A GOÄ factor above 2.3 needs a Begründung. Today every delivery is a test delivery (<c>echtdaten</c> 0) and is not encrypted: real deliveries need the agency's contract and certificate. Connect keeps no copy of the files.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/connect/billing/padnext-exports</c>, scope <c>connect.billing.write</c>, answers hold patient data.
+    /// </para>
+    /// </summary>
+    public Task<C.PadnextExport> ExportPadnextAsync(C.PadnextExportRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<C.PadnextExport>(Operations.ConnectBillingExportPadnext, new RequestArgs().WithBody(body), options, cancellationToken);
 
     /// <summary>
     /// Read quarter aggregates of the billing export
@@ -2058,6 +2129,7 @@ public abstract class MediSyncResources
         Letters = new LettersService(core);
         Models = new ModelsService(core);
         Notes = new NotesService(core);
+        ConnectCatalogue = new ConnectCatalogueService(core);
         Usage = new UsageService(core);
         Connect = new ConnectService(core);
     }
@@ -2085,6 +2157,9 @@ public abstract class MediSyncResources
 
     /// <summary>The <c>notes</c> methods.</summary>
     public NotesService Notes { get; }
+
+    /// <summary>The <c>connectCatalogue</c> methods.</summary>
+    public ConnectCatalogueService ConnectCatalogue { get; }
 
     /// <summary>The <c>usage</c> methods.</summary>
     public UsageService Usage { get; }

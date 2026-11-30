@@ -2,6 +2,16 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
+## 0.5.0
+
+The SDKs follow the public API of 30.11.2026.
+
+- `coding.billing.code`: EBM, GOÄ or UV-GOÄ codes for the services you send, one mention each, in the shape of `coding.icd10gm`. Each mention comes back `accepted`, `suggested` or `rejected`. Codes that follow from the context, such as the base fee, come back in `added`, and `check` holds the rule check of all codes together.
+- MediSync Connect, two new methods: `connect.billing.listHistory` (the billed codes of a patient) and `connect.billing.exportPadnext` (a PADneXt file for private billing).
+- `connectCatalogue.list` and `connectCatalogue.get`: the systems Connect reaches, with the status of each verb. They need no API key.
+
+Python uses `connect_catalogue`, Java `connectCatalogue()`, .NET `ConnectCatalogue`.
+
 ## 0.4.0
 
 Billing codes (EBM, GOÄ, UV-GOÄ) in the Coding API, seven new methods under `coding.billing`:
