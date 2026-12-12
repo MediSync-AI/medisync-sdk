@@ -942,7 +942,7 @@ export interface GetCostsQuery {
 export interface DecisionRequest {
   /** A model ID from `GET /v1/models`. */
   model: string;
-  /** The clinical state to decide on: any JSON value, such as a note or a structured record. */
+  /** The case the questions are about: any JSON value, such as a note or a structured record. */
   state: unknown;
   /** 1 to 64 questions, keyed by your question ID. */
   questions: Record<string, DecisionRequestQuestion>;
@@ -1086,8 +1086,10 @@ export interface CreateNoteRequest {
   /** The conversation. Either plain text with one segment per line, or a list of segments. The `text` of a transcription result works as is. */
   transcript: string | CreateNoteRequestTranscript[];
   form: Form;
-  /** Language of the output. */
+  /** Language of the field values. Use English when set to `en`. Quotes stay word for word from the conversation. */
   language?: "de" | "en" | (string & {});
+  /** Date of the visit in YYYY-MM-DD format. Clear relative dates in the conversation are resolved against this date. Without it, today's date in Germany is used. */
+  encounter_date?: string;
   /** Section IDs to fill. The other sections come back as `not_mentioned`. */
   sections?: string[];
   /** Used only to skip sections with `applies_to`. Never sent to the model. */

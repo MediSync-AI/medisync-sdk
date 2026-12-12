@@ -17,6 +17,9 @@ public final class CreateNoteRequest extends JsonModel {
   @JsonProperty("language")
   private @Nullable String language;
 
+  @JsonProperty("encounter_date")
+  private @Nullable String encounterDate;
+
   @JsonProperty("sections")
   private @Nullable List<String> sections;
 
@@ -71,7 +74,7 @@ public final class CreateNoteRequest extends JsonModel {
     return this;
   }
 
-  /** Language of the output. */
+  /** Language of the field values. Use English when set to <code>en</code>. Quotes stay word for word from the conversation. */
   public @Nullable String getLanguage() {
     return language;
   }
@@ -84,6 +87,22 @@ public final class CreateNoteRequest extends JsonModel {
   /** Sets <code>language</code> and returns this object. */
   public CreateNoteRequest language(@Nullable String value) {
     setLanguage(value);
+    return this;
+  }
+
+  /** Date of the visit in YYYY-MM-DD format. Clear relative dates in the conversation are resolved against this date. Without it, today's date in Germany is used. */
+  public @Nullable String getEncounterDate() {
+    return encounterDate;
+  }
+
+  /** Sets <code>encounter_date</code>. */
+  public void setEncounterDate(@Nullable String value) {
+    this.encounterDate = value;
+  }
+
+  /** Sets <code>encounter_date</code> and returns this object. */
+  public CreateNoteRequest encounterDate(@Nullable String value) {
+    setEncounterDate(value);
     return this;
   }
 

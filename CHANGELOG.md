@@ -2,6 +2,15 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
+## 0.6.0
+
+The SDKs follow the public API of 10.12.2026.
+
+- `notes.create`: optional `encounter_date` sets the visit date in `YYYY-MM-DD` format. Clear relative dates in the conversation are resolved against it. Without it, the API uses today's date in Germany.
+- TypeScript uses `encounter_date` on `CreateNoteRequest`, Python `encounter_date` on `client.notes.create` and `CreateNoteRequest`, Java `encounterDate()` and `getEncounterDate` / `setEncounterDate`, .NET `EncounterDate`.
+- `notes.create` `language` sets the language of field values. Quotes stay word for word from the conversation. The default remains `de`.
+- `patient.age_years` on `coding.code` is unchanged. No methods were added or removed. Code written for 0.5.0 works unchanged.
+
 ## 0.5.0
 
 The SDKs follow the public API of 30.11.2026.

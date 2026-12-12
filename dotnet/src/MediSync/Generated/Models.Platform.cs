@@ -4260,7 +4260,7 @@ public sealed class DecisionRequest : JsonModel
     public string Model { get; set; } = default!;
 
     /// <summary>
-    /// The clinical state to decide on: any JSON value, such as a note or a structured record.
+    /// The case the questions are about: any JSON value, such as a note or a structured record.
     /// </summary>
     [JsonPropertyName("state")]
     public object? State { get; set; } = default!;
@@ -4672,10 +4672,16 @@ public sealed class CreateNoteRequest : JsonModel
     public Form Form { get; set; } = default!;
 
     /// <summary>
-    /// Language of the output.
+    /// Language of the field values. Use English when set to <c>en</c>. Quotes stay word for word from the conversation.
     /// </summary>
     [JsonPropertyName("language")]
     public string? Language { get; set; }
+
+    /// <summary>
+    /// Date of the visit in YYYY-MM-DD format. Clear relative dates in the conversation are resolved against this date. Without it, today's date in Germany is used.
+    /// </summary>
+    [JsonPropertyName("encounter_date")]
+    public string? EncounterDate { get; set; }
 
     /// <summary>
     /// Section IDs to fill. The other sections come back as <c>not_mentioned</c>.
