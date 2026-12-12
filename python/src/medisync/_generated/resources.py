@@ -668,7 +668,7 @@ class Decisions(SyncAPIResource):
     ) -> P.Decision:
         """Create a decision
 
-        Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+        Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
 
         `POST /v1/decisions`.
         """
@@ -777,6 +777,7 @@ class Notes(SyncAPIResource):
         transcript: Union[str, Sequence[Union[P.CreateNoteRequestTranscript, Mapping[str, Any]]]],
         form: Union[P.Form, Mapping[str, Any]],
         language: Union[Union[Literal["de", "en"], str], NotGiven] = NOT_GIVEN,
+        encounter_date: Union[str, NotGiven] = NOT_GIVEN,
         sections: Union[Sequence[str], NotGiven] = NOT_GIVEN,
         patient: Union[Union[P.CreateNoteRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
         context: Union[Union[P.CreateNoteRequestContext, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
@@ -798,7 +799,7 @@ class Notes(SyncAPIResource):
             P.Note,
             self._client._request(
                 OPERATIONS["notes.create"],
-                body={"transcript": transcript, "form": form, "language": language, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
+                body={"transcript": transcript, "form": form, "language": language, "encounter_date": encounter_date, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=P.Note,
             ),
@@ -4445,7 +4446,7 @@ class AsyncDecisions(AsyncAPIResource):
     ) -> P.Decision:
         """Create a decision
 
-        Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+        Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
 
         `POST /v1/decisions`.
         """
@@ -4554,6 +4555,7 @@ class AsyncNotes(AsyncAPIResource):
         transcript: Union[str, Sequence[Union[P.CreateNoteRequestTranscript, Mapping[str, Any]]]],
         form: Union[P.Form, Mapping[str, Any]],
         language: Union[Union[Literal["de", "en"], str], NotGiven] = NOT_GIVEN,
+        encounter_date: Union[str, NotGiven] = NOT_GIVEN,
         sections: Union[Sequence[str], NotGiven] = NOT_GIVEN,
         patient: Union[Union[P.CreateNoteRequestPatient, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
         context: Union[Union[P.CreateNoteRequestContext, Mapping[str, Any]], NotGiven] = NOT_GIVEN,
@@ -4575,7 +4577,7 @@ class AsyncNotes(AsyncAPIResource):
             P.Note,
             await self._client._request(
                 OPERATIONS["notes.create"],
-                body={"transcript": transcript, "form": form, "language": language, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
+                body={"transcript": transcript, "form": form, "language": language, "encounter_date": encounter_date, "sections": sections, "patient": patient, "context": context, "wordbook": wordbook, "encounter_id": encounter_id},
                 options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
                 cast_to=P.Note,
             ),

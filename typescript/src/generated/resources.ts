@@ -301,7 +301,7 @@ export class Decisions extends APIResource {
   /**
    * Create a decision
    *
-   * Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+   * Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
    *
    * `POST /v1/decisions`.
    */
