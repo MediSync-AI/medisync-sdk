@@ -467,12 +467,9 @@
           "body": {
             "model": "ms-decide-mini",
             "state": {
-              "anlass": "Thoraxschmerz seit 2 Stunden",
+              "anlass": "Kontrolltermin Hypertonie",
               "alter": 67,
-              "vitalwerte": {
-                "rr": "160/95",
-                "puls": 104
-              }
+              "notiz": "RR 150/90. Ramipril von 5 auf 10 mg erhöht. Kontrolle in 4 Wochen."
             },
             "questions": {}
           }
@@ -502,12 +499,9 @@
               {
                 "model": "ms-decide-mini",
                 "state": {
-                  "anlass": "Thoraxschmerz seit 2 Stunden",
+                  "anlass": "Kontrolltermin Hypertonie",
                   "alter": 67,
-                  "vitalwerte": {
-                    "rr": "160/95",
-                    "puls": 104
-                  }
+                  "notiz": "RR 150/90. Ramipril von 5 auf 10 mg erhöht. Kontrolle in 4 Wochen."
                 },
                 "questions": {}
               }

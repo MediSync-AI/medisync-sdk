@@ -22,7 +22,7 @@ public final class DecisionsServiceAsync {
   /**
    * Create a decision
    * <p>
-   * Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+   * Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
    * <p>
    * <code>POST /v1/decisions</code>.
    */
@@ -33,7 +33,7 @@ public final class DecisionsServiceAsync {
   /**
    * Create a decision
    * <p>
-   * Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+   * Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
    * <p>
    * <code>POST /v1/decisions</code>.
    */

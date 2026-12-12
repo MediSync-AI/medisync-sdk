@@ -402,7 +402,7 @@ public sealed class DecisionsService
     /// <summary>
     /// Create a decision
     /// <para>
-    /// Answers up to 64 questions about one clinical state. The answers are probabilities for a clinician, not decisions on their own.
+    /// Answers up to 64 questions about one note or record. The answers are probabilities for a clinician, not decisions on their own.
     /// </para>
     /// <para>
     /// <c>POST /v1/decisions</c>.

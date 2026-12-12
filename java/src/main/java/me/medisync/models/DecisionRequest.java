@@ -43,7 +43,7 @@ public final class DecisionRequest extends JsonModel {
     return this;
   }
 
-  /** The clinical state to decide on: any JSON value, such as a note or a structured record. */
+  /** The case the questions are about: any JSON value, such as a note or a structured record. */
   public Object getState() {
     return state;
   }

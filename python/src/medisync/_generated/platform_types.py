@@ -1108,7 +1108,7 @@ class DecisionRequest(BaseModel):
     model: str
     """A model ID from `GET /v1/models`."""
     state: Any
-    """The clinical state to decide on: any JSON value, such as a note or a structured record."""
+    """The case the questions are about: any JSON value, such as a note or a structured record."""
     questions: Dict[str, DecisionRequestQuestion]
     """1 to 64 questions, keyed by your question ID."""
     images: Optional[List[str]] = None
@@ -1257,7 +1257,11 @@ class CreateNoteRequest(BaseModel):
     """
     form: Form
     language: Optional[Union[Literal["de", "en"], str]] = None
-    """Language of the output."""
+    """Language of the field values. Use English when set to `en`. Quotes stay word for word from the conversation.
+    """
+    encounter_date: Optional[str] = None
+    """Date of the visit in YYYY-MM-DD format. Clear relative dates in the conversation are resolved against this date. Without it, today's date in Germany is used.
+    """
     sections: Optional[List[str]] = None
     """Section IDs to fill. The other sections come back as `not_mentioned`."""
     patient: Optional[CreateNoteRequestPatient] = None
