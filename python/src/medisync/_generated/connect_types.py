@@ -319,6 +319,11 @@ class SystemAuth(BaseModel):
     fields_: Optional[List[SystemAuthField]] = Field(default=None, alias="fields")
     """`fields`: the values the practice copies."""
 
+    @property
+    def fields(self) -> Optional[List[SystemAuthField]]:
+        """The `fields` of the API, the same value as `fields_`."""
+        return self.fields_
+
 
 class SystemAuthField(BaseModel):
     name: str
@@ -711,6 +716,11 @@ class ConnectionSecretsSet(BaseModel):
     """
     member_id: Optional[str] = None
     """The member who sets them, for the audit log."""
+
+    @property
+    def fields(self) -> Dict[str, str]:
+        """The `fields` of the API, the same value as `fields_`."""
+        return self.fields_
 
 
 class ConnectionSecretsDelete(BaseModel):
