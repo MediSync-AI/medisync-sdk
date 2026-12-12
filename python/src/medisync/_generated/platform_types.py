@@ -1296,6 +1296,11 @@ class FormSection(BaseModel):
     applies_to: Optional[FormSectionAppliesTo] = None
     """Skip the section for patients outside these bounds."""
 
+    @property
+    def fields(self) -> List[FormSectionField]:
+        """The `fields` of the API, the same value as `fields_`."""
+        return self.fields_
+
 
 class FormSectionField(BaseModel):
     id: str
@@ -1367,6 +1372,11 @@ class Note(BaseModel):
     """The model that read the transcript. Set also when every field comes back `not_mentioned`. When no field went to a model (for example every field has source `system`, or `sections` selects none), no model ran and this can be empty.
     """
     fields_: List[NoteField] = Field(alias="fields")
+
+    @property
+    def fields(self) -> List[NoteField]:
+        """The `fields` of the API, the same value as `fields_`."""
+        return self.fields_
 
 
 class NoteField(BaseModel):

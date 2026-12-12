@@ -12,7 +12,10 @@ const KEYWORDS = new Set(
   'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '),
 );
 // Names a pydantic model field may not take: attributes of BaseModel.
-const MODEL_RESERVED = new Set(['schema', 'json', 'dict', 'copy', 'construct', 'validate', 'fields', 'parse_obj', 'parse_raw', 'parse_file', 'from_orm', 'update_forward_refs', 'schema_json', 'model_config', 'model_fields', 'model_extra']);
+const BASEMODEL_ATTRS = new Set(['schema', 'json', 'dict', 'copy', 'construct', 'validate', 'parse_obj', 'parse_raw', 'parse_file', 'from_orm', 'update_forward_refs', 'schema_json', 'model_config', 'model_fields', 'model_extra']);
+// `fields` is not an attribute of BaseModel in pydantic 2, but the field has been `fields_` since 0.1.0.
+// It keeps that name and also gets a read-only property `fields` (see emitModels).
+const MODEL_RESERVED = new Set([...BASEMODEL_ATTRS, 'fields']);
 // Keyword arguments every method takes; a body or query field may not have these names.
 const METHOD_RESERVED = new Set(['self', 'idempotency_key', 'extra_headers', 'extra_query', 'extra_body', 'timeout']);
 
@@ -114,6 +117,8 @@ export function emitModels(models: Map<string, Model>, source: string, extra = '
     out += `\n\nclass ${m.name}(BaseModel):\n`;
     out += docstring(m.description, '    ');
     if (!m.props.length) out += '    pass\n';
+    // A field renamed with a `_` suffix also answers to its API name, where Python allows that name.
+    const plainNames: { name: string; id: string; type: string }[] = [];
     for (const p of m.props) {
       const id = pyName(p.name, MODEL_RESERVED);
       let type = pyType(p.type, false, 'Any');
@@ -125,6 +130,12 @@ export function emitModels(models: Map<string, Model>, source: string, extra = '
       const value = args.length === 0 ? '' : args.length === 1 && args[0] === 'default=None' ? ' = None' : ` = Field(${args.join(', ')})`;
       out += `    ${id}: ${type}${value}\n`;
       if (p.description) out += docstring(p.description, '    ');
+      if (id === `${p.name}_` && !KEYWORDS.has(p.name) && !BASEMODEL_ATTRS.has(p.name)) plainNames.push({ name: p.name, id, type });
+    }
+    for (const { name, id, type } of plainNames) {
+      out += `\n    @property\n    def ${name}(self) -> ${type}:\n`;
+      out += `        """The \`${name}\` of the API, the same value as \`${id}\`."""\n`;
+      out += `        return self.${id}\n`;
     }
   }
   // Aliases after the classes they name, in an order where each alias follows the aliases it uses.

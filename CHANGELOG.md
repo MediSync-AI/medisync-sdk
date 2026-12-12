@@ -2,6 +2,15 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
+## 0.6.1
+
+Python models with a `fields` field expose it as `fields`, with the same type as `fields_`.
+
+- `note.fields` returns the same list as `note.fields_`, typed as `List[NoteField]`.
+- This applies to every model with a `fields` field, including `FormSection`.
+- `to_dict()` and JSON output use `fields`. Models can be built with `fields=` or `fields_=`.
+- `fields_` and keyword-suffixed names such as `from_` continue to work. No breaking changes.
+
 ## 0.6.0
 
 The SDKs follow the public API of 10.12.2026.
