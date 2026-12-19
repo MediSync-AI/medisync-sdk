@@ -7,6 +7,7 @@ import me.medisync.core.ClientCore;
 public abstract class MediSyncAsyncResources {
   private final SpecsServiceAsync specs;
   private final AudioServiceAsync audio;
+  private final ChatServiceAsync chat;
   private final CodingServiceAsync coding;
   private final CostsServiceAsync costs;
   private final DecisionsServiceAsync decisions;
@@ -20,6 +21,7 @@ public abstract class MediSyncAsyncResources {
   protected MediSyncAsyncResources(ClientCore core) {
     this.specs = new SpecsServiceAsync(core);
     this.audio = new AudioServiceAsync(core);
+    this.chat = new ChatServiceAsync(core);
     this.coding = new CodingServiceAsync(core);
     this.costs = new CostsServiceAsync(core);
     this.decisions = new DecisionsServiceAsync(core);
@@ -39,6 +41,11 @@ public abstract class MediSyncAsyncResources {
   /** The <code>audio</code> methods. */
   public AudioServiceAsync audio() {
     return audio;
+  }
+
+  /** The <code>chat</code> methods. */
+  public ChatServiceAsync chat() {
+    return chat;
   }
 
   /** The <code>coding</code> methods. */

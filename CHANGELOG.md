@@ -2,6 +2,10 @@
 
 All four packages (npm and JSR `medisync`, PyPI `medisync`, Maven `me.medisync:medisync`, NuGet `MediSync`) share one version.
 
+## 0.7.0
+
+New `client.chat.create` (Java `client.chat().create`, .NET `client.Chat.CreateAsync`) for `POST /v1/chat`. It needs an API key with the `chat` scope.
+
 ## 0.6.1
 
 Python models with a `fields` field expose it as `fields`, with the same type as `fields_`.

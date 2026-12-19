@@ -228,6 +228,39 @@ class Audio(SyncAPIResource):
         self.transcriptions = AudioTranscriptions(client)
 
 
+class Chat(SyncAPIResource):
+
+    def create(
+        self,
+        *,
+        messages: Sequence[Union[P.ChatMessage, Mapping[str, Any]]],
+        model: Union[Literal["ms-chat"], NotGiven] = NOT_GIVEN,
+        instructions: Union[str, NotGiven] = NOT_GIVEN,
+        temperature: Union[float, NotGiven] = NOT_GIVEN,
+        max_tokens: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.ChatCompletion:
+        """Create a chat answer
+
+        Answers the last user turn of a conversation, following your instructions. Stateless: send the whole conversation each time. Billed per input and output token. Needs the `chat` scope.
+
+        `POST /v1/chat`.
+        """
+        return cast(
+            P.ChatCompletion,
+            self._client._request(
+                OPERATIONS["chat.create"],
+                body={"messages": messages, "model": model, "instructions": instructions, "temperature": temperature, "max_tokens": max_tokens},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.ChatCompletion,
+            ),
+        )
+
+
 class CodingBilling(SyncAPIResource):
 
     def get(
@@ -755,7 +788,7 @@ class Models(SyncAPIResource):
     ) -> P.ModelList:
         """List models
 
-        Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
+        Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
 
         `GET /v1/models`.
         """
@@ -3778,6 +3811,7 @@ class MediSyncResources(SyncCore):
 
     specs: Specs
     audio: Audio
+    chat: Chat
     coding: Coding
     costs: Costs
     decisions: Decisions
@@ -3791,6 +3825,7 @@ class MediSyncResources(SyncCore):
     def _init_resources(self) -> None:
         self.specs = Specs(self)
         self.audio = Audio(self)
+        self.chat = Chat(self)
         self.coding = Coding(self)
         self.costs = Costs(self)
         self.decisions = Decisions(self)
@@ -4004,6 +4039,39 @@ class AsyncAudio(AsyncAPIResource):
         super().__init__(client)
         self.stream = AsyncAudioStream(client)
         self.transcriptions = AsyncAudioTranscriptions(client)
+
+
+class AsyncChat(AsyncAPIResource):
+
+    async def create(
+        self,
+        *,
+        messages: Sequence[Union[P.ChatMessage, Mapping[str, Any]]],
+        model: Union[Literal["ms-chat"], NotGiven] = NOT_GIVEN,
+        instructions: Union[str, NotGiven] = NOT_GIVEN,
+        temperature: Union[float, NotGiven] = NOT_GIVEN,
+        max_tokens: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+        extra_query: Optional[Mapping[str, object]] = None,
+        extra_body: Optional[Mapping[str, object]] = None,
+        timeout: Optional[float] = None,
+    ) -> P.ChatCompletion:
+        """Create a chat answer
+
+        Answers the last user turn of a conversation, following your instructions. Stateless: send the whole conversation each time. Billed per input and output token. Needs the `chat` scope.
+
+        `POST /v1/chat`.
+        """
+        return cast(
+            P.ChatCompletion,
+            await self._client._request(
+                OPERATIONS["chat.create"],
+                body={"messages": messages, "model": model, "instructions": instructions, "temperature": temperature, "max_tokens": max_tokens},
+                options=RequestOptions(idempotency_key=idempotency_key, extra_headers=extra_headers, extra_query=extra_query, timeout=timeout, extra_body=extra_body),
+                cast_to=P.ChatCompletion,
+            ),
+        )
 
 
 class AsyncCodingBilling(AsyncAPIResource):
@@ -4533,7 +4601,7 @@ class AsyncModels(AsyncAPIResource):
     ) -> P.ModelList:
         """List models
 
-        Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
+        Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
 
         `GET /v1/models`.
         """
@@ -7556,6 +7624,7 @@ class AsyncMediSyncResources(AsyncCore):
 
     specs: AsyncSpecs
     audio: AsyncAudio
+    chat: AsyncChat
     coding: AsyncCoding
     costs: AsyncCosts
     decisions: AsyncDecisions
@@ -7569,6 +7638,7 @@ class AsyncMediSyncResources(AsyncCore):
     def _init_resources(self) -> None:
         self.specs = AsyncSpecs(self)
         self.audio = AsyncAudio(self)
+        self.chat = AsyncChat(self)
         self.coding = AsyncCoding(self)
         self.costs = AsyncCosts(self)
         self.decisions = AsyncDecisions(self)

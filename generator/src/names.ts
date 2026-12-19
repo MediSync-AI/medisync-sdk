@@ -12,6 +12,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
   openStream: 'audio.stream.open',
   createNote: 'notes.create',
   createLetter: 'letters.create',
+  createChatCompletion: 'chat.create',
   codeIcd10gm: 'coding.icd10gm',
   searchCodes: 'coding.search',
   getCatalogue: 'coding.catalogue',

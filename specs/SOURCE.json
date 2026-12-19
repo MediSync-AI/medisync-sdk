@@ -1,10 +1,10 @@
 {
-  "ref": "origin/main",
-  "commit": "34c0e59f750e8a3485c01b18c866ba6fe797b860",
+  "ref": "b7bb675",
+  "commit": "b7bb675f7fca4434a8be884a44ff0ed82731b8b6",
   "files": {
     "openapi.json": {
       "path": "apps/docs/specs/openapi.json",
-      "sha256": "1c2fee0a732dc659c0396b0049e56417120085e5d41eaccbe36ab439e0bace3f"
+      "sha256": "d7dbb301a0f88ae551b5a0f443bcdb803d3b9777c14e194c15baa3abb01560e3"
     },
     "connect-openapi.json": {
       "path": "apps/docs/specs/connect-openapi.json",

@@ -122,6 +122,20 @@ export class Audio extends APIResource {
   }
 }
 
+export class Chat extends APIResource {
+
+  /**
+   * Create a chat answer
+   *
+   * Answers the last user turn of a conversation, following your instructions. Stateless: send the whole conversation each time. Billed per input and output token. Needs the `chat` scope.
+   *
+   * `POST /v1/chat`.
+   */
+  create(body: P.ChatRequest, options?: RequestOptions): Promise<P.ChatCompletion> {
+    return this._client.request<P.ChatCompletion>(OPERATIONS["chat.create"], { body }, options);
+  }
+}
+
 export class CodingBilling extends APIResource {
 
   /**
@@ -340,7 +354,7 @@ export class Models extends APIResource {
   /**
    * List models
    *
-   * Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
+   * Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the `decisions` scope. Any API key can call it.
    *
    * `GET /v1/models`.
    */
@@ -1608,6 +1622,7 @@ export class Connect extends APIResource {
 export class MediSyncResources extends MediSyncCore {
   readonly specs: Specs;
   readonly audio: Audio;
+  readonly chat: Chat;
   readonly coding: Coding;
   readonly costs: Costs;
   readonly decisions: Decisions;
@@ -1622,6 +1637,7 @@ export class MediSyncResources extends MediSyncCore {
     super(options);
     this.specs = new Specs(this);
     this.audio = new Audio(this);
+    this.chat = new Chat(this);
     this.coding = new Coding(this);
     this.costs = new Costs(this);
     this.decisions = new Decisions(this);

@@ -11,6 +11,7 @@ export type OperationName =
   | "audio.transcriptions.create"
   | "audio.transcriptions.get"
   | "audio.transcriptions.delete"
+  | "chat.create"
   | "coding.billing.get"
   | "coding.billing.baseFees"
   | "coding.billing.catalogues"
@@ -144,6 +145,7 @@ export const OPERATIONS: Readonly<Record<OperationName, OperationMeta>> = {
   "audio.transcriptions.create": {"api":"platform","operationId":"createTranscription","method":"POST","path":"/v1/audio/transcriptions","body":"multipart","query":false,"response":"json","idempotency":"optional","paginated":false},
   "audio.transcriptions.get": {"api":"platform","operationId":"getTranscription","method":"GET","path":"/v1/audio/transcriptions/{id}","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
   "audio.transcriptions.delete": {"api":"platform","operationId":"deleteTranscription","method":"DELETE","path":"/v1/audio/transcriptions/{id}","body":null,"query":false,"response":"empty","idempotency":"none","paginated":false},
+  "chat.create": {"api":"platform","operationId":"createChatCompletion","method":"POST","path":"/v1/chat","body":"json","query":false,"response":"json","idempotency":"optional","paginated":false},
   "coding.billing.get": {"api":"platform","operationId":"getBillingCode","method":"GET","path":"/v1/coding/billing/{system}/{code}","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.baseFees": {"api":"platform","operationId":"listBillingBaseFees","method":"GET","path":"/v1/coding/billing/base-fees","body":null,"query":true,"response":"json","idempotency":"none","paginated":false},
   "coding.billing.catalogues": {"api":"platform","operationId":"getBillingCatalogues","method":"GET","path":"/v1/coding/billing/catalogues","body":null,"query":false,"response":"json","idempotency":"none","paginated":false},
