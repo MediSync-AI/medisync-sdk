@@ -10,7 +10,7 @@ describe('generator', () => {
 
   test('reads every operation of both specs once', () => {
     expect(ir.operations.filter((o) => o.api === 'connect')).toHaveLength(102);
-    expect(ir.operations.filter((o) => o.api === 'platform')).toHaveLength(29);
+    expect(ir.operations.filter((o) => o.api === 'platform')).toHaveLength(30);
     expect(new Set(ir.operations.map((o) => o.name)).size).toBe(ir.operations.length);
   });
 
@@ -25,6 +25,7 @@ describe('generator', () => {
     expect(op('coding.billing.search')?.httpMethod).toBe('POST');
     expect(op('coding.billing.suggest')?.idempotency).toBe('optional');
     expect(op('coding.code')?.idempotency).toBe('optional');
+    expect(op('chat.create')?.idempotency).toBe('optional');
   });
 
   test('the generated files are up to date', () => {

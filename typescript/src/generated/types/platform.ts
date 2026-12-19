@@ -89,6 +89,45 @@ export interface SpeakerRole {
 /** Role per speaker label. Present when `speaker_roles` was requested. */
 export type SpeakerRoles = Record<string, SpeakerRole>;
 
+export interface ChatRequest {
+  /** The chat model. `ms-chat` is the only one; `GET /v1/models` lists it. */
+  model?: "ms-chat";
+  /** Your system prompt: who the assistant is, what it does and how it answers. At most 20,000 characters. */
+  instructions?: string;
+  /** The conversation so far, oldest first: 1 to 100 turns. The first and the last turn have role `user`. All `content` together holds at most 200,000 characters. Turns in a row with the same role count as one turn. */
+  messages: ChatMessage[];
+  /** 0 to 1. Lower gives more predictable answers. */
+  temperature?: number;
+  /** The longest answer, in tokens: 1 to 4,096. A longer answer stops with `finish_reason` `length`. */
+  max_tokens?: number;
+}
+
+export interface ChatMessage {
+  /** `user` for your user's turns, `assistant` for earlier answers of the model. */
+  role: "user" | "assistant" | (string & {});
+  /** The text of the turn. Not empty. */
+  content: string;
+}
+
+/** A model answer. Your app decides what to show and to whom. */
+export interface ChatCompletion {
+  /** The ID of this answer: the `request-id` of the call that made it. A replay for an `Idempotency-Key` keeps it. */
+  id: string;
+  model: "ms-chat";
+  /** The model's answer. */
+  content: string;
+  /** `stop`: the answer is complete. `length`: it reached `max_tokens` and is cut off. */
+  finish_reason: "stop" | "length" | (string & {});
+  /** The tokens this call is billed for. */
+  usage: ChatCompletionUsage;
+}
+
+/** The tokens this call is billed for. */
+export interface ChatCompletionUsage {
+  input_tokens: number;
+  output_tokens: number;
+}
+
 export interface BillingCodeDetail {
   /** `ebm` for GKV patients, `goae` for private patients and self-payers, `uv-goae` for work accidents. */
   system: "ebm" | "goae" | "uv-goae" | (string & {});
@@ -590,6 +629,7 @@ export interface CodingCodeRequestPatient {
   /** Needed for age bands in months or days. */
   age_days?: number | null;
   setting?: "ambulant" | "stationary" | (string & {});
+  /** The age in whole years, from 0 to 130. */
   age_years?: number | null;
 }
 
@@ -925,7 +965,7 @@ export interface CostsData {
   date: string;
   project_id: string;
   /** Only products with a price. Connect calls are in `/v1/usage`, never here. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | "chat.input" | "chat.output" | (string & {});
   /** EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line. */
   amount: string;
 }
@@ -1076,7 +1116,7 @@ export interface ModelList {
 export interface ModelListData {
   id: string;
   /** The API that runs the model. */
-  api: "speech" | "notes" | "coding" | "decisions" | (string & {});
+  api: "speech" | "notes" | "chat" | "coding" | "decisions" | (string & {});
   /** The model the ID runs on. */
   base: string;
   owned_by: string;
@@ -1255,8 +1295,9 @@ export interface UsageData {
   date: string;
   project_id: string;
   /** `connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`. */
-  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | "connect.billing_propose" | "connect.padnext_export" | (string & {});
-  unit: "audio_second" | "encounter" | "request" | (string & {});
+  product: "speech.batch" | "speech.live" | "speech.live_diarized" | "notes.note" | "notes.letter" | "coding.code" | "coding.search" | "coding.billing_search" | "coding.billing_check" | "coding.billing_suggest" | "decisions.request" | "chat.input" | "chat.output" | "connect.setup" | "connect.read" | "connect.billing_read" | "connect.plan" | "connect.transfer" | "connect.upload" | "connect.mapping_proposal" | "connect.billing_propose" | "connect.padnext_export" | (string & {});
+  /** Tokens appear only for the Chat API (`chat.input`, `chat.output`), which is billed per token. */
+  unit: "audio_second" | "encounter" | "request" | "input_token" | "output_token" | (string & {});
   environment: "live" | "test" | (string & {});
   quantity: number;
 }

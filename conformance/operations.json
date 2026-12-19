@@ -43,6 +43,14 @@
     },
     {
       "api": "platform",
+      "operationId": "createChatCompletion",
+      "typescript": "chat.create",
+      "python": "chat.create",
+      "java": "chat.create",
+      "dotnet": "Chat.CreateAsync"
+    },
+    {
+      "api": "platform",
       "operationId": "getBillingCode",
       "typescript": "coding.billing.get",
       "python": "coding.billing.get",

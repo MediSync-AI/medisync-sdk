@@ -76,7 +76,7 @@ public final class UsageData extends JsonModel {
     return this;
   }
 
-  /** The <code>unit</code> field. */
+  /** Tokens appear only for the Chat API (<code>chat.input</code>, <code>chat.output</code>), which is billed per token. */
   public String getUnit() {
     return unit;
   }

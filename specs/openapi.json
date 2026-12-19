@@ -34,6 +34,10 @@
 			"description": "Structured notes and letters from a transcript. Every output is a draft."
 		},
 		{
+			"name": "Chat",
+			"description": "A language model with your own instructions, billed per token. Stateless: send the whole conversation."
+		},
+		{
 			"name": "Coding",
 			"description": "ICD-10-GM suggestions and catalogue search."
 		},
@@ -869,6 +873,202 @@
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/chat": {
+			"post": {
+				"operationId": "createChatCompletion",
+				"summary": "Create a chat answer",
+				"description": "Answers the last user turn of a conversation, following your instructions. Stateless: send the whole conversation each time. Billed per input and output token. Needs the `chat` scope.",
+				"tags": ["Chat"],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/MediSyncVersion"
+					},
+					{
+						"$ref": "#/components/parameters/IdempotencyKey"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"medisync-version": {
+								"$ref": "#/components/headers/MediSyncVersion"
+							},
+							"x-ratelimit-limit-requests": {
+								"$ref": "#/components/headers/RateLimitLimit"
+							},
+							"x-ratelimit-remaining-requests": {
+								"$ref": "#/components/headers/RateLimitRemaining"
+							},
+							"x-ratelimit-reset-requests": {
+								"$ref": "#/components/headers/RateLimitReset"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ChatCompletion"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The request is not valid. `error.param` names the field.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "The API key is missing, not valid, revoked or expired.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The key lacks the scope, the IP is not allowed, or the key or organisation is disabled.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A request with the same Idempotency-Key is still running.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "The body or file is too large.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Rate limit reached. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "An error on our side. Retry, then contact support with the request ID.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "A service is busy or down. Wait for `retry-after` seconds.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							},
+							"retry-after": {
+								"$ref": "#/components/headers/RetryAfter"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"504": {
+						"description": "A service did not answer in time.",
+						"headers": {
+							"request-id": {
+								"$ref": "#/components/headers/RequestId"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ChatRequest"
 							}
 						}
 					}
@@ -4101,7 +4301,7 @@
 			"get": {
 				"operationId": "listModels",
 				"summary": "List models",
-				"description": "Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the `decisions` scope. Any API key can call it.",
+				"description": "Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the `decisions` scope. Any API key can call it.",
 				"tags": ["Account"],
 				"parameters": [
 					{
@@ -5599,6 +5799,111 @@
 				},
 				"required": ["id", "object", "status", "created_at", "result"],
 				"additionalProperties": false
+			},
+			"ChatCompletion": {
+				"description": "A model answer. Your app decides what to show and to whom.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"description": "The ID of this answer: the `request-id` of the call that made it. A replay for an `Idempotency-Key` keeps it.",
+						"example": "req_01JC0H3L5N7Q9S1U3W5Y7A9C1E",
+						"type": "string"
+					},
+					"model": {
+						"type": "string",
+						"const": "ms-chat"
+					},
+					"content": {
+						"description": "The model's answer.",
+						"example": "Der HbA1c zeigt den durchschnittlichen Blutzucker der letzten zwei bis drei Monate.",
+						"type": "string"
+					},
+					"finish_reason": {
+						"description": "`stop`: the answer is complete. `length`: it reached `max_tokens` and is cut off.",
+						"type": "string",
+						"enum": ["stop", "length"]
+					},
+					"usage": {
+						"description": "The tokens this call is billed for.",
+						"type": "object",
+						"properties": {
+							"input_tokens": {
+								"example": 160,
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"output_tokens": {
+								"example": 141,
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": ["input_tokens", "output_tokens"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["id", "model", "content", "finish_reason", "usage"],
+				"additionalProperties": false
+			},
+			"ChatMessage": {
+				"type": "object",
+				"properties": {
+					"role": {
+						"description": "`user` for your user's turns, `assistant` for earlier answers of the model.",
+						"type": "string",
+						"enum": ["user", "assistant"]
+					},
+					"content": {
+						"description": "The text of the turn. Not empty.",
+						"example": "Was bedeutet ein HbA1c von 7,2 %?",
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"required": ["role", "content"]
+			},
+			"ChatRequest": {
+				"type": "object",
+				"properties": {
+					"model": {
+						"description": "The chat model. `ms-chat` is the only one; `GET /v1/models` lists it.",
+						"default": "ms-chat",
+						"type": "string",
+						"const": "ms-chat"
+					},
+					"instructions": {
+						"description": "Your system prompt: who the assistant is, what it does and how it answers. At most 20,000 characters.",
+						"example": "Du erklärst Laborwerte in einfacher Sprache. Du stellst keine Diagnosen.",
+						"type": "string",
+						"maxLength": 20000
+					},
+					"messages": {
+						"description": "The conversation so far, oldest first: 1 to 100 turns. The first and the last turn have role `user`. All `content` together holds at most 200,000 characters. Turns in a row with the same role count as one turn.",
+						"minItems": 1,
+						"maxItems": 100,
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ChatMessage"
+						}
+					},
+					"temperature": {
+						"description": "0 to 1. Lower gives more predictable answers.",
+						"default": 0.3,
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1
+					},
+					"max_tokens": {
+						"description": "The longest answer, in tokens: 1 to 4,096. A longer answer stops with `finish_reason` `length`.",
+						"default": 1024,
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 4096
+					}
+				},
+				"required": ["messages"]
 			},
 			"BillingEntry": {
 				"description": "One catalogue entry, as the official source states it.",
@@ -8387,6 +8692,20 @@
 								"default": "ambulant",
 								"type": "string",
 								"enum": ["ambulant", "stationary"]
+							},
+							"age_years": {
+								"description": "The age in whole years, from 0 to 130.",
+								"example": 54,
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 130
+									},
+									{
+										"type": "null"
+									}
+								]
 							}
 						}
 					},
@@ -9241,7 +9560,9 @@
 										"coding.billing_search",
 										"coding.billing_check",
 										"coding.billing_suggest",
-										"decisions.request"
+										"decisions.request",
+										"chat.input",
+										"chat.output"
 									]
 								},
 								"amount": {
@@ -9711,7 +10032,7 @@
 								"api": {
 									"description": "The API that runs the model.",
 									"type": "string",
-									"enum": ["speech", "notes", "coding", "decisions"]
+									"enum": ["speech", "notes", "chat", "coding", "decisions"]
 								},
 								"base": {
 									"description": "The model the ID runs on.",
@@ -10207,6 +10528,8 @@
 										"coding.billing_check",
 										"coding.billing_suggest",
 										"decisions.request",
+										"chat.input",
+										"chat.output",
 										"connect.setup",
 										"connect.read",
 										"connect.billing_read",
@@ -10219,9 +10542,10 @@
 									]
 								},
 								"unit": {
+									"description": "Tokens appear only for the Chat API (`chat.input`, `chat.output`), which is billed per token.",
 									"example": "audio_second",
 									"type": "string",
-									"enum": ["audio_second", "encounter", "request"]
+									"enum": ["audio_second", "encounter", "request", "input_token", "output_token"]
 								},
 								"environment": {
 									"type": "string",

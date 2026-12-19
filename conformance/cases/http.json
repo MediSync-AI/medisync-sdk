@@ -390,6 +390,253 @@
       }
     },
     {
+      "name": "chat.create sends the whole conversation with a new idempotency key",
+      "call": {
+        "method": "chat.create",
+        "args": {
+          "path": [],
+          "body": {
+            "model": "ms-chat",
+            "instructions": "Du erklärst Laborwerte in einfacher Sprache. Du stellst keine Diagnosen.",
+            "messages": [
+              {
+                "role": "user",
+                "content": "Was bedeutet ein HbA1c von 7,2 %?"
+              },
+              {
+                "role": "assistant",
+                "content": "Der HbA1c zeigt den durchschnittlichen Blutzucker der letzten zwei bis drei Monate."
+              },
+              {
+                "role": "user",
+                "content": "Ist das zu hoch?"
+              }
+            ],
+            "temperature": 0.2,
+            "max_tokens": 512
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "id": "req_01JC0H3L5N7Q9S1U3W5Y7A9C1E",
+            "model": "ms-chat",
+            "content": "Für viele Menschen mit Diabetes liegt das Ziel zwischen 6,5 und 7,5 %.",
+            "finish_reason": "stop",
+            "usage": {
+              "input_tokens": 160,
+              "output_tokens": 41
+            }
+          }
+        }
+      ],
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/chat",
+            "headers": {
+              "idempotency-key": "~^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "content-type": "~^application/json"
+            },
+            "body": {
+              "model": "ms-chat",
+              "instructions": "Du erklärst Laborwerte in einfacher Sprache. Du stellst keine Diagnosen.",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Was bedeutet ein HbA1c von 7,2 %?"
+                },
+                {
+                  "role": "assistant",
+                  "content": "Der HbA1c zeigt den durchschnittlichen Blutzucker der letzten zwei bis drei Monate."
+                },
+                {
+                  "role": "user",
+                  "content": "Ist das zu hoch?"
+                }
+              ],
+              "temperature": 0.2,
+              "max_tokens": 512
+            },
+            "problems": []
+          }
+        ],
+        "result": {
+          "fields": {
+            "id": "req_01JC0H3L5N7Q9S1U3W5Y7A9C1E",
+            "model": "ms-chat",
+            "content": "Für viele Menschen mit Diabetes liegt das Ziel zwischen 6,5 und 7,5 %.",
+            "finish_reason": "stop",
+            "usage": {
+              "input_tokens": 160,
+              "output_tokens": 41
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "chat.create takes the idempotency key of the caller",
+      "call": {
+        "method": "chat.create",
+        "args": {
+          "path": [],
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Was bedeutet ein HbA1c von 7,2 %?"
+              }
+            ]
+          },
+          "options": {
+            "idempotencyKey": "chat-key-0001"
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "headers": {
+              "idempotency-key": "chat-key-0001"
+            },
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "429 on chat.create is retried after retry-after with the same key",
+      "client": {
+        "maxRetries": 2
+      },
+      "call": {
+        "method": "chat.create",
+        "args": {
+          "path": [],
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Was bedeutet ein HbA1c von 7,2 %?"
+              }
+            ]
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 429,
+          "headers": {
+            "retry-after": "1"
+          },
+          "body": {
+            "type": "error",
+            "error": {
+              "type": "rate_limit_error",
+              "code": "rate_limit_exceeded",
+              "message": "Mock error.",
+              "request_id": "req_case_1",
+              "param": null
+            },
+            "request_id": "req_case_1"
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "req_01JC0H3L5N7Q9S1U3W5Y7A9C1E",
+            "model": "ms-chat",
+            "content": "Für viele Menschen mit Diabetes liegt das Ziel zwischen 6,5 und 7,5 %.",
+            "finish_reason": "stop",
+            "usage": {
+              "input_tokens": 160,
+              "output_tokens": 41
+            }
+          }
+        }
+      ],
+      "expect": {
+        "requestCount": 2,
+        "sameHeaderAcrossRequests": "idempotency-key",
+        "sleepsMs": [
+          1000
+        ],
+        "result": {
+          "fields": {
+            "finish_reason": "stop"
+          }
+        }
+      }
+    },
+    {
+      "name": "503 on chat.create is retried after retry-after with the same key",
+      "client": {
+        "maxRetries": 2
+      },
+      "call": {
+        "method": "chat.create",
+        "args": {
+          "path": [],
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Was bedeutet ein HbA1c von 7,2 %?"
+              }
+            ]
+          }
+        }
+      },
+      "responses": [
+        {
+          "status": 503,
+          "headers": {
+            "retry-after": "1"
+          },
+          "body": {
+            "type": "error",
+            "error": {
+              "type": "overloaded_error",
+              "code": "service_unavailable",
+              "message": "Mock error.",
+              "request_id": "req_case_1",
+              "param": null
+            },
+            "request_id": "req_case_1"
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "id": "req_01JC0H3L5N7Q9S1U3W5Y7A9C1E",
+            "model": "ms-chat",
+            "content": "Für viele Menschen mit Diabetes liegt das Ziel zwischen 6,5 und 7,5 %.",
+            "finish_reason": "stop",
+            "usage": {
+              "input_tokens": 160,
+              "output_tokens": 41
+            }
+          }
+        }
+      ],
+      "expect": {
+        "requestCount": 2,
+        "sameHeaderAcrossRequests": "idempotency-key",
+        "sleepsMs": [
+          1000
+        ],
+        "result": {
+          "fields": {
+            "finish_reason": "stop"
+          }
+        }
+      }
+    },
+    {
       "name": "409 idempotency_key_in_use is retried",
       "client": {
         "maxRetries": 2

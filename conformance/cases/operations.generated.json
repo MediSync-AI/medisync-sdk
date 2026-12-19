@@ -120,6 +120,35 @@
       }
     },
     {
+      "name": "operation chat.create",
+      "call": {
+        "method": "chat.create",
+        "args": {
+          "path": [],
+          "body": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Was bedeutet ein HbA1c von 7,2 %?"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/chat",
+            "problems": []
+          }
+        ],
+        "result": {
+          "notNull": true
+        }
+      }
+    },
+    {
       "name": "operation coding.billing.get",
       "call": {
         "method": "coding.billing.get",
