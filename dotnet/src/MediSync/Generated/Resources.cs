@@ -169,6 +169,29 @@ public sealed class AudioService
     public AudioTranscriptionsService Transcriptions { get; }
 }
 
+/// <summary>The <c>chat</c> methods.</summary>
+public sealed class ChatService
+{
+    private readonly ClientCore _core;
+
+    internal ChatService(ClientCore core)
+    {
+        _core = core;
+    }
+
+    /// <summary>
+    /// Create a chat answer
+    /// <para>
+    /// Answers the last user turn of a conversation, following your instructions. Stateless: send the whole conversation each time. Billed per input and output token. Needs the <c>chat</c> scope.
+    /// </para>
+    /// <para>
+    /// <c>POST /v1/chat</c>.
+    /// </para>
+    /// </summary>
+    public Task<P.ChatCompletion> CreateAsync(P.ChatRequest body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _core.RequestAsync<P.ChatCompletion>(Operations.ChatCreate, new RequestArgs().WithBody(body), options, cancellationToken);
+}
+
 /// <summary>The <c>coding.billing</c> methods.</summary>
 public sealed class CodingBillingService
 {
@@ -460,7 +483,7 @@ public sealed class ModelsService
     /// <summary>
     /// List models
     /// <para>
-    /// Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the <c>decisions</c> scope. Any API key can call it.
+    /// Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the <c>decisions</c> scope. Any API key can call it.
     /// </para>
     /// <para>
     /// <c>GET /v1/models</c>.
@@ -2123,6 +2146,7 @@ public abstract class MediSyncResources
     {
         Specs = new SpecsService(core);
         Audio = new AudioService(core);
+        Chat = new ChatService(core);
         Coding = new CodingService(core);
         Costs = new CostsService(core);
         Decisions = new DecisionsService(core);
@@ -2139,6 +2163,9 @@ public abstract class MediSyncResources
 
     /// <summary>The <c>audio</c> methods.</summary>
     public AudioService Audio { get; }
+
+    /// <summary>The <c>chat</c> methods.</summary>
+    public ChatService Chat { get; }
 
     /// <summary>The <c>coding</c> methods.</summary>
     public CodingService Coding { get; }

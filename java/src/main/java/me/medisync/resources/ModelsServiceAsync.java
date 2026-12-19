@@ -19,7 +19,7 @@ public final class ModelsServiceAsync {
   /**
    * List models
    * <p>
-   * Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the <code>decisions</code> scope. Any API key can call it.
+   * Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the <code>decisions</code> scope. Any API key can call it.
    * <p>
    * <code>GET /v1/models</code>.
    */
@@ -30,7 +30,7 @@ public final class ModelsServiceAsync {
   /**
    * List models
    * <p>
-   * Lists the models your key can use, one or more per API. Speech, Notes and Coding each run on one model; Decisions models are listed when the key has the <code>decisions</code> scope. Any API key can call it.
+   * Lists the models your key can use, one or more per API. Speech, Notes, Chat and Coding each run on one model, listed when the key has that API's scope. Decisions models are listed when the key has the <code>decisions</code> scope. Any API key can call it.
    * <p>
    * <code>GET /v1/models</code>.
    */

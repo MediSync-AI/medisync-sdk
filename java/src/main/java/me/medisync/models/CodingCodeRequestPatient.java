@@ -72,7 +72,7 @@ public final class CodingCodeRequestPatient extends JsonModel {
     return this;
   }
 
-  /** The <code>age_years</code> field. */
+  /** The age in whole years, from 0 to 130. */
   public @Nullable Long getAgeYears() {
     return ageYears;
   }

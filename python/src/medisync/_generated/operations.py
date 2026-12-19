@@ -63,6 +63,17 @@ OPERATIONS: Dict[str, OperationMeta] = {
         idempotency="none",
         paginated=False,
     ),
+    "chat.create": OperationMeta(
+        api="platform",
+        operation_id="createChatCompletion",
+        method="POST",
+        path="/v1/chat",
+        body="json",
+        query=False,
+        response="json",
+        idempotency="optional",
+        paginated=False,
+    ),
     "coding.billing.get": OperationMeta(
         api="platform",
         operation_id="getBillingCode",

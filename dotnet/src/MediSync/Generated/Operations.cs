@@ -47,6 +47,14 @@ public static class Operations
         Response = "empty",
     };
 
+    /// <summary><c>POST /v1/chat</c></summary>
+    public static readonly OperationMeta ChatCreate = new("chat.create", "platform", "createChatCompletion", "POST", "/v1/chat")
+    {
+        Body = "json",
+        Response = "json",
+        Idempotency = "optional",
+    };
+
     /// <summary><c>GET /v1/coding/billing/{system}/{code}</c></summary>
     public static readonly OperationMeta CodingBillingGet = new("coding.billing.get", "platform", "getBillingCode", "GET", "/v1/coding/billing/{system}/{code}")
     {
@@ -1082,6 +1090,7 @@ public static class Operations
         ["audio.transcriptions.create"] = AudioTranscriptionsCreate,
         ["audio.transcriptions.get"] = AudioTranscriptionsGet,
         ["audio.transcriptions.delete"] = AudioTranscriptionsDelete,
+        ["chat.create"] = ChatCreate,
         ["coding.billing.get"] = CodingBillingGet,
         ["coding.billing.baseFees"] = CodingBillingBaseFees,
         ["coding.billing.catalogues"] = CodingBillingCatalogues,

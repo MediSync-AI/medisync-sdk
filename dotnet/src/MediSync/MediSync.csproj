@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <PackageId>MediSync</PackageId>
-    <Version>0.6.1</Version>
+    <Version>0.7.0</Version>
     <Authors>MediSync GmbH</Authors>
     <Company>MediSync GmbH</Company>
     <Product>MediSync .NET SDK</Product>

@@ -6,6 +6,7 @@ package me.medisync.resources;
 public abstract class MediSyncResources {
   private final SpecsService specs;
   private final AudioService audio;
+  private final ChatService chat;
   private final CodingService coding;
   private final CostsService costs;
   private final DecisionsService decisions;
@@ -19,6 +20,7 @@ public abstract class MediSyncResources {
   protected MediSyncResources(MediSyncAsyncResources async) {
     this.specs = new SpecsService(async.specs());
     this.audio = new AudioService(async.audio());
+    this.chat = new ChatService(async.chat());
     this.coding = new CodingService(async.coding());
     this.costs = new CostsService(async.costs());
     this.decisions = new DecisionsService(async.decisions());
@@ -38,6 +40,11 @@ public abstract class MediSyncResources {
   /** The <code>audio</code> methods. */
   public AudioService audio() {
     return audio;
+  }
+
+  /** The <code>chat</code> methods. */
+  public ChatService chat() {
+    return chat;
   }
 
   /** The <code>coding</code> methods. */

@@ -6,8 +6,8 @@ __all__ = ["MediSync", "AsyncMediSync"]
 
 
 class MediSync(MediSyncResources):
-    """The MediSync API client: speech, notes and letters, ICD-10-GM coding, decisions, account
-    reads and MediSync Connect. One method per API operation, named after the operation:
+    """The MediSync API client: speech, notes and letters, chat, ICD-10-GM coding, decisions,
+    account reads and MediSync Connect. One method per API operation, named after the operation:
 
         client = MediSync()  # reads MEDISYNC_API_KEY
         note = client.notes.create(...)

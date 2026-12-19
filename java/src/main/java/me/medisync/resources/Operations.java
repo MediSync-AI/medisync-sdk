@@ -49,6 +49,14 @@ public final class Operations {
           .response("empty")
           .build();
 
+  /** <code>POST /v1/chat</code> */
+  public static final OperationMeta CHAT_CREATE =
+      OperationMeta.builder("chat.create", "platform", "createChatCompletion", "POST", "/v1/chat")
+          .body("json")
+          .response("json")
+          .idempotency("optional")
+          .build();
+
   /** <code>GET /v1/coding/billing/{system}/{code}</code> */
   public static final OperationMeta CODING_BILLING_GET =
       OperationMeta.builder("coding.billing.get", "platform", "getBillingCode", "GET", "/v1/coding/billing/{system}/{code}")
@@ -1292,6 +1300,7 @@ public final class Operations {
     all.put("audio.transcriptions.create", AUDIO_TRANSCRIPTIONS_CREATE);
     all.put("audio.transcriptions.get", AUDIO_TRANSCRIPTIONS_GET);
     all.put("audio.transcriptions.delete", AUDIO_TRANSCRIPTIONS_DELETE);
+    all.put("chat.create", CHAT_CREATE);
     all.put("coding.billing.get", CODING_BILLING_GET);
     all.put("coding.billing.baseFees", CODING_BILLING_BASE_FEES);
     all.put("coding.billing.catalogues", CODING_BILLING_CATALOGUES);

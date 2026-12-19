@@ -304,6 +304,104 @@ public sealed class SpeakerRole : JsonModel
     public IDictionary<string, double> Probabilities { get; set; } = default!;
 }
 
+/// <summary>The <c>ChatRequest</c> object of the API.</summary>
+public sealed class ChatRequest : JsonModel
+{
+    /// <summary>
+    /// The chat model. <c>ms-chat</c> is the only one; <c>GET /v1/models</c> lists it.
+    /// </summary>
+    [JsonPropertyName("model")]
+    public string? Model { get; set; } = "ms-chat";
+
+    /// <summary>
+    /// Your system prompt: who the assistant is, what it does and how it answers. At most 20,000 characters.
+    /// </summary>
+    [JsonPropertyName("instructions")]
+    public string? Instructions { get; set; }
+
+    /// <summary>
+    /// The conversation so far, oldest first: 1 to 100 turns. The first and the last turn have role <c>user</c>. All <c>content</c> together holds at most 200,000 characters. Turns in a row with the same role count as one turn.
+    /// </summary>
+    [JsonPropertyName("messages")]
+    public IList<ChatMessage> Messages { get; set; } = default!;
+
+    /// <summary>
+    /// 0 to 1. Lower gives more predictable answers.
+    /// </summary>
+    [JsonPropertyName("temperature")]
+    public double? Temperature { get; set; }
+
+    /// <summary>
+    /// The longest answer, in tokens: 1 to 4,096. A longer answer stops with <c>finish_reason</c> <c>length</c>.
+    /// </summary>
+    [JsonPropertyName("max_tokens")]
+    public long? MaxTokens { get; set; }
+}
+
+/// <summary>The <c>ChatMessage</c> object of the API.</summary>
+public sealed class ChatMessage : JsonModel
+{
+    /// <summary>
+    /// <c>user</c> for your user's turns, <c>assistant</c> for earlier answers of the model.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string Role { get; set; } = default!;
+
+    /// <summary>
+    /// The text of the turn. Not empty.
+    /// </summary>
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = default!;
+}
+
+/// <summary>
+/// A model answer. Your app decides what to show and to whom.
+/// </summary>
+public sealed class ChatCompletion : JsonModel
+{
+    /// <summary>
+    /// The ID of this answer: the <c>request-id</c> of the call that made it. A replay for an <c>Idempotency-Key</c> keeps it.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>The <c>model</c> field.</summary>
+    [JsonPropertyName("model")]
+    public string Model { get; set; } = "ms-chat";
+
+    /// <summary>
+    /// The model's answer.
+    /// </summary>
+    [JsonPropertyName("content")]
+    public string Content { get; set; } = default!;
+
+    /// <summary>
+    /// <c>stop</c>: the answer is complete. <c>length</c>: it reached <c>max_tokens</c> and is cut off.
+    /// </summary>
+    [JsonPropertyName("finish_reason")]
+    public string FinishReason { get; set; } = default!;
+
+    /// <summary>
+    /// The tokens this call is billed for.
+    /// </summary>
+    [JsonPropertyName("usage")]
+    public ChatCompletionUsage Usage { get; set; } = default!;
+}
+
+/// <summary>
+/// The tokens this call is billed for.
+/// </summary>
+public sealed class ChatCompletionUsage : JsonModel
+{
+    /// <summary>The <c>input_tokens</c> field.</summary>
+    [JsonPropertyName("input_tokens")]
+    public long InputTokens { get; set; }
+
+    /// <summary>The <c>output_tokens</c> field.</summary>
+    [JsonPropertyName("output_tokens")]
+    public long OutputTokens { get; set; }
+}
+
 /// <summary>The <c>BillingCodeDetail</c> object of the API.</summary>
 public sealed class BillingCodeDetail : JsonModel
 {
@@ -2775,7 +2873,9 @@ public sealed class CodingCodeRequestPatient : JsonModel
     [JsonPropertyName("setting")]
     public string? Setting { get; set; }
 
-    /// <summary>The <c>age_years</c> field.</summary>
+    /// <summary>
+    /// The age in whole years, from 0 to 130.
+    /// </summary>
     [JsonPropertyName("age_years")]
     public long? AgeYears
     {
@@ -5163,7 +5263,9 @@ public sealed class UsageData : JsonModel
     [JsonPropertyName("product")]
     public string Product { get; set; } = default!;
 
-    /// <summary>The <c>unit</c> field.</summary>
+    /// <summary>
+    /// Tokens appear only for the Chat API (<c>chat.input</c>, <c>chat.output</c>), which is billed per token.
+    /// </summary>
     [JsonPropertyName("unit")]
     public string Unit { get; set; } = default!;
 

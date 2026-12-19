@@ -21,6 +21,10 @@ __all__ = [
     "TranscriptionResultSpeaker",
     "SpeakerRole",
     "SpeakerRoles",
+    "ChatRequest",
+    "ChatMessage",
+    "ChatCompletion",
+    "ChatCompletionUsage",
     "BillingCodeDetail",
     "BillingEntry",
     "BillingEntryAttributes",
@@ -230,6 +234,49 @@ class SpeakerRole(BaseModel):
     role: Union[Literal["doctor", "patient", "companion", "staff", "other"], str]
     confidence: float
     probabilities: Dict[str, float]
+
+
+class ChatRequest(BaseModel):
+    model: Optional[Literal["ms-chat"]] = None
+    """The chat model. `ms-chat` is the only one; `GET /v1/models` lists it."""
+    instructions: Optional[str] = None
+    """Your system prompt: who the assistant is, what it does and how it answers. At most 20,000 characters.
+    """
+    messages: List[ChatMessage]
+    """The conversation so far, oldest first: 1 to 100 turns. The first and the last turn have role `user`. All `content` together holds at most 200,000 characters. Turns in a row with the same role count as one turn.
+    """
+    temperature: Optional[float] = None
+    """0 to 1. Lower gives more predictable answers."""
+    max_tokens: Optional[int] = None
+    """The longest answer, in tokens: 1 to 4,096. A longer answer stops with `finish_reason` `length`.
+    """
+
+
+class ChatMessage(BaseModel):
+    role: Union[Literal["user", "assistant"], str]
+    """`user` for your user's turns, `assistant` for earlier answers of the model."""
+    content: str
+    """The text of the turn. Not empty."""
+
+
+class ChatCompletion(BaseModel):
+    """A model answer. Your app decides what to show and to whom."""
+    id: str
+    """The ID of this answer: the `request-id` of the call that made it. A replay for an `Idempotency-Key` keeps it.
+    """
+    model: Literal["ms-chat"]
+    content: str
+    """The model's answer."""
+    finish_reason: Union[Literal["stop", "length"], str]
+    """`stop`: the answer is complete. `length`: it reached `max_tokens` and is cut off."""
+    usage: ChatCompletionUsage
+    """The tokens this call is billed for."""
+
+
+class ChatCompletionUsage(BaseModel):
+    """The tokens this call is billed for."""
+    input_tokens: int
+    output_tokens: int
 
 
 class BillingCodeDetail(BaseModel):
@@ -746,6 +793,7 @@ class CodingCodeRequestPatient(BaseModel):
     """Needed for age bands in months or days."""
     setting: Optional[Union[Literal["ambulant", "stationary"], str]] = None
     age_years: Optional[int] = None
+    """The age in whole years, from 0 to 130."""
 
 
 class CodingCodeRequestContact(BaseModel):
@@ -1087,7 +1135,7 @@ class CostsData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request", "chat.input", "chat.output"], str]
     """Only products with a price. Connect calls are in `/v1/usage`, never here."""
     amount: str
     """EUR net, six decimal places, at the rates your invoice uses. The invoice rounds once per line, so a month can differ from the sum of its days by up to a cent per line.
@@ -1244,7 +1292,7 @@ class ModelList(BaseModel):
 
 class ModelListData(BaseModel):
     id: str
-    api: Union[Literal["speech", "notes", "coding", "decisions"], str]
+    api: Union[Literal["speech", "notes", "chat", "coding", "decisions"], str]
     """The API that runs the model."""
     base: str
     """The model the ID runs on."""
@@ -1441,10 +1489,12 @@ class UsageData(BaseModel):
     date: str
     """UTC day."""
     project_id: str
-    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal", "connect.billing_propose", "connect.padnext_export"], str]
+    product: Union[Literal["speech.batch", "speech.live", "speech.live_diarized", "notes.note", "notes.letter", "coding.code", "coding.search", "coding.billing_search", "coding.billing_check", "coding.billing_suggest", "decisions.request", "chat.input", "chat.output", "connect.setup", "connect.read", "connect.billing_read", "connect.plan", "connect.transfer", "connect.upload", "connect.mapping_proposal", "connect.billing_propose", "connect.padnext_export"], str]
     """`connect.*` counts one request per metered Connect call. Connect is billed per active user and connector, so these rows never appear in `/v1/costs`.
     """
-    unit: Union[Literal["audio_second", "encounter", "request"], str]
+    unit: Union[Literal["audio_second", "encounter", "request", "input_token", "output_token"], str]
+    """Tokens appear only for the Chat API (`chat.input`, `chat.output`), which is billed per token.
+    """
     environment: Union[Literal["live", "test"], str]
     quantity: float
 
@@ -1493,6 +1543,10 @@ TranscriptionResult.model_rebuild()
 TranscriptionResultWord.model_rebuild()
 TranscriptionResultSpeaker.model_rebuild()
 SpeakerRole.model_rebuild()
+ChatRequest.model_rebuild()
+ChatMessage.model_rebuild()
+ChatCompletion.model_rebuild()
+ChatCompletionUsage.model_rebuild()
 BillingCodeDetail.model_rebuild()
 BillingEntry.model_rebuild()
 BillingEntryAttributes.model_rebuild()
